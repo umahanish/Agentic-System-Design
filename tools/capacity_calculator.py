@@ -4,6 +4,8 @@ Capacity and cost calculator for the five agentic scenarios in this repo.
 
 Run:  python3 tools/capacity_calculator.py            (all scenarios, Markdown tables)
       python3 tools/capacity_calculator.py banking    (one scenario)
+      python3 tools/capacity_calculator.py --growth   (1M, 2M and 5M requests a day, every scenario)
+      python3 tools/capacity_calculator.py --growth --rpd 1000000,3000000,10000000
 
 No third-party dependencies. Every number in the scenario "scale-1m.md" files
 comes from this script, so students can change an assumption and re-run.
@@ -191,7 +193,38 @@ def render(key):
     return "\n".join(out)
 
 
+def growth_table(volumes=(1_000_000, 2_000_000, 5_000_000), keys=None):
+    """How peak load, pods, tokens and cost grow with daily volume. Used by the production-readiness pages."""
+    out = ["| Scenario | Requests/day | Peak RPS | Concurrent sessions | Agent pods at peak | "
+           "HPA min (average load) | Tokens/min at peak | LLM cost/day |",
+           "|---|---|---|---|---|---|---|---|"]
+    for key in keys or SCENARIOS:
+        original = SCENARIOS[key]["requests_per_day"]
+        try:
+            for v in volumes:
+                SCENARIOS[key]["requests_per_day"] = v
+                a = analyse(key)
+                tpm = sum(m["inp"] + m["out"] for m in a["per_model"].values()) * a["peak_rps"] * 60
+                avg_pods = max(3, math.ceil(a["avg_rps"] * a["s"]["p95_latency_s"]
+                                            / SESSIONS_PER_ORCHESTRATOR_POD * POD_HEADROOM))
+                out.append(f"| {key} | {v / 1e6:g}M | {a['peak_rps']:,.0f} | {a['concurrency']:,.0f} | {a['pods']} | "
+                           f"{avg_pods} | {tpm / 1e6:,.0f} M | ${a['cost_per_day']:,.0f} |")
+        finally:
+            SCENARIOS[key]["requests_per_day"] = original
+    return "\n".join(out)
+
+
 if __name__ == "__main__":
+    args = sys.argv[1:]
+    if "--growth" in args:
+        args.remove("--growth")
+        volumes = (1_000_000, 2_000_000, 5_000_000)
+        if "--rpd" in args:
+            i = args.index("--rpd")
+            volumes = tuple(int(x) for x in args[i + 1].split(","))
+            del args[i:i + 2]
+        print(growth_table(volumes, args or None))
+        sys.exit(0)
     keys = sys.argv[1:] or list(SCENARIOS)
     for k in keys:
         if k not in SCENARIOS:

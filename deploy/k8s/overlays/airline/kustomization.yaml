@@ -1,0 +1,36 @@
+# Airline agent, sized for 1 million requests a day.
+# Travellers sign in with the airline CIAM (Auth0, Cognito or Keycloak). Agents in airports use workforce SSO.
+# Sizes come from: python3 tools/capacity_calculator.py --growth airline
+#   1M a day: minReplicas 4, maxReplicas 70   (this file)
+#   2M a day: minReplicas 7, maxReplicas 139
+#   5M a day: minReplicas 18, maxReplicas 348
+# To grow, change the two numbers in the HPA patch below, raise the gateway limits and the model
+# provider's tokens-per-minute quota, then check the node pool can hold maxReplicas.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agent-airline
+resources:
+  - namespace.yaml
+  - ../../base
+configMapGenerator:
+  - name: agent-config
+    behavior: merge
+    literals:
+      - AGENT_DOMAIN=airline
+      - AGENT_EFFORT=low
+      - AUTH_REQUIRED_SCOPE=agent:chat
+      - RATE_LIMIT_PER_MINUTE=30
+      - RATE_LIMIT_BURST=10
+      - DAILY_TOKEN_BUDGET=100000
+      - MAX_INFLIGHT=50
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: agent
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 4
+      - op: replace
+        path: /spec/maxReplicas
+        value: 70

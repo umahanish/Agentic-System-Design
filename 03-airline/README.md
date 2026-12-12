@@ -1,6 +1,6 @@
 # 03. Airline: Disruption Management and Customer Service
 
-**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md) · [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/airline/README.md)
+**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md) · [Visual guide](visual-guide.md) · [Production readiness](production-readiness.md) · [Starter code](../implementations/domains/airline/README.md)
 
 ![Airline request flow, animated step by step](../assets/airline-flow.svg)
 

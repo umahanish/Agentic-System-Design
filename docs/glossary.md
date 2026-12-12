@@ -35,3 +35,19 @@
 | Step budget | Maximum number of model calls or tool calls an agent may make in one turn |
 | Token exchange | OAuth 2.0 mechanism (RFC 8693) for obtaining a downscoped token to act on behalf of a user |
 | WORM | Write once, read many: storage that prevents modification, used for audit logs |
+| Access token | Short-lived OAuth 2.0 token (usually a JWT) that an app sends to an API; the API checks its signature, issuer, audience, expiry and scope |
+| CIAM | Customer identity and access management: sign-in for customers rather than staff (Auth0, Cognito, Keycloak) |
+| DPoP | Demonstrating proof of possession: binds a token to a key the client holds, so a stolen token alone is useless |
+| FAPI 2.0 | Financial-grade API security profile of OAuth 2.0 used by banks and open banking |
+| HPA | Horizontal Pod Autoscaler: Kubernetes adds or removes pods based on a metric |
+| ID token | OIDC token that says who signed in; read by the app only, never sent to APIs |
+| JWKS | JSON Web Key Set: the identity provider's public keys, used to check token signatures |
+| JWT | JSON Web Token: a signed JSON document used for ID and access tokens |
+| Kustomize | Tool built into kubectl that layers per-environment changes (overlays) on shared Kubernetes files (base) |
+| OAuth 2.0 | Standard for delegated authorization: how an app gets an access token to call an API for a user |
+| OIDC | OpenID Connect: identity layer on OAuth 2.0 that adds the ID token, used for single sign-on |
+| PKCE | Proof Key for Code Exchange: protects the authorization code flow from code interception; required in OAuth 2.1 |
+| Refresh token | Long-lived token used only with the identity provider to get new access tokens; rotate it on every use |
+| Scope | A named permission inside a token, such as `agent:chat` |
+| SSO | Single sign-on: one sign-in at an identity provider gives access to many apps |
+| Token bucket | Rate-limit method: a bucket refills at a steady rate and each request takes one token, allowing short bursts |

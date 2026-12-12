@@ -1,0 +1,46 @@
+# Base for every domain. Each overlay in ../overlays sets the namespace, the domain and the sizes.
+# Render one:  kubectl kustomize deploy/k8s/overlays/banking
+# Apply one:   kubectl apply -k deploy/k8s/overlays/banking
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/name: agent
+      app.kubernetes.io/part-of: agentic-system-design
+    includeSelectors: true
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+configMapGenerator:
+  - name: agent-config
+    literals:
+      - HOST=0.0.0.0
+      - PORT=8080
+      - AGENT_AUDIT_PATH=-
+      - AGENT_MODEL=claude-sonnet-5-5
+      - FAST_MODEL=claude-haiku-5-5
+      - AGENT_EFFORT=medium
+      - AGENT_MAX_STEPS=8
+      - AGENT_MAX_INPUT_CHARS=4000
+      # Sign-in: the pod checks every token itself, even behind the gateway (defence in depth).
+      - AUTH_MODE=jwks
+      - AUTH_ISSUER=https://login.example.com/
+      - AUTH_JWKS_URL=https://login.example.com/.well-known/jwks.json
+      - AUTH_AUDIENCE=agent-api
+      - AUTH_REQUIRED_SCOPE=agent:chat
+      # Per-user limits inside the pod. The gateway enforces the shared, cluster-wide limit.
+      - RATE_LIMIT_PER_MINUTE=20
+      - RATE_LIMIT_BURST=10
+      - DAILY_TOKEN_BUDGET=200000
+      # Sessions one pod serves at once. The autoscaler targets about two thirds of this.
+      - MAX_INFLIGHT=50
+      - SESSION_TTL_SECONDS=1800
+      - SHUTDOWN_GRACE_SECONDS=20
+images:
+  - name: agent-starter
+    newName: ghcr.io/your-org/agent-starter
+    newTag: "0.1.0"

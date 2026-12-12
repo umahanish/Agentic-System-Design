@@ -21,6 +21,7 @@ Each scenario folder has the same four files, so you can compare them side by si
 | `lld.md` | Low-level design (LLD) of every component: responsibilities, APIs, data model, state machines, tool contracts |
 | `security-guardrails.md` | Threat model, guardrails at every layer, human-in-the-loop rules, domain compliance mapping |
 | `scale-1m.md` | Capacity math for 1M requests a day, autoscaling, rate limiting, caching, model routing, failover, SLOs and cost |
+| `production-readiness.md` | Going live: who signs in and how (OAuth 2.0, OIDC, SSO), tool scopes, rate limits and token budgets, guardrails in production, Kubernetes deployment, sizing for 1M, 2M and 5M requests a day |
 
 ## How to read this repository
 
@@ -31,6 +32,7 @@ Each scenario folder has the same four files, so you can compare them side by si
 5. Finish with the **[interview and discussion questions](docs/interview-questions.md)** and the **[teaching guide](docs/teaching-guide.md)**.
 6. Open each scenario's **visual guide** (`visual-guide.md`) for animated diagrams, mind maps, journeys, state machines and decision trees.
 7. Build it: run the **[starter code](implementations/README.md)** for any domain with no API key, then extend it with Claude Code.
+8. Ship it: read **[production readiness](00-reference-architecture/05-production-readiness.md)** and deploy with the files in **[`deploy/`](deploy/README.md)** (Docker, Kubernetes, gateway, autoscaling).
 
 ## Learn it with pictures
 
@@ -43,6 +45,13 @@ Every picture below is an animated SVG: open it on GitHub and watch a request mo
 | ![Semantic cache](assets/semantic-cache.svg) | ![Model router](assets/model-router.svg) |
 | ![Fallback provider](assets/fallback.svg) | ![Human in the loop levels](assets/hitl-levels.svg) |
 | ![Scaling to 1M requests a day](assets/scale-1m.svg) | ![How the starter code maps to the design](assets/code-map.svg) |
+
+Production readiness, also animated:
+
+| | |
+|---|---|
+| ![Sign-in and tokens](assets/auth-flow.svg) | ![Rate limits and token budgets](assets/rate-limit-layers.svg) |
+| ![From pull request to production](assets/deploy-pipeline.svg) | ![Growing from 1M to 5M requests a day](assets/scale-growth.svg) |
 
 One animated story per domain, each in ten steps:
 
@@ -68,6 +77,19 @@ pip install -r requirements.txt && python run.py --domain banking   # real Claud
 ```
 
 It comes with a `CLAUDE.md`, so students can open it in Claude Code and ask for new tools, new domains or production upgrades. Each domain's README lists exercises.
+
+## Ship it: production readiness
+
+The same code runs in production shape: sign-in with JWT checks, per-user rate limits and token budgets, health checks, Prometheus metrics and graceful shutdown are built into `server.py`. The [`deploy/`](deploy/README.md) folder takes it from a laptop to Kubernetes:
+
+```bash
+docker build -t agent-starter:local implementations          # one container
+cd deploy/compose && cp .env.example .env && docker compose up --build   # 3 replicas behind a load balancer
+kubectl apply -k deploy/k8s/overlays/demo-mock               # a cluster, no API key
+python3 tools/capacity_calculator.py --growth                # pods, tokens and cost at 1M, 2M and 5M a day
+```
+
+Read the [production-readiness guide](00-reference-architecture/05-production-readiness.md), then each domain's page: [healthcare](01-healthcare/production-readiness.md) · [banking](02-banking/production-readiness.md) · [airline](03-airline/production-readiness.md) · [e-commerce](04-ecommerce/production-readiness.md) · [insurance](05-insurance/production-readiness.md).
 
 ## The blueprint in one picture
 
@@ -113,25 +135,29 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 │   ├── 02-component-lld.md            low-level design of every shared component
 │   ├── 03-security-and-guardrails.md  threat model, OWASP LLM Top 10, layered guardrails
 │   ├── 04-scaling-to-1m-requests.md   capacity math, autoscaling, cost, failover
+│   ├── 05-production-readiness.md     sign-in (OAuth 2.0, OIDC, SSO), rate limits, guardrails, Kubernetes, 1M to 5M
 │   └── visual-guide.md                animated diagrams of every component
-├── 01-healthcare/                     README, lld, security-guardrails, scale-1m, visual-guide
+├── 01-healthcare/                     README, lld, security-guardrails, scale-1m, visual-guide, production-readiness
 ├── 02-banking/
 ├── 03-airline/
 ├── 04-ecommerce/
 ├── 05-insurance/
-├── assets/                            15 animated SVG diagrams
+├── assets/                            19 animated SVG diagrams
 ├── implementations/                   runnable starter code (see its README)
 │   ├── agentcore/                     shared core: guardrails, cache, router, agent loop, tool gateway, policy
 │   ├── domains/                       healthcare, banking, airline, ecommerce, insurance
-│   ├── run.py, server.py              CLI and a tiny HTTP API
+│   ├── run.py, server.py              CLI and an HTTP API with sign-in, rate limits, health checks and metrics
+│   ├── Dockerfile                     non-root, read-only container image
 │   ├── tests/                         unit tests and every domain's evals
 │   └── CLAUDE.md                      notes for building on it with Claude Code
+├── deploy/                            Docker Compose, Kubernetes (per-domain overlays, HPA), Envoy Gateway, CI example
 ├── docs/
 │   ├── teaching-guide.md              lesson plan and student exercises
 │   ├── interview-questions.md         system design interview questions with hints
 │   └── glossary.md
 └── tools/
-    ├── capacity_calculator.py         capacity and cost model behind every scale-1m.md
+    ├── capacity_calculator.py         capacity and cost model behind every scale-1m.md (--growth for 1M, 2M, 5M)
+    ├── check_deploy.py                offline check of the deploy/ files
     └── gen_visuals.py                 generates the animated SVGs in assets/
 ```
 

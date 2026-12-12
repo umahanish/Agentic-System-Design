@@ -1,0 +1,16 @@
+# Prometheus Operator: scrape /metrics from every agent pod in every agent-* namespace.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: agents
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    any: true
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: agent
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

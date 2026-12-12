@@ -4,7 +4,7 @@
 
 ![Scaling to 1M requests a day, animated](../assets/scale-1m.svg)
 
-More pictures: [visual guide](visual-guide.md) · Code: [starter code](../implementations/README.md)
+More pictures: [visual guide](visual-guide.md) · Code: [starter code](../implementations/README.md) · Next: [production readiness, and growing to 2M and 5M](05-production-readiness.md)
 
 1. Each request is **long-lived** (seconds to minutes), so **concurrency**, not RPS, sizes the fleet.
 2. Each request makes **several model calls**, so **tokens per minute** against provider rate limits is usually the first bottleneck.

@@ -1,0 +1,54 @@
+# Example CI pipeline. It is kept here, outside .github/workflows, so it does not run until you copy it:
+#   mkdir -p .github/workflows && cp deploy/ci/github-actions-ci.yml .github/workflows/ci.yml
+# Every push: unit tests and mock evals. Every push to main: build, scan and push the image.
+# Deploys go through a pull request that bumps the image tag in the overlay (GitOps with Argo CD or Flux).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: implementations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover tests
+      - name: Mock evals for every domain
+        run: for d in healthcare banking airline ecommerce insurance; do python run.py --domain $d --mock --evals; done
+      - name: Check the Kubernetes files render
+        working-directory: .
+        run: for o in deploy/k8s/overlays/*/; do kubectl kustomize "$o" > /dev/null; done
+  image:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: implementations
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/agent-starter:${{ github.sha }}
+      - name: Scan the image for known vulnerabilities
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ghcr.io/${{ github.repository_owner }}/agent-starter:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          exit-code: "1"

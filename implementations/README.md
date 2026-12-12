@@ -47,6 +47,7 @@ Useful flags for `run.py`:
 
 There is also a tiny HTTP API: `python server.py --domain banking --mock`, then
 `curl -s localhost:8080/chat -d '{"session_id": "s1", "message": "What is my balance?"}'`.
+It can run in production shape too: see [Run it like production](#run-it-like-production) below.
 
 ## How a request flows through the code
 
@@ -90,6 +91,9 @@ sequenceDiagram
 | `agentcore/audit.py` | Observability | One JSON line per step, grouped by trace id |
 | `agentcore/llm.py` | Model access | Claude API client and the offline mock |
 | `agentcore/config.py` | Settings | Models, effort, budgets, all from environment variables |
+| `agentcore/auth.py` | API gateway: sign-in | JWT checks (signature with JWKS or a dev secret, issuer, audience, expiry, scope), dev tokens |
+| `agentcore/ratelimit.py` | API gateway: limits | Per-user token bucket, daily model-token budget, in-flight cap |
+| `server.py` | Edge of the service | `/chat`, `/healthz`, `/readyz`, `/metrics`, per-user sessions, graceful shutdown |
 
 ## Models and settings
 
@@ -108,12 +112,45 @@ For the hardest reasoning work you can point `AGENT_MODEL` at `claude-fable-5-2`
 
 The mock model is not intelligent. It follows each domain's `MOCK_RULES` script (which tools to call for which words, then how to answer). Everything else is real: the guardrails, router, cache, policy engine, approvals, idempotency and audit trace run exactly as they would with Claude. That makes mock mode good for class demos, for CI, and for learning how the pieces fit. With the real model, the same tools and rules apply, but Claude decides which tools to call and writes the answers.
 
+## Run it like production
+
+`server.py` has the production pieces built in. They are all off or relaxed by default, so the quick start above
+still works; switch them on with environment variables.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `AUTH_MODE` | `none` | `hs256` (dev tokens, shared secret) or `jwks` (real identity provider) |
+| `AUTH_ISSUER`, `AUTH_AUDIENCE`, `AUTH_JWKS_URL` | `""`, `agent-api`, `""` | Which tokens to accept |
+| `AUTH_HS256_SECRET` | none | Dev secret, 32+ characters, for `AUTH_MODE=hs256` |
+| `AUTH_REQUIRED_SCOPE` | `agent:chat` | Missing scope gives 403 |
+| `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_BURST` | 20, 10 | Per-user token bucket; over it gives 429 with `Retry-After` |
+| `DAILY_TOKEN_BUDGET` | 200000 | Model tokens per user per day |
+| `MAX_INFLIGHT` | 50 | Chats one process serves at once; over it gives 503 |
+| `SESSION_TTL_SECONDS` | 1800 | Idle conversations are dropped |
+| `HOST`, `PORT` | `127.0.0.1`, 8080 | Use `HOST=0.0.0.0` in a container |
+| `AGENT_AUDIT_PATH` | `audit.jsonl` | `-` writes the audit trail to stdout (containers) |
+| `SHUTDOWN_GRACE_SECONDS` | 20 | Time to finish open chats after SIGTERM |
+
+```bash
+export AUTH_MODE=hs256 AUTH_HS256_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+python server.py --domain banking --mock &
+TOKEN=$(python -m agentcore.auth student1)                 # a 15-minute dev token
+curl -s -X POST localhost:8080/chat -H "authorization: Bearer $TOKEN" \
+  -d '{"session_id": "s1", "message": "What is my balance?"}'
+curl -s localhost:8080/metrics | head
+```
+
+Endpoints: `POST /chat`, `GET /healthz` (process alive), `GET /readyz` (503 while draining), `GET /metrics`
+(Prometheus). Every answer carries `X-Request-ID`. The [`Dockerfile`](Dockerfile) builds a non-root, read-only image,
+and [`../deploy/`](../deploy/README.md) runs it with Docker Compose and Kubernetes. The theory is in
+[production readiness](../00-reference-architecture/05-production-readiness.md).
+
 ## Building on it with Claude Code
 
 Open this folder in [Claude Code](https://claude.com/claude-code). The `CLAUDE.md` file here tells it how the project works and how to check its changes. Good first prompts:
 
 1. "Add a new domain called `telecom` for a mobile carrier: plan changes at L2, a SIM swap at L3 because of fraud risk, and a red flag for 'someone took over my number'. Copy the structure of `domains/banking`, add evals, and run them."
-2. "Add a `RateLimiter` to `agentcore` that allows 5 requests per minute per user, use it in `server.py`, and write tests."
+2. "Move the per-user token bucket and daily budget in `agentcore/ratelimit.py` to Redis behind the same interface, so every pod shares them, and keep the in-memory version for tests."
 3. "Replace the word-overlap similarity in `agentcore/cache.py` with embeddings behind the same interface, and keep the old one as the default for mock mode."
 4. "Make approvals asynchronous: when a step needs a human, save the pending request and return a `pending` status from `/chat`, then add an `/approve` endpoint that resumes it."
 5. "Ship the audit events to OpenTelemetry spans instead of a JSON file."
@@ -122,4 +159,4 @@ Each domain's README has three more exercises.
 
 ## What this code is not
 
-It is a teaching starter, so some production pieces are simplified on purpose: data is in memory, the semantic cache uses word overlap instead of embeddings, sessions live in a Python dict, red flags are keyword lists, and approvals are synchronous. The design docs explain what production uses instead ([reference LLD](../00-reference-architecture/02-component-lld.md), [scaling to 1M](../00-reference-architecture/04-scaling-to-1m-requests.md)). The companies, people and numbers in the data are made up.
+It is a teaching starter, so some production pieces are simplified on purpose (sign-in, rate limits, health checks and metrics are real, see above): data is in memory, the semantic cache uses word overlap instead of embeddings, sessions live in a Python dict, red flags are keyword lists, and approvals are synchronous. The design docs explain what production uses instead ([reference LLD](../00-reference-architecture/02-component-lld.md), [scaling to 1M](../00-reference-architecture/04-scaling-to-1m-requests.md)). The companies, people and numbers in the data are made up.

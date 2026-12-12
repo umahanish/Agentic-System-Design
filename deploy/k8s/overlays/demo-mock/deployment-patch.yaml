@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+spec:
+  template:
+    spec:
+      containers:
+        - name: agent
+          imagePullPolicy: Never
+          env:
+            - name: ANTHROPIC_API_KEY
+              $patch: delete
+            - name: AUTH_HS256_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: agent-dev-auth
+                  key: hs256-secret

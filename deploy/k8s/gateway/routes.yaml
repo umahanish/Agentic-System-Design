@@ -1,0 +1,113 @@
+# One route per domain: https://agents.example.com/<domain>/chat goes to that domain's agent Service.
+# Label each agent namespace with agents.example.com/expose=true so the Gateway accepts its route:
+#   kubectl label namespace agent-banking agents.example.com/expose=true
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: agent
+  namespace: agent-healthcare
+spec:
+  parentRefs:
+    - name: agents
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: ["agents.example.com"]
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /healthcare/ }
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: { type: ReplacePrefixMatch, replacePrefixMatch: / }
+      backendRefs:
+        - name: agent
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: agent
+  namespace: agent-banking
+spec:
+  parentRefs:
+    - name: agents
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: ["agents.example.com"]
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /banking/ }
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: { type: ReplacePrefixMatch, replacePrefixMatch: / }
+      backendRefs:
+        - name: agent
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: agent
+  namespace: agent-airline
+spec:
+  parentRefs:
+    - name: agents
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: ["agents.example.com"]
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /airline/ }
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: { type: ReplacePrefixMatch, replacePrefixMatch: / }
+      backendRefs:
+        - name: agent
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: agent
+  namespace: agent-ecommerce
+spec:
+  parentRefs:
+    - name: agents
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: ["agents.example.com"]
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /ecommerce/ }
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: { type: ReplacePrefixMatch, replacePrefixMatch: / }
+      backendRefs:
+        - name: agent
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: agent
+  namespace: agent-insurance
+spec:
+  parentRefs:
+    - name: agents
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames: ["agents.example.com"]
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /insurance/ }
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: { type: ReplacePrefixMatch, replacePrefixMatch: / }
+      backendRefs:
+        - name: agent
+          port: 80

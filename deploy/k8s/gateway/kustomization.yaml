@@ -1,0 +1,11 @@
+# Envoy Gateway (Kubernetes Gateway API) in front of all five domain agents.
+# Install Envoy Gateway first (helm install eg oci://docker.io/envoyproxy/gateway-helm -n envoy-gateway-system --create-namespace)
+# and turn on its rate-limit service with a Redis backend (see ../../README.md).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - gatewayclass.yaml
+  - gateway.yaml
+  - routes.yaml
+  - security-policy.yaml
+  - traffic-policy.yaml

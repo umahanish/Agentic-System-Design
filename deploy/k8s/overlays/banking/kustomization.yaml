@@ -1,0 +1,36 @@
+# Banking agent, sized for 1 million requests a day.
+# Customers sign in through the bank's CIAM (FAPI 2.0 profile, PKCE, DPoP or mTLS bound tokens).
+# Sizes come from: python3 tools/capacity_calculator.py --growth banking
+#   1M a day: minReplicas 3, maxReplicas 17   (this file)
+#   2M a day: minReplicas 6, maxReplicas 34
+#   5M a day: minReplicas 14, maxReplicas 84
+# To grow, change the two numbers in the HPA patch below, raise the gateway limits and the model
+# provider's tokens-per-minute quota, then check the node pool can hold maxReplicas.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agent-banking
+resources:
+  - namespace.yaml
+  - ../../base
+configMapGenerator:
+  - name: agent-config
+    behavior: merge
+    literals:
+      - AGENT_DOMAIN=banking
+      - AGENT_EFFORT=medium
+      - AUTH_REQUIRED_SCOPE=agent:chat
+      - RATE_LIMIT_PER_MINUTE=10
+      - RATE_LIMIT_BURST=5
+      - DAILY_TOKEN_BUDGET=100000
+      - MAX_INFLIGHT=50
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: agent
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 17

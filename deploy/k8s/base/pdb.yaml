@@ -1,0 +1,10 @@
+# Node upgrades and drains may never take away more than a quarter of the pods at once.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: agent
+spec:
+  maxUnavailable: 25%
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: agent

@@ -1,0 +1,189 @@
+# Check the sign-in token at the edge, before any request reaches a pod.
+# The gateway fetches the identity provider's public keys (JWKS), checks the signature, issuer,
+# audience and expiry, and copies the user id into a header that the rate limiter uses.
+# The pod checks the token again (AUTH_MODE=jwks), so a request that skips the gateway is still refused.
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agent-auth
+  namespace: agent-healthcare
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  jwt:
+    providers:
+      - name: company-idp
+        issuer: https://login.example.com/
+        audiences: ["agent-api"]
+        remoteJWKS:
+          uri: https://login.example.com/.well-known/jwks.json
+        claimToHeaders:
+          - header: x-user-id
+            claim: sub
+          - header: x-tenant-id
+            claim: tenant
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: needs-chat-scope
+        action: Allow
+        principal:
+          jwt:
+            provider: company-idp
+            scopes: ["agent:chat"]
+  cors:
+    allowOrigins: ["https://app.example.com"]
+    allowMethods: ["POST", "OPTIONS"]
+    allowHeaders: ["authorization", "content-type", "x-request-id"]
+    maxAge: 10m
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agent-auth
+  namespace: agent-banking
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  jwt:
+    providers:
+      - name: company-idp
+        issuer: https://login.example.com/
+        audiences: ["agent-api"]
+        remoteJWKS:
+          uri: https://login.example.com/.well-known/jwks.json
+        claimToHeaders:
+          - header: x-user-id
+            claim: sub
+          - header: x-tenant-id
+            claim: tenant
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: needs-chat-scope
+        action: Allow
+        principal:
+          jwt:
+            provider: company-idp
+            scopes: ["agent:chat"]
+  cors:
+    allowOrigins: ["https://app.example.com"]
+    allowMethods: ["POST", "OPTIONS"]
+    allowHeaders: ["authorization", "content-type", "x-request-id"]
+    maxAge: 10m
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agent-auth
+  namespace: agent-airline
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  jwt:
+    providers:
+      - name: company-idp
+        issuer: https://login.example.com/
+        audiences: ["agent-api"]
+        remoteJWKS:
+          uri: https://login.example.com/.well-known/jwks.json
+        claimToHeaders:
+          - header: x-user-id
+            claim: sub
+          - header: x-tenant-id
+            claim: tenant
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: needs-chat-scope
+        action: Allow
+        principal:
+          jwt:
+            provider: company-idp
+            scopes: ["agent:chat"]
+  cors:
+    allowOrigins: ["https://app.example.com"]
+    allowMethods: ["POST", "OPTIONS"]
+    allowHeaders: ["authorization", "content-type", "x-request-id"]
+    maxAge: 10m
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agent-auth
+  namespace: agent-ecommerce
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  jwt:
+    providers:
+      - name: company-idp
+        issuer: https://login.example.com/
+        audiences: ["agent-api"]
+        remoteJWKS:
+          uri: https://login.example.com/.well-known/jwks.json
+        claimToHeaders:
+          - header: x-user-id
+            claim: sub
+          - header: x-tenant-id
+            claim: tenant
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: needs-chat-scope
+        action: Allow
+        principal:
+          jwt:
+            provider: company-idp
+            scopes: ["agent:chat"]
+  cors:
+    allowOrigins: ["https://app.example.com"]
+    allowMethods: ["POST", "OPTIONS"]
+    allowHeaders: ["authorization", "content-type", "x-request-id"]
+    maxAge: 10m
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agent-auth
+  namespace: agent-insurance
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  jwt:
+    providers:
+      - name: company-idp
+        issuer: https://login.example.com/
+        audiences: ["agent-api"]
+        remoteJWKS:
+          uri: https://login.example.com/.well-known/jwks.json
+        claimToHeaders:
+          - header: x-user-id
+            claim: sub
+          - header: x-tenant-id
+            claim: tenant
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: needs-chat-scope
+        action: Allow
+        principal:
+          jwt:
+            provider: company-idp
+            scopes: ["agent:chat"]
+  cors:
+    allowOrigins: ["https://app.example.com"]
+    allowMethods: ["POST", "OPTIONS"]
+    allowHeaders: ["authorization", "content-type", "x-request-id"]
+    maxAge: 10m

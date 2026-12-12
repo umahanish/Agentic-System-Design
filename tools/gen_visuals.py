@@ -621,6 +621,87 @@ DOMAINS = {
 }
 
 
+# ---------------------------------------------------------------------------
+# 11. Production readiness: sign-in, rate limits, deployment, growth.
+# ---------------------------------------------------------------------------
+
+AUTH_FLOW = [
+    S("User opens app", "not signed in", "channel", "Priya opens the app. It has no token yet, so it sends her to sign in."),
+    S("Identity provider", "SSO + MFA", "edge", "She signs in once with SSO (Entra ID, Okta, Auth0...) and MFA."),
+    S("Auth code + PKCE", "back to the app", "edge", "The app gets a one-time code and swaps it, with its PKCE proof, for tokens."),
+    S("Tokens", "ID, access, refresh", "data", "ID token = who she is (app only). Access token = what the app may call, 10 min."),
+    S("API gateway", "checks the JWT", "edge", "Gateway checks signature (JWKS), issuer, audience, expiry and scope."),
+    S("Agent pod", "checks it again", "agent", "The pod checks the token too and reads her user id from 'sub'."),
+    S("Token exchange", "RFC 8693", "tool", "For a tool call, the agent swaps her token for a narrow one: one API, 5 minutes."),
+    S("Tool API", "her rights only", "tool", "The tool API sees Priya, not a super-user, so she only reaches her own data."),
+    S("Refresh", "rotated", "data", "When the access token expires, the app uses the refresh token, which is replaced each time."),
+    S("Audit", "user + agent", "obs", "Every step is logged with her id and the agent's id, so you can prove who did what."),
+]
+
+RATE_FLOW = [
+    S("Edge / WAF", "per IP, bots", "edge", "The CDN or WAF drops floods and bots by IP before they cost anything."),
+    S("Per-user limit", "gateway + Redis", "edge", "Gateway allows each signed-in user N requests a minute, shared across pods."),
+    S("Domain ceiling", "gateway total", "edge", "A ceiling for the whole domain keeps one surge from using the model quota."),
+    S("Token bucket", "in each pod", "agent", "Inside the pod a token bucket smooths bursts. Over it: 429 + Retry-After."),
+    S("Daily budget", "LLM tokens / user", "router", "Each user has a daily budget of model tokens. Spent: 429 until tomorrow."),
+    S("In-flight cap", "chats per pod", "agent", "A pod serves at most 50 chats at once. Full: 503, and the gateway tries another pod."),
+    S("Model provider", "RPM and TPM", "tool", "The provider has its own limits per minute. Retry its 429s with backoff."),
+    S("Metrics", "429s, 503s, tokens", "obs", "Every refusal is counted, so you see who is limited and when to raise limits."),
+]
+
+DEPLOY_FLOW = [
+    S("Pull request", "code + prompts", "channel", "A change to code, prompts or guardrails is opened as a pull request."),
+    S("CI tests", "unit + evals", "guard", "Unit tests and every domain's eval cases run. A failed eval blocks the merge."),
+    S("Docker build", "non-root, slim", "agent", "One small image is built, scanned for known vulnerabilities, and signed."),
+    S("Registry", "versioned tag", "data", "The image is pushed with a tag that matches the commit."),
+    S("GitOps", "Argo CD / Flux", "router", "A commit changes the tag in the overlay. Argo CD or Flux applies it."),
+    S("Canary", "5% of traffic", "tool", "New pods take 5% of chats first while error rate and eval scores are watched."),
+    S("Rollout", "zero downtime", "agent", "If healthy, pods are replaced one batch at a time. Old pods drain open chats."),
+    S("Autoscale", "HPA on chats", "edge", "The HPA adds pods when each pod has more than 33 chats in flight."),
+    S("Observe", "metrics, traces", "obs", "Dashboards and alerts watch latency, errors, cost and guardrail hits."),
+    S("Roll back", "one commit", "human", "If something is wrong, revert the commit and the old version comes back."),
+]
+
+GROWTH = [  # domain, pods at peak for 1M, 2M, 5M requests a day (tools/capacity_calculator.py --growth)
+    ("Healthcare", (21, 42, 105), C["data"]),
+    ("Banking", (17, 34, 84), C["edge"]),
+    ("Airline", (70, 139, 348), C["agent"]),
+    ("E-commerce", (53, 105, 261), C["tool"]),
+    ("Insurance", (105, 209, 521), C["human"]),
+]
+
+
+def scale_growth():
+    w, h = 980, 590
+    body = [t(w / 2, 40, "Growing from 1M to 2M to 5M requests a day", 22, "bold"),
+            t(w / 2, 66, "Agent pods needed at peak. Pods grow in a straight line; quotas, Redis, databases and cost do not.",
+              14, "normal", "#475569")]
+    base_x, base_y, max_w = 170, 100, 560
+    top = max(max(v) for _, v, _ in GROWTH)
+    labels = ("1M", "2M", "5M")
+    shades = (0.45, 0.7, 1.0)
+    for i, (name, vals, color) in enumerate(GROWTH):
+        y = base_y + i * 84
+        body.append(t(base_x - 14, y + 40, name, 15, "bold", "#0f172a", "end"))
+        for j, v in enumerate(vals):
+            bw = max(4, max_w * v / top)
+            yy = y + j * 22
+            start = j * 0.18
+            body.append(f'<rect x="{base_x}" y="{yy}" width="0" height="18" rx="4" fill="{color}" fill-opacity="{shades[j]}">'
+                        f'<animate attributeName="width" values="0;0;{bw:.1f};{bw:.1f};0" '
+                        f'keyTimes="0;{start:.2f};{start + 0.15:.2f};0.92;1" dur="9s" repeatCount="indefinite"/></rect>')
+            body.append(f'<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" '
+                        f'keyTimes="0;{start + 0.14:.2f};{start + 0.17:.2f};0.92;1" dur="9s" repeatCount="indefinite"/>'
+                        + t(base_x + bw + 8, yy + 14, f"{labels[j]}: {v} pods", 12.5, "bold", "#0f172a", "start")
+                        + '</g>')
+    body.append(f'<line x1="{base_x}" y1="{base_y - 6}" x2="{base_x}" y2="{base_y + 5 * 84 - 10}" stroke="#94a3b8" stroke-width="2"/>')
+    notes = ["At 2M: raise the model provider quota, cluster Redis, add prompt caching and cheaper-model routing.",
+             "At 5M: two or more regions, cells per tenant group, a second model platform for failover."]
+    for k, n in enumerate(notes):
+        body.append(t(w / 2, 540 + k * 20, n, 12.5, "normal", "#475569"))
+    return svg_doc(w, h, "\n".join(body), "Growing from 1M to 5M requests")
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     files = {
@@ -636,6 +717,16 @@ def main():
         "hitl-levels.svg": hitl_levels(),
         "scale-1m.svg": scale_bars(),
         "code-map.svg": code_map(),
+        "auth-flow.svg": story_flow("Sign-in and tokens, step by step",
+                                    "OIDC single sign-on, then OAuth 2.0 tokens checked at the gateway and in the pod",
+                                    AUTH_FLOW),
+        "rate-limit-layers.svg": story_flow("Rate limits and token budgets, layer by layer",
+                                            "Each layer protects the one behind it. A request must pass all of them.",
+                                            RATE_FLOW, per_row=4),
+        "deploy-pipeline.svg": story_flow("From pull request to production",
+                                          "Docker, Kubernetes and GitOps with tests, canary and one-step rollback",
+                                          DEPLOY_FLOW),
+        "scale-growth.svg": scale_growth(),
     }
     for key, (title, sub, stages) in DOMAINS.items():
         files[f"{key}-flow.svg"] = story_flow(title, sub, stages)

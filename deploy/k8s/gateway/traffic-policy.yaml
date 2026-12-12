@@ -1,0 +1,215 @@
+# Shared limits across every pod, kept in Redis by Envoy Gateway's rate-limit service:
+#   1. each signed-in user gets N requests a minute (the same number as RATE_LIMIT_PER_MINUTE in the pod),
+#   2. the whole domain gets a ceiling about 3x the planned 1M-a-day peak, so a flood can't exhaust the
+#      model provider's tokens-per-minute quota for everyone.
+# Plus timeouts, retries only on connection failures, and least-request load balancing.
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: agent-traffic
+  namespace: agent-healthcare
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - clientSelectors:
+            - headers:
+                - name: x-user-id
+                  type: Distinct
+          limit:
+            requests: 10
+            unit: Minute
+        - limit:
+            requests: 150
+            unit: Second
+  loadBalancer:
+    type: LeastRequest
+  timeout:
+    http:
+      requestTimeout: 90s
+  retry:
+    numRetries: 1
+    retryOn:
+      triggers: ["connect-failure", "refused-stream"]
+      httpStatusCodes: [503]
+    perRetry:
+      backOff:
+        baseInterval: 200ms
+        maxInterval: 1s
+  circuitBreaker:
+    maxPendingRequests: 2048
+    maxParallelRequests: 4096
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: agent-traffic
+  namespace: agent-banking
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - clientSelectors:
+            - headers:
+                - name: x-user-id
+                  type: Distinct
+          limit:
+            requests: 10
+            unit: Minute
+        - limit:
+            requests: 200
+            unit: Second
+  loadBalancer:
+    type: LeastRequest
+  timeout:
+    http:
+      requestTimeout: 90s
+  retry:
+    numRetries: 1
+    retryOn:
+      triggers: ["connect-failure", "refused-stream"]
+      httpStatusCodes: [503]
+    perRetry:
+      backOff:
+        baseInterval: 200ms
+        maxInterval: 1s
+  circuitBreaker:
+    maxPendingRequests: 2048
+    maxParallelRequests: 4096
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: agent-traffic
+  namespace: agent-airline
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - clientSelectors:
+            - headers:
+                - name: x-user-id
+                  type: Distinct
+          limit:
+            requests: 30
+            unit: Minute
+        - limit:
+            requests: 700
+            unit: Second
+  loadBalancer:
+    type: LeastRequest
+  timeout:
+    http:
+      requestTimeout: 90s
+  retry:
+    numRetries: 1
+    retryOn:
+      triggers: ["connect-failure", "refused-stream"]
+      httpStatusCodes: [503]
+    perRetry:
+      backOff:
+        baseInterval: 200ms
+        maxInterval: 1s
+  circuitBreaker:
+    maxPendingRequests: 2048
+    maxParallelRequests: 4096
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: agent-traffic
+  namespace: agent-ecommerce
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - clientSelectors:
+            - headers:
+                - name: x-user-id
+                  type: Distinct
+          limit:
+            requests: 30
+            unit: Minute
+        - limit:
+            requests: 900
+            unit: Second
+  loadBalancer:
+    type: LeastRequest
+  timeout:
+    http:
+      requestTimeout: 90s
+  retry:
+    numRetries: 1
+    retryOn:
+      triggers: ["connect-failure", "refused-stream"]
+      httpStatusCodes: [503]
+    perRetry:
+      backOff:
+        baseInterval: 200ms
+        maxInterval: 1s
+  circuitBreaker:
+    maxPendingRequests: 2048
+    maxParallelRequests: 4096
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: agent-traffic
+  namespace: agent-insurance
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - clientSelectors:
+            - headers:
+                - name: x-user-id
+                  type: Distinct
+          limit:
+            requests: 15
+            unit: Minute
+        - limit:
+            requests: 500
+            unit: Second
+  loadBalancer:
+    type: LeastRequest
+  timeout:
+    http:
+      requestTimeout: 90s
+  retry:
+    numRetries: 1
+    retryOn:
+      triggers: ["connect-failure", "refused-stream"]
+      httpStatusCodes: [503]
+    perRetry:
+      backOff:
+        baseInterval: 200ms
+        maxInterval: 1s
+  circuitBreaker:
+    maxPendingRequests: 2048
+    maxParallelRequests: 4096

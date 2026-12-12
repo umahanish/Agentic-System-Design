@@ -1,0 +1,36 @@
+# Insurance agent, sized for 1 million requests a day.
+# Policyholders use the insurer CIAM. Adjusters and brokers use workforce SSO (Entra ID or Okta, SAML or OIDC).
+# Sizes come from: python3 tools/capacity_calculator.py --growth insurance
+#   1M a day: minReplicas 7, maxReplicas 105   (this file)
+#   2M a day: minReplicas 14, maxReplicas 209
+#   5M a day: minReplicas 35, maxReplicas 521
+# To grow, change the two numbers in the HPA patch below, raise the gateway limits and the model
+# provider's tokens-per-minute quota, then check the node pool can hold maxReplicas.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agent-insurance
+resources:
+  - namespace.yaml
+  - ../../base
+configMapGenerator:
+  - name: agent-config
+    behavior: merge
+    literals:
+      - AGENT_DOMAIN=insurance
+      - AGENT_EFFORT=medium
+      - AUTH_REQUIRED_SCOPE=agent:chat
+      - RATE_LIMIT_PER_MINUTE=15
+      - RATE_LIMIT_BURST=5
+      - DAILY_TOKEN_BUDGET=200000
+      - MAX_INFLIGHT=50
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: agent
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 7
+      - op: replace
+        path: /spec/maxReplicas
+        value: 105

@@ -1,0 +1,26 @@
+# Alternative to the HPA in ../base/hpa.yaml: KEDA reads Prometheus directly, so no prometheus-adapter
+# is needed, and it can add a schedule (scale up before the 9am rush). Use one or the other, not both:
+# delete hpa.yaml from your overlay if you apply this.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: agent
+  namespace: agent-banking
+spec:
+  scaleTargetRef:
+    name: agent
+  minReplicaCount: 3
+  maxReplicaCount: 17
+  cooldownPeriod: 300
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.monitoring.svc:9090
+        query: sum(agent_inflight_requests{namespace="agent-banking"})
+        threshold: "33"
+    - type: cron
+      metadata:
+        timezone: Asia/Qatar
+        start: 0 8 * * 1-5
+        end: 0 20 * * 1-5
+        desiredReplicas: "8"

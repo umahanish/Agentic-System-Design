@@ -6,7 +6,8 @@ This is teaching code for an agentic system design course. Students extend it, s
 
 - `agentcore/`: the shared reference architecture, one file per component. Domain-independent.
 - `domains/<name>/domain.py`: one domain = data + tools + policy rules + prompt + intents + FAQ + guardrail rules + mock script + demo + evals, exported as `DOMAIN`.
-- `run.py`: CLI. `server.py`: minimal HTTP API. `tests/`: unittest suite.
+- `run.py`: CLI. `server.py`: HTTP API with sign-in (`agentcore/auth.py`), rate limits (`agentcore/ratelimit.py`), health checks, metrics and graceful shutdown. `tests/`: unittest suite (`test_production.py` covers the server).
+- `Dockerfile` here and `../deploy/` (Compose, Kubernetes overlays per domain, gateway) package it for production.
 
 ## Checks to run after every change
 
@@ -16,6 +17,7 @@ python run.py --domain <name> --mock --evals
 ```
 
 Both must pass. Mock mode needs no API key; use it for all checks. Don't call the real API from tests.
+After changing anything in `../deploy/` or a setting name, also run `python3 ../tools/check_deploy.py`.
 
 ## Rules for changes
 
@@ -28,3 +30,6 @@ Both must pass. Mock mode needs no API key; use it for all checks. Don't call th
 - New domains: copy `domains/banking/`, add the name to `NAMES` in `domains/__init__.py`, and write a README in the same shape as the others.
 - Use the current model ids from `agentcore/config.py`; don't hard-code model names elsewhere.
 - Data in the domains is fictional. Never add real personal data.
+- Never weaken a security check to make a test pass: keep the JWT checks (algorithm allow-list, issuer, audience, expiry, scope), and keep `/chat` behind auth whenever `AUTH_MODE` is not `none`.
+- A new environment variable goes in the settings table in `README.md` and, if pods need it, in `../deploy/k8s/base/kustomization.yaml`.
+- The container runs as a non-root user with a read-only filesystem: write only to `/tmp` or stdout.

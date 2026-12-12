@@ -1,0 +1,53 @@
+# A classroom demo that runs on kind, minikube or Docker Desktop with no API key and no identity provider.
+# It uses the mock model, a shared-secret dev token and two pods. Never use it for real traffic.
+#
+#   docker build -t agent-starter:local implementations
+#   kind load docker-image agent-starter:local          # kind only
+#   kubectl create namespace agent-demo
+#   kubectl -n agent-demo create secret generic agent-dev-auth \
+#       --from-literal=hs256-secret="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+#   kubectl apply -k deploy/k8s/overlays/demo-mock
+#   kubectl -n agent-demo port-forward svc/agent 8080:80
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agent-demo
+resources:
+  - ../../base
+images:
+  - name: agent-starter
+    newName: agent-starter
+    newTag: local
+configMapGenerator:
+  - name: agent-config
+    behavior: merge
+    literals:
+      - AGENT_DOMAIN=banking
+      - AGENT_MOCK=true
+      - AUTH_MODE=hs256
+      - AUTH_ISSUER=http://localhost/dev
+      - RATE_LIMIT_PER_MINUTE=30
+patches:
+  - path: deployment-patch.yaml
+  # The demo has no prometheus-adapter, so scale on CPU only.
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: agent
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 2
+      - op: replace
+        path: /spec/maxReplicas
+        value: 4
+      - op: remove
+        path: /spec/metrics/0
+  # The demo has no gateway namespace, so drop the network policy.
+  - target:
+      kind: NetworkPolicy
+      name: agent
+    patch: |-
+      $patch: delete
+      apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: agent

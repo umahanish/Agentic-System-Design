@@ -1,0 +1,36 @@
+# Ecommerce agent, sized for 1 million requests a day.
+# Shoppers sign in with the store CIAM. Guest chats get a short-lived anonymous token with a smaller budget.
+# Sizes come from: python3 tools/capacity_calculator.py --growth ecommerce
+#   1M a day: minReplicas 3, maxReplicas 53   (this file)
+#   2M a day: minReplicas 5, maxReplicas 105
+#   5M a day: minReplicas 11, maxReplicas 261
+# To grow, change the two numbers in the HPA patch below, raise the gateway limits and the model
+# provider's tokens-per-minute quota, then check the node pool can hold maxReplicas.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agent-ecommerce
+resources:
+  - namespace.yaml
+  - ../../base
+configMapGenerator:
+  - name: agent-config
+    behavior: merge
+    literals:
+      - AGENT_DOMAIN=ecommerce
+      - AGENT_EFFORT=low
+      - AUTH_REQUIRED_SCOPE=agent:chat
+      - RATE_LIMIT_PER_MINUTE=30
+      - RATE_LIMIT_BURST=15
+      - DAILY_TOKEN_BUDGET=80000
+      - MAX_INFLIGHT=50
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: agent
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 53

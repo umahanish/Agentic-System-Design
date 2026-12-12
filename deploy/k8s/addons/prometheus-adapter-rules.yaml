@@ -1,0 +1,16 @@
+# Makes agent_inflight_requests (from each pod's /metrics) available to the HPA as a pods metric.
+# Add this to the values of the prometheus-community/prometheus-adapter Helm chart:
+#   helm upgrade --install prometheus-adapter prometheus-community/prometheus-adapter \
+#     -n monitoring -f deploy/k8s/addons/prometheus-adapter-rules.yaml
+# Check it:  kubectl get --raw "/apis/custom.metrics.k8s.io/v1beta1/namespaces/agent-banking/pods/*/agent_inflight_requests"
+rules:
+  custom:
+    - seriesQuery: 'agent_inflight_requests{namespace!="",pod!=""}'
+      resources:
+        overrides:
+          namespace: { resource: namespace }
+          pod: { resource: pod }
+      name:
+        matches: "agent_inflight_requests"
+        as: "agent_inflight_requests"
+      metricsQuery: 'max_over_time(<<.Series>>{<<.LabelMatchers>>}[1m])'

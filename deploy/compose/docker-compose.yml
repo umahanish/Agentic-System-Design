@@ -1,0 +1,48 @@
+# Local production-like stack: a load balancer with rate limits in front of 3 agent replicas.
+#
+#   cd deploy/compose
+#   cp .env.example .env            # then edit the secret
+#   docker compose up --build
+#   TOKEN=$(docker compose exec agent python -m agentcore.auth student-1)
+#   curl -s localhost:8080/chat -H "Authorization: Bearer $TOKEN" \
+#        -d '{"session_id": "s1", "message": "What is my balance?"}'
+#
+# Watch the load balancer spread requests: the "X-Upstream" response header shows which replica answered.
+
+name: agentic-starter
+
+services:
+  agent:
+    build:
+      context: ../../implementations
+    image: agent-starter:local
+    env_file: .env
+    environment:
+      AGENT_DOMAIN: ${AGENT_DOMAIN:-banking}
+      AGENT_MOCK: ${AGENT_MOCK:-true}
+      AUTH_MODE: hs256
+      AUTH_ISSUER: http://localhost/dev
+      AUTH_AUDIENCE: agent-api
+      RATE_LIMIT_PER_MINUTE: "30"
+      RATE_LIMIT_BURST: "10"
+      MAX_INFLIGHT: "50"
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          memory: 512M
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    stop_grace_period: 25s
+    expose: ["8080"]
+
+  lb:
+    image: nginx:1.27-alpine
+    depends_on: [agent]
+    ports: ["8080:8080"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]

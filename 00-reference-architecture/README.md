@@ -3,7 +3,7 @@
 This is the shared blueprint. Every domain scenario in this repository starts from it and then changes the tools, data, guardrails and scale profile for its industry.
 
 - Next: [Prototype to production](01-prototype-to-production.md)
-- Deep dive: [Component LLD](02-component-lld.md) · [Security and guardrails](03-security-and-guardrails.md) · [Scaling to 1M requests](04-scaling-to-1m-requests.md)
+- Deep dive: [Component LLD](02-component-lld.md) · [Security and guardrails](03-security-and-guardrails.md) · [Scaling to 1M requests](04-scaling-to-1m-requests.md) · [Production readiness](05-production-readiness.md): sign-in, rate limits, Kubernetes, 1M to 5M
 - Pictures: [Visual guide](visual-guide.md), with an animated diagram for every component
 - Code: [Starter code](../implementations/README.md) that implements this blueprint, runnable with no API key
 
