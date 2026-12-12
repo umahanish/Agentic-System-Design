@@ -1,0 +1,102 @@
+# Agentic System Design: From Prototype to Production (1M Requests)
+
+A teaching repository that shows how to design **agentic AI systems** the way an enterprise architect would: starting from a weekend prototype and ending with a production platform that serves **about 1 million requests a day**, with security, guardrails, compliance, cost control and failover designed in.
+
+The same reference architecture is applied to **five domains**, so students can see what stays the same and what each industry changes.
+
+| # | Scenario | The agent does | What makes it hard | Peak driver |
+|---|---|---|---|---|
+| 0 | [Reference architecture](00-reference-architecture/README.md) | The shared blueprint every scenario builds on | Getting the layers right once | n/a |
+| 1 | [Healthcare](01-healthcare/README.md) | Care navigation, clinician copilot, prior authorization | PHI, HIPAA, clinical safety, never diagnose | 4x (clinic opening rush) |
+| 2 | [Banking](02-banking/README.md) | Servicing, payments, fraud and AML operations | Money movement, PCI DSS, strong customer authentication | 6x (payday, month-end) |
+| 3 | [Airline](03-airline/README.md) | Disruption rebooking, customer service, ops copilot | 20x surges during irregular operations, passenger-rights law | 20x (storm, ground stop) |
+| 4 | [E-commerce](04-ecommerce/README.md) | Shopping assistant, order support, returns | Indirect prompt injection from reviews and listings, flash sales | 25x (flash sale) |
+| 5 | [Insurance](05-insurance/README.md) | First notice of loss (FNOL), coverage checks, underwriting | Fair-treatment rules, explainability, catastrophe surges | 15x (hurricane, hail) |
+
+Each scenario folder has the same four files, so you can compare them side by side:
+
+| File | What it covers |
+|---|---|
+| `README.md` | Business context, use cases, the prototype-to-production journey, the high-level design (HLD) diagram, the main request flow |
+| `lld.md` | Low-level design (LLD) of every component: responsibilities, APIs, data model, state machines, tool contracts |
+| `security-guardrails.md` | Threat model, guardrails at every layer, human-in-the-loop rules, domain compliance mapping |
+| `scale-1m.md` | Capacity math for 1M requests a day, autoscaling, rate limiting, caching, model routing, failover, SLOs and cost |
+
+## How to read this repository
+
+1. Start with the **[reference architecture](00-reference-architecture/README.md)**. It introduces each building block in the order a request meets it: API gateway and auth, guardrails, semantic cache, data freshness (CDC), human in the loop, model router and orchestrator, fallback provider, observability.
+2. Read **[prototype to production](00-reference-architecture/01-prototype-to-production.md)** to understand the four maturity stages and the gates between them.
+3. Pick a domain. Each one reuses the blueprint and only explains what changes.
+4. Run the **[capacity calculator](tools/capacity_calculator.py)** (`python3 tools/capacity_calculator.py`) and change the assumptions. Every number in the `scale-1m.md` files comes from it.
+5. Finish with the **[interview and discussion questions](docs/interview-questions.md)** and the **[teaching guide](docs/teaching-guide.md)**.
+
+## The blueprint in one picture
+
+```mermaid
+flowchart LR
+    U["Users and channels<br/>web, mobile, voice, partner API"] --> GW["API gateway<br/>auth, rate limits, WAF"]
+    GW --> IG["Input guardrails<br/>PII, injection, policy"]
+    IG --> SC{"Semantic cache<br/>hit?"}
+    SC -- "hit" --> OG
+    SC -- "miss" --> RT["Model router<br/>intent and complexity"]
+    RT --> OR["Agent orchestrator<br/>plan, act, observe loop"]
+    OR <--> TL["Tool layer<br/>MCP servers, policy engine"]
+    OR <--> KM["Knowledge and memory<br/>RAG, session, long-term"]
+    OR <--> MG["Model gateway<br/>small, balanced, frontier tiers<br/>fallback provider"]
+    TL --> HITL["Human in the loop<br/>approvals for risky actions"]
+    TL --> SOR[("Systems of record")]
+    SOR -. "CDC events" .-> KM
+    OR --> OG["Output guardrails<br/>grounding, PII, schema"]
+    OG --> U
+    OR -.-> OBS["Observability, evals,<br/>audit, cost"]
+```
+
+## Example model stack
+
+Where a model is named, the designs use current Claude models in three tiers. The tier matters more than the exact name: models change, the routing pattern stays.
+
+| Tier | Example model | Used for |
+|---|---|---|
+| Small and fast | Claude Haiku 5.5 (`claude-haiku-5-5`) | Intent routing, guardrail classifiers, simple FAQ answers, extraction |
+| Balanced | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | The main agent loop, tool use, most conversations |
+| Frontier | Claude Fable 5.2 (`claude-fable-5-2`) | Rare, hard reasoning: complex cases, escalations, offline analysis |
+
+The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent harness as a library) or a plain tool-use loop on the **Messages API**, with tools exposed through **MCP (Model Context Protocol)** servers. Prices in the calculator are illustrative list prices for teaching. Check the current pricing page and your organization's rate limits before using them for a real budget, and check which services your contracts cover for regulated data (for example a HIPAA business associate agreement).
+
+## Repository map
+
+```
+.
+├── README.md                          you are here
+├── 00-reference-architecture/
+│   ├── README.md                      layered blueprint, request lifecycle
+│   ├── 01-prototype-to-production.md  maturity stages and readiness gates
+│   ├── 02-component-lld.md            low-level design of every shared component
+│   ├── 03-security-and-guardrails.md  threat model, OWASP LLM Top 10, layered guardrails
+│   └── 04-scaling-to-1m-requests.md   capacity math, autoscaling, cost, failover
+├── 01-healthcare/                     README, lld, security-guardrails, scale-1m
+├── 02-banking/
+├── 03-airline/
+├── 04-ecommerce/
+├── 05-insurance/
+├── docs/
+│   ├── teaching-guide.md              lesson plan and student exercises
+│   ├── interview-questions.md         system design interview questions with hints
+│   └── glossary.md
+└── tools/
+    └── capacity_calculator.py         capacity and cost model behind every scale-1m.md
+```
+
+## Design principles used everywhere
+
+1. **Start simple.** Use a single model call or a fixed workflow when it is enough. Reach for an agent only when the task needs open-ended, multi-step decisions.
+2. **The model proposes, deterministic code disposes.** Money, medicine, safety and legal decisions are checked by rules engines and people, never by the model alone.
+3. **Least agency.** Each agent gets only the tools it needs, each tool gets only the permissions it needs, and every write is scoped to the end user's identity.
+4. **Defence in depth.** Guardrails sit at the gateway, before the model, around every tool call, after the model and in the audit trail.
+5. **Everything is a trace.** Every prompt, tool call, decision and cost is observable and replayable.
+6. **Evals are the test suite.** No prompt, model or tool change ships without passing the offline evaluation gate.
+7. **Design for the surge, pay for the average.** Queues, caches and model routing absorb peaks; autoscaling and tiered models keep the bill proportional to real work.
+
+## Disclaimer
+
+This is educational material. The architectures are illustrative, not legal, medical or compliance advice. Regulations named here (HIPAA, PCI DSS, EU261, the EU AI Act and others) change; confirm current requirements with qualified counsel before building a real system.
