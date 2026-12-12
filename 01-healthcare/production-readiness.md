@@ -61,8 +61,12 @@ The fast rules for this domain already run in the [starter code](../implementati
 ## 5. Deployment
 
 ```bash
+docker build -f implementations/domains/healthcare/Dockerfile -t ghcr.io/your-org/agent-healthcare:0.1.0 implementations
 kubectl apply -k deploy/k8s/overlays/healthcare     # namespace agent-healthcare, sized for 1M requests a day
 ```
+
+The healthcare image has its own [`Dockerfile`](../implementations/domains/healthcare/Dockerfile): it holds only the shared core and
+the healthcare code, and fixes the domain and its default limits, so it cannot start as another domain. The overlay uses it.
 
 - Run in a HIPAA-eligible cloud account and region, with a signed BAA for every service that sees PHI, including the model platform you call Claude through.
 - Keep EHR and payer traffic on private networking; the NetworkPolicy egress rule should list only the EHR, payer, identity provider and model endpoints.

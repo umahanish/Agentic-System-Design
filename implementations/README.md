@@ -141,7 +141,9 @@ curl -s localhost:8080/metrics | head
 ```
 
 Endpoints: `POST /chat`, `GET /healthz` (process alive), `GET /readyz` (503 while draining), `GET /metrics`
-(Prometheus). Every answer carries `X-Request-ID`. The [`Dockerfile`](Dockerfile) builds a non-root, read-only image,
+(Prometheus). Every answer carries `X-Request-ID`. The [`Dockerfile`](Dockerfile) builds a non-root, read-only image
+for any domain, and each domain has its own Dockerfile too (`domains/<name>/Dockerfile`, for example
+`docker build -f domains/banking/Dockerfile -t agent-banking:local .`),
 and [`../deploy/`](../deploy/README.md) runs it with Docker Compose and Kubernetes. The theory is in
 [production readiness](../00-reference-architecture/05-production-readiness.md).
 

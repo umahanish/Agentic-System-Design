@@ -49,6 +49,17 @@ Open `audit.jsonl` after a run to see every step of each request: guardrail resu
 
 `payment_rule` in `domain.py` checks the amount, balance, the daily limit, a sanctions list and new payees.
 
+### Run it in a container
+
+This domain has its own [`Dockerfile`](Dockerfile) (only the shared core and the banking code, with its limits set inside):
+
+```bash
+docker build -f domains/banking/Dockerfile -t agent-banking:local .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp -e AGENT_MOCK=true agent-banking:local
+```
+
+Production setup for this domain: [production readiness](../../../02-banking/production-readiness.md).
+
 ## Where things live
 
 | In the design | In the code |

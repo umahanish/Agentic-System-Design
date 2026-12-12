@@ -48,6 +48,17 @@ Open `audit.jsonl` after a run to see every step of each request: guardrail resu
 
 `refund_rule` in `domain.py` requires a started return, blocks double refunds, caps the amount at the order total, and sends large or frequent refunds to staff.
 
+### Run it in a container
+
+This domain has its own [`Dockerfile`](Dockerfile) (only the shared core and the ecommerce code, with its limits set inside):
+
+```bash
+docker build -f domains/ecommerce/Dockerfile -t agent-ecommerce:local .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp -e AGENT_MOCK=true agent-ecommerce:local
+```
+
+Production setup for this domain: [production readiness](../../../04-ecommerce/production-readiness.md).
+
 ## Where things live
 
 | In the design | In the code |

@@ -62,8 +62,12 @@ The fast rules for this domain already run in the [starter code](../implementati
 ## 5. Deployment
 
 ```bash
+docker build -f implementations/domains/airline/Dockerfile -t ghcr.io/your-org/agent-airline:0.1.0 implementations
 kubectl apply -k deploy/k8s/overlays/airline     # namespace agent-airline, sized for 1M requests a day
 ```
+
+The airline image has its own [`Dockerfile`](../implementations/domains/airline/Dockerfile): it holds only the shared core and
+the airline code, and fixes the domain and its default limits, so it cannot start as another domain. The overlay uses it.
 
 - Precompute rebooking options with the operations optimizer so the agent only reads them during a storm.
 - A waiting room (queue) in front of the gateway for disruption days, with honest wait times.

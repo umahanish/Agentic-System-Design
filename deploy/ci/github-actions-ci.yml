@@ -1,6 +1,7 @@
 # Example CI pipeline. It is kept here, outside .github/workflows, so it does not run until you copy it:
 #   mkdir -p .github/workflows && cp deploy/ci/github-actions-ci.yml .github/workflows/ci.yml
-# Every push: unit tests and mock evals. Every push to main: build, scan and push the image.
+# Every push: unit tests and mock evals. Every push to main: build, scan and push six images
+# (the shared one and one per domain).
 # Deploys go through a pull request that bumps the image tag in the overlay (GitOps with Argo CD or Flux).
 name: ci
 on:
@@ -34,6 +35,16 @@ jobs:
     permissions:
       contents: read
       packages: write
+    strategy:
+      matrix:
+        include:
+          # The shared image (any domain, picked with AGENT_DOMAIN) and one image per domain.
+          - { name: agent-starter,    dockerfile: implementations/Dockerfile }
+          - { name: agent-healthcare, dockerfile: implementations/domains/healthcare/Dockerfile }
+          - { name: agent-banking,    dockerfile: implementations/domains/banking/Dockerfile }
+          - { name: agent-airline,    dockerfile: implementations/domains/airline/Dockerfile }
+          - { name: agent-ecommerce,  dockerfile: implementations/domains/ecommerce/Dockerfile }
+          - { name: agent-insurance,  dockerfile: implementations/domains/insurance/Dockerfile }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/login-action@v3
@@ -44,11 +55,12 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: implementations
+          file: ${{ matrix.dockerfile }}
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/agent-starter:${{ github.sha }}
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}:${{ github.sha }}
       - name: Scan the image for known vulnerabilities
         uses: aquasecurity/trivy-action@0.28.0
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/agent-starter:${{ github.sha }}
+          image-ref: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}:${{ github.sha }}
           severity: CRITICAL,HIGH
           exit-code: "1"

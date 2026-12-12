@@ -12,6 +12,12 @@ namespace: agent-ecommerce
 resources:
   - namespace.yaml
   - ../../base
+images:
+  # Built from implementations/domains/ecommerce/Dockerfile: only the shared core and the ecommerce code.
+  # To use the shared image for all five domains instead, set newName to ghcr.io/your-org/agent-starter.
+  - name: agent-starter
+    newName: ghcr.io/your-org/agent-ecommerce
+    newTag: "0.1.0"
 configMapGenerator:
   - name: agent-config
     behavior: merge

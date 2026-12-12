@@ -7,7 +7,9 @@ Everything here runs the same starter code in [`implementations/`](../implementa
 | Folder | What it is | Try it |
 |---|---|---|
 | [`../implementations/Dockerfile`](../implementations/Dockerfile) | Small, non-root, read-only container image for the agent server | `docker build -t agent-starter:local implementations` |
+| `../implementations/domains/<domain>/Dockerfile` | **One image per domain**: only the shared core and that domain's code, with the domain and its limits fixed inside ([healthcare](../implementations/domains/healthcare/Dockerfile) · [banking](../implementations/domains/banking/Dockerfile) · [airline](../implementations/domains/airline/Dockerfile) · [e-commerce](../implementations/domains/ecommerce/Dockerfile) · [insurance](../implementations/domains/insurance/Dockerfile)) | `docker build -f domains/banking/Dockerfile -t agent-banking:local implementations` |
 | [`compose/`](compose/) | Three agent replicas behind an nginx load balancer with a per-IP rate limit, on one machine | see Step 2 |
+| [`compose/docker-compose.domains.yml`](compose/docker-compose.domains.yml) | All five domain images at once, two replicas each, one nginx routing `/<domain>/chat` | see Step 2b |
 | [`k8s/base/`](k8s/base/) | Deployment, Service, autoscaler (HPA), disruption budget, network policy, config | used by every overlay |
 | [`k8s/overlays/<domain>/`](k8s/overlays/) | One per domain: namespace, limits, budgets, min and max pods sized for 1M requests a day | `kubectl apply -k deploy/k8s/overlays/banking` |
 | [`k8s/overlays/demo-mock/`](k8s/overlays/demo-mock/) | Classroom cluster demo: mock model, dev token, no API key | see Step 3 |
@@ -61,6 +63,30 @@ docker compose down
 What to show students: requests without a token get `401`; one user who sends too fast gets `429` with
 `Retry-After`, while another user is still served; `docker compose stop` drains open chats before exiting.
 
+## Step 2b: all five domains, each from its own Dockerfile
+
+```bash
+cd deploy/compose
+cp .env.example .env            # then put a long random value in AUTH_HS256_SECRET
+docker compose -f docker-compose.domains.yml up --build -d
+TOKEN=$(docker compose -f docker-compose.domains.yml exec -T banking python -m agentcore.auth student1)
+curl -s -X POST localhost:8080/banking/chat -H "authorization: Bearer $TOKEN" \
+  -d '{"session_id":"s1","message":"What is my balance?"}'
+curl -s -X POST localhost:8080/airline/chat -H "authorization: Bearer $TOKEN" \
+  -d '{"session_id":"s1","message":"What is the baggage allowance?"}'
+docker compose -f docker-compose.domains.yml down
+```
+
+**Shared image or one per domain?** Both work and both are in the repo.
+
+| | Shared image (`implementations/Dockerfile`) | One image per domain (`implementations/domains/<domain>/Dockerfile`) |
+|---|---|---|
+| What is inside | All five domains; `AGENT_DOMAIN` picks one at start | The shared core and one domain only; domain and limits are fixed |
+| Releases | One build serves every domain | Each domain releases on its own schedule |
+| Mistakes | A wrong `AGENT_DOMAIN` starts the wrong agent | Cannot start as another domain (it fails at start) |
+| Security review | Every scan covers all domains | A healthcare audit sees only healthcare code |
+| Good for | Classroom demos, small teams | Separate teams per domain, regulated domains |
+
 ## Step 3: a real Kubernetes cluster, no API key (kind, minikube or Docker Desktop)
 
 ```bash
@@ -80,7 +106,7 @@ kubectl -n agent-demo get hpa,pdb,pods
 
 ## Step 4: production, one domain at a time
 
-1. **Image.** Build in CI, scan it, push it to your registry, and set the tag in `k8s/base/kustomization.yaml` (`images:`).
+1. **Image.** Build in CI ([six images](ci/github-actions-ci.yml): the shared one and one per domain), scan them, push them to your registry, and set the name and tag in the overlay's `images:` block. Each domain overlay uses its own image, `ghcr.io/your-org/agent-<domain>`.
 2. **Secrets.** Put the model API key in your secret manager and sync it with [`addons/external-secret.yaml`](k8s/addons/external-secret.yaml).
    Prefer workload identity (IRSA on EKS, Workload Identity on GKE and AKS) when you call Claude through Bedrock, Vertex AI or Foundry, so there is no key at all.
 3. **Identity.** Register an API ("audience" `agent-api`) and a `agent:chat` scope in your identity provider, then put its issuer and JWKS address in the overlay and in [`gateway/security-policy.yaml`](k8s/gateway/security-policy.yaml).

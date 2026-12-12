@@ -60,8 +60,12 @@ The fast rules for this domain already run in the [starter code](../implementati
 ## 5. Deployment
 
 ```bash
+docker build -f implementations/domains/ecommerce/Dockerfile -t ghcr.io/your-org/agent-ecommerce:0.1.0 implementations
 kubectl apply -k deploy/k8s/overlays/ecommerce     # namespace agent-ecommerce, sized for 1M requests a day
 ```
+
+The ecommerce image has its own [`Dockerfile`](../implementations/domains/ecommerce/Dockerfile): it holds only the shared core and
+the ecommerce code, and fixes the domain and its default limits, so it cannot start as another domain. The overlay uses it.
 
 - Put the semantic cache and product search close to the agent; most traffic should never reach the large model.
 - Run flash-sale pre-scaling: set `minReplicas` to the sale's expected peak an hour before it starts.

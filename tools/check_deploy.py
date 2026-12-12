@@ -48,6 +48,8 @@ def render(kdir: pathlib.Path, problems: list[str]) -> tuple[list[dict], list[st
             objs += docs(p)
         else:
             problems.append(f"{kdir}: resource {res} is missing")
+    for img in k.get("images", []):
+        literals.append(f"__IMAGE__={img['name']}->{img.get('newName', img['name'])}")
     for gen in k.get("configMapGenerator", []):
         literals += gen.get("literals", [])
     for patch in k.get("patches", []):
@@ -77,6 +79,17 @@ def main() -> int:
     overlays = sorted(p.parent for p in (DEPLOY / "k8s" / "overlays").glob("*/kustomization.yaml"))
     for kdir in overlays + [DEPLOY / "k8s" / "gateway"]:
         objs, literals = render(kdir, problems)
+        images = [lit.split("=", 1)[1] for lit in literals if lit.startswith("__IMAGE__=")]
+        literals = [lit for lit in literals if not lit.startswith("__IMAGE__=")]
+        if kdir.parent.name == "overlays":
+            used = {c["image"] for o in objs if o.get("kind") == "Deployment"
+                    for c in o["spec"]["template"]["spec"]["containers"]}
+            for image in used:
+                hits = [m for m in images if m.split("->")[0] == image]
+                if len(hits) != 1:
+                    problems.append(f"{kdir.relative_to(ROOT)}: image {image} should be set exactly once, found {hits}")
+                else:
+                    print(f"    image {hits[0]}")
         for lit in literals:
             name = lit.split("=", 1)[0]
             if name not in known:

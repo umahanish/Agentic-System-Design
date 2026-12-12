@@ -62,8 +62,12 @@ The fast rules for this domain already run in the [starter code](../implementati
 ## 5. Deployment
 
 ```bash
+docker build -f implementations/domains/insurance/Dockerfile -t ghcr.io/your-org/agent-insurance:0.1.0 implementations
 kubectl apply -k deploy/k8s/overlays/insurance     # namespace agent-insurance, sized for 1M requests a day
 ```
+
+The insurance image has its own [`Dockerfile`](../implementations/domains/insurance/Dockerfile): it holds only the shared core and
+the insurance code, and fixes the domain and its default limits, so it cannot start as another domain. The overlay uses it.
 
 - Run vision and document workers as a separate, queue-driven Deployment (KEDA on queue length), so photo processing never slows chats.
 - Catastrophe (CAT) mode: an admission queue in front of intake and pre-scaling when a storm is forecast.

@@ -147,7 +147,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 │   ├── agentcore/                     shared core: guardrails, cache, router, agent loop, tool gateway, policy
 │   ├── domains/                       healthcare, banking, airline, ecommerce, insurance
 │   ├── run.py, server.py              CLI and an HTTP API with sign-in, rate limits, health checks and metrics
-│   ├── Dockerfile                     non-root, read-only container image
+│   ├── Dockerfile                     non-root, read-only container image (shared; each domain folder has its own too)
 │   ├── tests/                         unit tests and every domain's evals
 │   └── CLAUDE.md                      notes for building on it with Claude Code
 ├── deploy/                            Docker Compose, Kubernetes (per-domain overlays, HPA), Envoy Gateway, CI example

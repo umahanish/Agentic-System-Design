@@ -40,7 +40,6 @@ configMapGenerator:
       - MAX_INFLIGHT=50
       - SESSION_TTL_SECONDS=1800
       - SHUTDOWN_GRACE_SECONDS=20
-images:
-  - name: agent-starter
-    newName: ghcr.io/your-org/agent-starter
-    newTag: "0.1.0"
+# No "images:" here on purpose. Each overlay picks its image: the per-domain image built from
+# implementations/domains/<name>/Dockerfile, or the shared one (implementations/Dockerfile).
+# Kustomize matches image names after the base has run, so setting it here as well would hide it from overlays.

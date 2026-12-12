@@ -49,6 +49,17 @@ Open `audit.jsonl` after a run to see every step of each request: guardrail resu
 
 `tow_rule` in `domain.py` checks roadside cover and tows left; `approve_payment` is L4, so the gateway denies it every time. Red flags are simple phrases, which is why "nobody is hurt" is written to avoid a false alarm; production systems use a classifier.
 
+### Run it in a container
+
+This domain has its own [`Dockerfile`](Dockerfile) (only the shared core and the insurance code, with its limits set inside):
+
+```bash
+docker build -f domains/insurance/Dockerfile -t agent-insurance:local .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp -e AGENT_MOCK=true agent-insurance:local
+```
+
+Production setup for this domain: [production readiness](../../../05-insurance/production-readiness.md).
+
 ## Where things live
 
 | In the design | In the code |

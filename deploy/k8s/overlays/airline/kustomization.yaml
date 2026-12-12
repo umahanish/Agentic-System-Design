@@ -12,6 +12,12 @@ namespace: agent-airline
 resources:
   - namespace.yaml
   - ../../base
+images:
+  # Built from implementations/domains/airline/Dockerfile: only the shared core and the airline code.
+  # To use the shared image for all five domains instead, set newName to ghcr.io/your-org/agent-starter.
+  - name: agent-starter
+    newName: ghcr.io/your-org/agent-airline
+    newTag: "0.1.0"
 configMapGenerator:
   - name: agent-config
     behavior: merge

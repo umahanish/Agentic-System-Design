@@ -49,6 +49,17 @@ Open `audit.jsonl` after a run to see every step of each request: guardrail resu
 
 `refill_rule` in `domain.py` denies controlled substances, unknown medications and prescriptions older than 12 months.
 
+### Run it in a container
+
+This domain has its own [`Dockerfile`](Dockerfile) (only the shared core and the healthcare code, with its limits set inside):
+
+```bash
+docker build -f domains/healthcare/Dockerfile -t agent-healthcare:local .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp -e AGENT_MOCK=true agent-healthcare:local
+```
+
+Production setup for this domain: [production readiness](../../../01-healthcare/production-readiness.md).
+
 ## Where things live
 
 | In the design | In the code |

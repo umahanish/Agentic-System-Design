@@ -50,6 +50,17 @@ Open `audit.jsonl` after a run to see every step of each request: guardrail resu
 
 `compensation_rule` in `domain.py` asks the rules engine what is owed and denies anything above it; amounts over 250 EUR go to staff.
 
+### Run it in a container
+
+This domain has its own [`Dockerfile`](Dockerfile) (only the shared core and the airline code, with its limits set inside):
+
+```bash
+docker build -f domains/airline/Dockerfile -t agent-airline:local .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp -e AGENT_MOCK=true agent-airline:local
+```
+
+Production setup for this domain: [production readiness](../../../03-airline/production-readiness.md).
+
 ## Where things live
 
 | In the design | In the code |

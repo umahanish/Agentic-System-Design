@@ -8,6 +8,7 @@ This is teaching code for an agentic system design course. Students extend it, s
 - `domains/<name>/domain.py`: one domain = data + tools + policy rules + prompt + intents + FAQ + guardrail rules + mock script + demo + evals, exported as `DOMAIN`.
 - `run.py`: CLI. `server.py`: HTTP API with sign-in (`agentcore/auth.py`), rate limits (`agentcore/ratelimit.py`), health checks, metrics and graceful shutdown. `tests/`: unittest suite (`test_production.py` covers the server).
 - `Dockerfile` here and `../deploy/` (Compose, Kubernetes overlays per domain, gateway) package it for production.
+- Each domain has its own `domains/<name>/Dockerfile` that copies only `agentcore/` and that domain. A new domain gets one too, plus an entry in `../deploy/compose/docker-compose.domains.yml`, `../deploy/compose/nginx-domains.conf` and the CI matrix.
 
 ## Checks to run after every change
 

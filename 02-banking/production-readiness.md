@@ -60,8 +60,12 @@ The fast rules for this domain already run in the [starter code](../implementati
 ## 5. Deployment
 
 ```bash
+docker build -f implementations/domains/banking/Dockerfile -t ghcr.io/your-org/agent-banking:0.1.0 implementations
 kubectl apply -k deploy/k8s/overlays/banking     # namespace agent-banking, sized for 1M requests a day
 ```
+
+The banking image has its own [`Dockerfile`](../implementations/domains/banking/Dockerfile): it holds only the shared core and
+the banking code, and fixes the domain and its default limits, so it cannot start as another domain. The overlay uses it.
 
 - Run in the bank's regulated cloud landing zone; model traffic over private endpoints (for example Claude on Amazon Bedrock with PrivateLink, or Google Vertex AI with Private Service Connect) where policy requires it.
 - Keys for token signing and mTLS in an HSM or cloud KMS.

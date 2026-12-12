@@ -12,7 +12,7 @@ Everything here has working files you can run:
 | Token checks (JWT, JWKS, scopes) | [`implementations/agentcore/auth.py`](../implementations/agentcore/auth.py) |
 | Rate limits, token budgets, in-flight cap | [`implementations/agentcore/ratelimit.py`](../implementations/agentcore/ratelimit.py) |
 | Health checks, metrics, graceful shutdown | [`implementations/server.py`](../implementations/server.py) |
-| Container image | [`implementations/Dockerfile`](../implementations/Dockerfile) |
+| Container image | [`implementations/Dockerfile`](../implementations/Dockerfile) (shared) and `implementations/domains/<domain>/Dockerfile` (one per domain) |
 | Load balancer on one machine | [`deploy/compose/`](../deploy/compose/) |
 | Kubernetes, autoscaling, per-domain sizes | [`deploy/k8s/`](../deploy/k8s/) |
 | Gateway sign-in check and shared rate limits | [`deploy/k8s/gateway/`](../deploy/k8s/gateway/) |
@@ -402,6 +402,14 @@ a frontier model's quality, safety training and the provider's operations are wo
 caching, only the code it needs, a non-root user (uid 10001), audit log to stdout, a health check, and it runs with
 a **read-only root filesystem**. Build once, promote the same image through test, staging and production; only
 configuration changes between environments.
+
+Each domain also has **its own Dockerfile** (for example
+[`implementations/domains/banking/Dockerfile`](../implementations/domains/banking/Dockerfile)). It copies only the
+shared core and that one domain, and fixes `AGENT_DOMAIN` and the domain's default limits inside the image. The
+domain overlays in Kubernetes use these images (`ghcr.io/your-org/agent-<domain>`), so each domain is released,
+scanned and audited on its own, and an image cannot be started as the wrong domain. The shared image stays for
+classroom demos. [`deploy/README.md`](../deploy/README.md#step-2b-all-five-domains-each-from-its-own-dockerfile)
+compares the two and runs all five together with Docker Compose.
 
 ### 6.2 The cluster layout
 

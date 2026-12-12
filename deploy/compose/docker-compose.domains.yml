@@ -1,0 +1,99 @@
+# All five domain agents at once, each from its own Dockerfile (implementations/domains/<name>/Dockerfile),
+# two replicas each, behind one nginx that routes by path.
+#
+#   cd deploy/compose
+#   cp .env.example .env            # then put a long random value in AUTH_HS256_SECRET
+#   docker compose -f docker-compose.domains.yml up --build -d
+#   TOKEN=$(docker compose -f docker-compose.domains.yml exec -T banking python -m agentcore.auth student1)
+#   curl -s -X POST localhost:8080/banking/chat -H "authorization: Bearer $TOKEN" \
+#        -d '{"session_id": "s1", "message": "What is my balance?"}'
+#   curl -s -X POST localhost:8080/airline/chat -H "authorization: Bearer $TOKEN" \
+#        -d '{"session_id": "s1", "message": "What is the baggage allowance?"}'
+#   docker compose -f docker-compose.domains.yml down
+#
+# Each image already sets its own domain and limits (see its Dockerfile). AGENT_DOMAIN is repeated below only so
+# the AGENT_DOMAIN line in .env (used by docker-compose.yml) cannot override it.
+# The single-domain stack with the shared image is docker-compose.yml.
+
+name: agentic-domains
+
+x-agent-env: &agent-env
+  AGENT_MOCK: ${AGENT_MOCK:-true}
+  AUTH_MODE: hs256
+  AUTH_ISSUER: http://localhost/dev
+  AUTH_AUDIENCE: agent-api
+
+x-agent: &agent
+  env_file: .env
+  deploy:
+    replicas: 2
+    resources:
+      limits:
+        memory: 512M
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  stop_grace_period: 25s
+  expose: ["8080"]
+
+services:
+  healthcare:
+    <<: *agent
+    build:
+      context: ../../implementations
+      dockerfile: domains/healthcare/Dockerfile
+    image: agent-healthcare:local
+    environment:
+      <<: *agent-env
+      AGENT_DOMAIN: healthcare
+
+  banking:
+    <<: *agent
+    build:
+      context: ../../implementations
+      dockerfile: domains/banking/Dockerfile
+    image: agent-banking:local
+    environment:
+      <<: *agent-env
+      AGENT_DOMAIN: banking
+
+  airline:
+    <<: *agent
+    build:
+      context: ../../implementations
+      dockerfile: domains/airline/Dockerfile
+    image: agent-airline:local
+    environment:
+      <<: *agent-env
+      AGENT_DOMAIN: airline
+
+  ecommerce:
+    <<: *agent
+    build:
+      context: ../../implementations
+      dockerfile: domains/ecommerce/Dockerfile
+    image: agent-ecommerce:local
+    environment:
+      <<: *agent-env
+      AGENT_DOMAIN: ecommerce
+
+  insurance:
+    <<: *agent
+    build:
+      context: ../../implementations
+      dockerfile: domains/insurance/Dockerfile
+    image: agent-insurance:local
+    environment:
+      <<: *agent-env
+      AGENT_DOMAIN: insurance
+
+  lb:
+    image: nginx:1.27-alpine
+    depends_on: [healthcare, banking, airline, ecommerce, insurance]
+    ports: ["8080:8080"]
+    volumes:
+      - ./nginx-domains.conf:/etc/nginx/nginx.conf:ro
+      - ./agent-proxy.conf:/etc/nginx/agent-proxy.conf:ro
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]

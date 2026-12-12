@@ -14,6 +14,7 @@ namespace: agent-demo
 resources:
   - ../../base
 images:
+  # The shared image. For the banking-only image use: newName: agent-banking (docker build -f domains/banking/Dockerfile ...)
   - name: agent-starter
     newName: agent-starter
     newTag: local
