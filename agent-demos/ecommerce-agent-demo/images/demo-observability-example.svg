@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 468" width="1200" height="468" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="Observability: every step of one request, from the trace endpoint">
+<rect width="1200" height="468" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">🛒 ShopSphere · Observability: every step of one request, from the trace endpoint</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="520" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">Priya</text>
+<rect x="268.7" y="114" width="281.3" height="50" rx="12" fill="#6B2BB5"/>
+<text x="281.7" y="136" font-size="13" fill="#fff">Where&#x27;s my order along with my wallet</text>
+<text x="281.7" y="154" font-size="13" fill="#fff">balance?</text>
+<rect x="30" y="174" width="315.8" height="122" rx="12" fill="#e2e8f0"/>
+<text x="43" y="196" font-size="13" fill="#0f172a">SS-10482 Noise-cancelling headphones: Out</text>
+<text x="43" y="214" font-size="13" fill="#0f172a">for delivery. Seller note: Thanks for your</text>
+<text x="43" y="232" font-size="13" fill="#0f172a">order!</text>
+<text x="43" y="250" font-size="13" fill="#0f172a">SS-10377 Coffee grinder: Delivered</text>
+<text x="43" y="268" font-size="13" fill="#0f172a">2026-12-01</text>
+<text x="43" y="286" font-size="13" fill="#0f172a">Wallet balance: USD 37.50.</text>
+<rect x="590" y="100" width="580" height="348" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="606" y="123" font-size="13.5" font-weight="700" fill="#1e293b">GET /api/trace/6ac76fc9…</text>
+<text x="606" y="146" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  coordinator.start</text>
+<text x="606" y="165" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  llm_route third-party (coordinator)</text>
+<text x="606" y="184" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  coordinator.routing_decision orders_agent + wallet_agent</text>
+<text x="606" y="203" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  orders_agent.start</text>
+<text x="606" y="222" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  llm_route third-party (sub-agent)</text>
+<text x="606" y="241" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  wallet_agent.start</text>
+<text x="606" y="260" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  llm_route third-party (sub-agent)</text>
+<text x="606" y="279" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  orders_agent.authorize order_status -&gt; allow</text>
+<text x="606" y="298" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  wallet_agent.authorize wallet_balance -&gt; allow</text>
+<text x="606" y="317" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  orders_agent.tool_result order_status</text>
+<text x="606" y="336" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  llm_route third-party (sub-agent)</text>
+<text x="606" y="355" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  wallet_agent.tool_result wallet_balance</text>
+<text x="606" y="374" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  llm_route third-party (sub-agent)</text>
+<text x="606" y="393" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  orders_agent.final_reply</text>
+<text x="606" y="412" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  wallet_agent.final_reply</text>
+<text x="606" y="431" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  1ms  coordinator.synthesized_reply</text>
+</svg>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__BRAND__: Chat with us</title>
+<style>
+  :root{
+    --navy:__PRIMARY__; --navy-dark:__PRIMARY_DARK__;
+    --bg:#EEF1F4; --card:#FFFFFF; --panel:#F4F6F8;
+    --ink:#1E2430; --sub:#8A93A0; --border:#E3E7EC;
+    --user-bubble:__PRIMARY__; --bot-bubble:#EDEFF2; --green:#3DBE6B;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); padding:28px 16px; }
+  .wrap{max-width:460px; margin:0 auto;}
+  .login-card{ background:var(--card); border-radius:14px; padding:28px 22px; box-shadow:0 8px 24px rgba(18,42,70,0.10); }
+  .login-card h2{ margin:0 0 6px; font-size:18px; }
+  .login-card p{ color:var(--sub); font-size:13.5px; margin:0 0 18px; }
+  .login-card select, .login-card button{ width:100%; padding:11px 14px; border-radius:10px; border:1.5px solid var(--border); font-size:14.5px; margin-bottom:10px; font-family:inherit; }
+  .login-card button{ background:var(--navy); color:#fff; border:none; font-weight:600; cursor:pointer; }
+  .mode{ font-size:12px; color:var(--sub); }
+  .chat-card{ background:var(--card); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; height:74vh; min-height:520px; box-shadow:0 8px 24px rgba(18,42,70,0.10); }
+  .header{ background:var(--navy); color:#fff; padding:16px 18px; display:flex; align-items:center; gap:12px; justify-content:space-between; }
+  .header-left{ display:flex; align-items:center; gap:12px; }
+  .avatar{ width:42px; height:42px; border-radius:50%; background:var(--navy-dark); display:flex; align-items:center; justify-content:center; font-size:20px; flex:0 0 auto; }
+  .header-text .name{ font-weight:700; font-size:16px; line-height:1.3; }
+  .header-text .status{ font-size:12.5px; color:#DCE3EC; display:flex; align-items:center; gap:5px; margin-top:2px; }
+  .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); display:inline-block; }
+  .logout{ background:none; border:1px solid rgba(255,255,255,.35); color:#fff; font-size:12px; padding:6px 10px; border-radius:8px; cursor:pointer; }
+  .messages{ flex:1; overflow-y:auto; padding:18px; background:var(--panel); display:flex; flex-direction:column; gap:14px; }
+  .row{ display:flex; flex-direction:column; max-width:80%; }
+  .row.user{ align-self:flex-end; align-items:flex-end; }
+  .row.bot{ align-self:flex-start; align-items:flex-start; }
+  .bubble{ padding:12px 15px; border-radius:16px; font-size:14.5px; line-height:1.5; white-space:pre-wrap; }
+  .row.user .bubble{ background:var(--user-bubble); color:#fff; border-bottom-right-radius:4px; }
+  .row.bot .bubble{ background:var(--bot-bubble); color:var(--ink); border-bottom-left-radius:4px; }
+  .row.error .bubble{ background:#FBEAEA; color:#8A2E2E; }
+  .timestamp{ font-size:11.5px; color:var(--sub); margin-top:5px; padding:0 4px; }
+  .typing{ align-self:flex-start; font-size:13px; color:var(--sub); padding:2px 6px; }
+  .meta{ align-self:flex-start; font-size:11px; color:var(--sub); padding:0 6px; }
+  .meta a{ color:var(--navy); cursor:pointer; text-decoration:underline; }
+  pre.trace{ font-size:11px; background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px; max-height:220px; overflow:auto; white-space:pre-wrap; }
+  .input-row{ display:flex; gap:8px; padding:14px; border-top:1px solid var(--border); background:var(--card); }
+  input[type=text]{ flex:1; padding:11px 14px; border-radius:22px; border:1.5px solid var(--border); font-size:14.5px; outline:none; font-family:inherit; background:var(--panel); }
+  input[type=text]:focus{ border-color:var(--navy); }
+  button.send{ padding:0 20px; border:none; border-radius:22px; background:var(--navy); color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+  button.send:disabled{ opacity:.4; cursor:not-allowed; }
+  .staff{ background:var(--card); border-radius:14px; padding:18px; box-shadow:0 8px 24px rgba(18,42,70,0.10); }
+  .staff h3{ margin:0 0 10px; font-size:15px; }
+  .job{ border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; font-size:13px; }
+  .job button{ margin-right:6px; padding:6px 12px; border-radius:8px; border:none; cursor:pointer; }
+  .approve{ background:#3DBE6B; color:#fff; } .reject{ background:#E5534B; color:#fff; }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="login-card" id="loginCard">
+    <h2>__BRAND__</h2>
+    <p>Demo login: pick a person to see how authorization differs between them.</p>
+    <select id="userSelect">
+__LOGIN_OPTIONS__
+    </select>
+    <button id="loginBtn">Log in</button>
+    <div class="mode" id="modeText"></div>
+  </div>
+
+  <div class="chat-card hidden" id="chatCard">
+    <div class="header">
+      <div class="header-left">
+        <div class="avatar">__EMOJI__</div>
+        <div class="header-text">
+          <div class="name">__BRAND__</div>
+          <div class="status"><span class="dot"></span><span id="statusText">Online · Chat with us</span></div>
+        </div>
+      </div>
+      <button class="logout" id="logoutBtn">Switch user</button>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-row">
+      <input type="text" id="inputBox" placeholder="Type a message..." autocomplete="off">
+      <button class="send" id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <div class="staff hidden" id="staffCard">
+    <h3>__APPROVER_TITLE__: pending approvals</h3>
+    <div id="jobs">Loading...</div>
+    <button class="logout" style="color:var(--navy);border-color:var(--border)" id="staffLogout">Switch user</button>
+  </div>
+</div>
+
+<script>
+let token = null;
+let currentUser = null;
+const sessionId = "sess-" + Math.random().toString(36).slice(2);
+const $ = id => document.getElementById(id);
+
+fetch('/healthz').then(r => r.json()).then(h => {
+  $('modeText').textContent = h.mode === 'mock' ? 'LLM mode: mock (no API key set)' : 'LLM mode: Claude (' + h.model + ')';
+});
+
+function timeNow(){
+  return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function addMessage(role, text){
+  const row = document.createElement('div');
+  row.className = 'row ' + role;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  const time = document.createElement('div');
+  time.className = 'timestamp';
+  time.textContent = timeNow();
+  row.appendChild(bubble);
+  row.appendChild(time);
+  $('messages').appendChild(row);
+  $('messages').scrollTop = $('messages').scrollHeight;
+}
+
+async function api(path, opts = {}){
+  const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function showTrace(requestId, holder){
+  const trace = await api('/api/trace/' + requestId);
+  const pre = document.createElement('pre');
+  pre.className = 'trace';
+  pre.textContent = trace.steps.map(s => s.step + '  ' + JSON.stringify(s.detail)).join('\n');
+  holder.replaceWith(pre);
+}
+
+async function loadJobs(){
+  const { pending } = await api('/api/approvals');
+  const box = $('jobs');
+  box.innerHTML = '';
+  if (!pending.length) { box.textContent = 'Nothing waiting. Ask a customer to request something above their limit.'; return; }
+  for (const job of pending) {
+    const div = document.createElement('div');
+    div.className = 'job';
+    div.textContent = job.toolName + ' ' + JSON.stringify(job.input) + ' for ' + job.userId + '. ' + (job.reason || '');
+    const actions = document.createElement('div');
+    for (const [label, approve] of [['Approve', true], ['Reject', false]]) {
+      const b = document.createElement('button');
+      b.className = approve ? 'approve' : 'reject';
+      b.textContent = label;
+      b.onclick = async () => { await api('/api/approvals/' + job.approvalId + '/decision', { method: 'POST', body: JSON.stringify({ approve }) }); loadJobs(); };
+      actions.appendChild(b);
+    }
+    div.appendChild(actions);
+    box.appendChild(div);
+  }
+}
+
+$('loginBtn').addEventListener('click', async () => {
+  $('loginBtn').disabled = true;
+  try{
+    const data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ username: $('userSelect').value }) });
+    token = data.token;
+    currentUser = data.user;
+    $('loginCard').classList.add('hidden');
+    if (currentUser.role === 'staff') {
+      $('staffCard').classList.remove('hidden');
+      loadJobs();
+    } else {
+      $('chatCard').classList.remove('hidden');
+      $('messages').innerHTML = '';
+      addMessage('bot', `Welcome ${currentUser.name}! How can I help you today?`);
+      $('inputBox').focus();
+    }
+  }catch(err){
+    alert(err.message);
+  }finally{
+    $('loginBtn').disabled = false;
+  }
+});
+
+function logout(){
+  token = null; currentUser = null;
+  $('chatCard').classList.add('hidden');
+  $('staffCard').classList.add('hidden');
+  $('loginCard').classList.remove('hidden');
+}
+$('logoutBtn').addEventListener('click', logout);
+$('staffLogout').addEventListener('click', logout);
+
+async function sendMessage(){
+  const text = $('inputBox').value.trim();
+  if(!text || !token) return;
+  $('inputBox').value = '';
+  $('sendBtn').disabled = true;
+  addMessage('user', text);
+  const typingEl = document.createElement('div');
+  typingEl.className = 'typing';
+  typingEl.textContent = 'Typing...';
+  $('messages').appendChild(typingEl);
+  try{
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ sessionId, message: text })
+    });
+    const data = await res.json();
+    typingEl.remove();
+    if(!res.ok){ addMessage('error', data.error || 'Something went wrong.'); return; }
+    addMessage('bot', data.reply);
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const cost = typeof data.costSoFarCents === 'number' ? `Session cost so far: ${data.costSoFarCents.toFixed(3)}¢` + (data.llmCallsThisTurn ? ` · ${data.llmCallsThisTurn} LLM call(s) this turn · ` : ' · ') : '';
+    meta.textContent = cost;
+    const link = document.createElement('a');
+    link.textContent = 'Show trace';
+    link.onclick = () => showTrace(data.requestId, meta);
+    meta.appendChild(link);
+    $('messages').appendChild(meta);
+    $('messages').scrollTop = $('messages').scrollHeight;
+  }catch(err){
+    typingEl.remove();
+    addMessage('error', 'Network error: ' + err.message);
+  }finally{
+    $('sendBtn').disabled = false;
+    $('inputBox').focus();
+  }
+}
+$('sendBtn').addEventListener('click', sendMessage);
+$('inputBox').addEventListener('keydown', e => { if(e.key === 'Enter') sendMessage(); });
+</script>
+</body>
+</html>

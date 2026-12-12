@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 468" width="1200" height="468" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="Observability: every step of one request, from the trace endpoint">
+<rect width="1200" height="468" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">🏥 CareBridge Health · Observability: every step of one request, from the trace endpoint</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="520" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">Maria</text>
+<rect x="261.8" y="114" width="288.2" height="50" rx="12" fill="#0E5E6F"/>
+<text x="274.8" y="136" font-size="13" fill="#fff">Show my next appointment along with my</text>
+<text x="274.8" y="154" font-size="13" fill="#fff">latest lab results</text>
+<rect x="30" y="174" width="329.6" height="140" rx="12" fill="#e2e8f0"/>
+<text x="43" y="196" font-size="13" fill="#0f172a">2026-12-18 09:30: Cardiology with Dr. Patel,</text>
+<text x="43" y="214" font-size="13" fill="#0f172a">Building B, 2nd floor</text>
+<text x="43" y="232" font-size="13" fill="#0f172a">2027-01-07 14:00: Lab with Phlebotomy,</text>
+<text x="43" y="250" font-size="13" fill="#0f172a">Building A, ground floor</text>
+<text x="43" y="268" font-size="13" fill="#0f172a">2026-12-02: HbA1c 6.1 %. Note: Slightly</text>
+<text x="43" y="286" font-size="13" fill="#0f172a">above range; your doctor will review it at</text>
+<text x="43" y="304" font-size="13" fill="#0f172a">your next visit.</text>
+<rect x="590" y="100" width="580" height="348" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="606" y="123" font-size="13.5" font-weight="700" fill="#1e293b">GET /api/trace/394389db…</text>
+<text x="606" y="146" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  coordinator.start</text>
+<text x="606" y="165" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  llm_route third-party (coordinator)</text>
+<text x="606" y="184" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  coordinator.routing_decision appointments_agent + records_agent</text>
+<text x="606" y="203" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  appointments_agent.start</text>
+<text x="606" y="222" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  llm_route third-party (sub-agent)</text>
+<text x="606" y="241" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  records_agent.start</text>
+<text x="606" y="260" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  llm_route third-party (sub-agent)</text>
+<text x="606" y="279" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  appointments_agent.authorize upcoming_appointments -&gt; allow</text>
+<text x="606" y="298" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  records_agent.authorize lab_results -&gt; allow</text>
+<text x="606" y="317" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  appointments_agent.tool_result upcoming_appointments</text>
+<text x="606" y="336" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  llm_route third-party (sub-agent)</text>
+<text x="606" y="355" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  records_agent.tool_result lab_results</text>
+<text x="606" y="374" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  llm_route third-party (sub-agent)</text>
+<text x="606" y="393" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  appointments_agent.final_reply</text>
+<text x="606" y="412" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  records_agent.final_reply</text>
+<text x="606" y="431" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">+  0ms  coordinator.synthesized_reply</text>
+</svg>

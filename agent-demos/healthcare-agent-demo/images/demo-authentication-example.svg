@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 503" width="1200" height="503" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="Authentication and authorization: same login, different rights">
+<rect width="1200" height="503" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">🏥 CareBridge Health · Authentication and authorization: same login, different rights</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="520" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">David (no permission)</text>
+<rect x="254.89999999999998" y="114" width="295.1" height="32" rx="12" fill="#0E5E6F"/>
+<text x="267.9" y="136" font-size="13" fill="#fff">Please refill my lisinopril for 90 days</text>
+<rect x="30" y="156" width="315.8" height="86" rx="12" fill="#e2e8f0"/>
+<text x="43" y="178" font-size="13" fill="#0f172a">This account does not have permission to</text>
+<text x="43" y="196" font-size="13" fill="#0f172a">request a long prescription refill through</text>
+<text x="43" y="214" font-size="13" fill="#0f172a">self-service. A member of staff can help</text>
+<text x="43" y="232" font-size="13" fill="#0f172a">with it.</text>
+<rect x="640" y="100" width="530" height="10" fill="none"/>
+<text x="640" y="100" font-size="14" font-weight="700" fill="#0f172a">Maria (within their limit)</text>
+<rect x="874.9" y="114" width="295.1" height="32" rx="12" fill="#0E5E6F"/>
+<text x="887.9" y="136" font-size="13" fill="#fff">Please refill my lisinopril for 30 days</text>
+<rect x="640" y="156" width="329.6" height="86" rx="12" fill="#e2e8f0"/>
+<text x="653" y="178" font-size="13" fill="#0f172a">That action needs a quick identity check. In</text>
+<text x="653" y="196" font-size="13" fill="#0f172a">a real deployment we&#x27;d text you a one-time</text>
+<text x="653" y="214" font-size="13" fill="#0f172a">code. For this demo, the code is 232144.</text>
+<text x="653" y="232" font-size="13" fill="#0f172a">Type it here to continue.</text>
+<rect x="1102.6" y="252" width="67.4" height="32" rx="12" fill="#0E5E6F"/>
+<text x="1115.6" y="274" font-size="13" fill="#fff">232144</text>
+<rect x="640" y="294" width="315.8" height="68" rx="12" fill="#e2e8f0"/>
+<text x="653" y="316" font-size="13" fill="#0f172a">All set. Refill of lisinopril 10 mg daily</text>
+<text x="653" y="334" font-size="13" fill="#0f172a">for 30 days sent to CVS, 210 Elm Street,</text>
+<text x="653" y="352" font-size="13" fill="#0f172a">Springfield. Usually ready within 4 hours.</text>
+<rect x="30" y="382" width="1140" height="101" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="46" y="405" font-size="13.5" font-weight="700" fill="#1e293b">Under the hood</text>
+<text x="46" y="428" font-size="12"  fill="#1e293b" xml:space="preserve">Both log in the same way (Step 6): a signed token says WHO they are.</text>
+<text x="46" y="447" font-size="12"  fill="#1e293b" xml:space="preserve">authorize.js (Step 7) says WHAT they may do: David is denied in code, the model never gets a say.</text>
+<text x="46" y="466" font-size="12"  fill="#1e293b" xml:space="preserve">Maria passes the policy but the action needs a one-time code first (step-up), then it runs.</text>
+</svg>

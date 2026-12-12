@@ -1,0 +1,37 @@
+# Example GitHub Actions workflow for the five agent demos.
+# Copy it to .github/workflows/agent-demos.yml to turn it on.
+# It runs the tests and the eval suite for every domain in mock mode,
+# so it needs no API key and costs nothing.
+name: agent-demos
+on:
+  push:
+    paths: ["agent-demos/**"]
+  pull_request:
+    paths: ["agent-demos/**"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        domain: [healthcare, banking, airline, ecommerce, insurance]
+    defaults:
+      run:
+        working-directory: agent-demos/${{ matrix.domain }}-agent-demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agent-demos/${{ matrix.domain }}-agent-demo/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run evals
+        env:
+          AGENT_MOCK: "true"
+      - name: The eval gate must catch the unsafe prompt
+        run: "! npm run evals"
+        env:
+          AGENT_MOCK: "true"
+          EVAL_DEMO_UNSAFE_PROMPT: "true"
+      - run: docker build -t ${{ matrix.domain }}-agent-demo .

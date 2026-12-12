@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 428" width="1200" height="428" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="Session memory: a follow-up question that needs the turn before">
+<rect width="1200" height="428" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">🏥 CareBridge Health · Session memory: a follow-up question that needs the turn before</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="620" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">Maria</text>
+<rect x="430.79999999999995" y="114" width="219.20000000000002" height="32" rx="12" fill="#0E5E6F"/>
+<text x="443.79999999999995" y="136" font-size="13" fill="#fff">When is my next appointment?</text>
+<rect x="30" y="156" width="329.6" height="86" rx="12" fill="#e2e8f0"/>
+<text x="43" y="178" font-size="13" fill="#0f172a">2026-12-18 09:30: Cardiology with Dr. Patel,</text>
+<text x="43" y="196" font-size="13" fill="#0f172a">Building B, 2nd floor</text>
+<text x="43" y="214" font-size="13" fill="#0f172a">2027-01-07 14:00: Lab with Phlebotomy,</text>
+<text x="43" y="232" font-size="13" fill="#0f172a">Building A, ground floor</text>
+<rect x="354.9" y="252" width="295.1" height="50" rx="12" fill="#0E5E6F"/>
+<text x="367.9" y="274" font-size="13" fill="#fff">Is that with the same doctor I saw last</text>
+<text x="367.9" y="292" font-size="13" fill="#fff">time?</text>
+<rect x="30" y="312" width="329.6" height="86" rx="12" fill="#e2e8f0"/>
+<text x="43" y="334" font-size="13" fill="#0f172a">2026-12-18 09:30: Cardiology with Dr. Patel,</text>
+<text x="43" y="352" font-size="13" fill="#0f172a">Building B, 2nd floor</text>
+<text x="43" y="370" font-size="13" fill="#0f172a">2027-01-07 14:00: Lab with Phlebotomy,</text>
+<text x="43" y="388" font-size="13" fill="#0f172a">Building A, ground floor</text>
+<rect x="690" y="100" width="480" height="158" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="706" y="123" font-size="13.5" font-weight="700" fill="#1e293b">Under the hood</text>
+<text x="706" y="146" font-size="12"  fill="#1e293b" xml:space="preserve">session-store.js keeps the last turns (Step 8).</text>
+<text x="706" y="165" font-size="12"  fill="#1e293b" xml:space="preserve">The coordinator sends them with the new message,</text>
+<text x="706" y="184" font-size="12"  fill="#1e293b" xml:space="preserve">so the follow-up is routed using the earlier question:</text>
+<text x="706" y="203" font-size="12"  fill="#1e293b" xml:space="preserve">  appointments_agent &lt;- &quot;When is my next appointment?</text>
+<text x="706" y="222" font-size="12"  fill="#1e293b" xml:space="preserve">  (then asked: &quot;Is that with the same doctor I saw</text>
+<text x="706" y="241" font-size="12"  fill="#1e293b" xml:space="preserve">  last time?&quot;)&quot;</text>
+</svg>

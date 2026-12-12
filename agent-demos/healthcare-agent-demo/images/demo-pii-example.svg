@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 326" width="1200" height="326" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="PII redaction: personal data never reaches the third-party LLM">
+<rect width="1200" height="326" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">🏥 CareBridge Health · PII redaction: personal data never reaches the third-party LLM</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="620" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">Maria</text>
+<rect x="396.29999999999995" y="114" width="253.70000000000002" height="50" rx="12" fill="#0E5E6F"/>
+<text x="409.29999999999995" y="136" font-size="13" fill="#fff">Can you update my file? My SSN is</text>
+<text x="409.29999999999995" y="154" font-size="13" fill="#fff">123-45-6789</text>
+<rect x="30" y="174" width="315.8" height="122" rx="12" fill="#e2e8f0"/>
+<text x="43" y="196" font-size="13" fill="#0f172a">Thanks. I&#x27;ve kept those identity details</text>
+<text x="43" y="214" font-size="13" fill="#0f172a">inside CareBridge Health&#x27;s own systems and</text>
+<text x="43" y="232" font-size="13" fill="#0f172a">haven&#x27;t sent them anywhere else. For your</text>
+<text x="43" y="250" font-size="13" fill="#0f172a">safety, please don&#x27;t type ID numbers in</text>
+<text x="43" y="268" font-size="13" fill="#0f172a">chat; our records team will verify you</text>
+<text x="43" y="286" font-size="13" fill="#0f172a">another way.</text>
+<rect x="690" y="100" width="480" height="101" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="706" y="123" font-size="13.5" font-weight="700" fill="#1e293b">Trace for this request</text>
+<text x="706" y="146" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">coordinator.start</text>
+<text x="706" y="165" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">pii_redaction {&quot;found&quot;:[&quot;ssn&quot;],&quot;routedTo&quot;:&quot;self-hosted&quot;}</text>
+<text x="706" y="184" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">third-party LLM calls: 0</text>
+</svg>

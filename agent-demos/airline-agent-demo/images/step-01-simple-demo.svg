@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="SkyWay Air step 01: A simple demo">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+<marker id="arrNew" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker>
+</defs>
+<rect width="1200" height="690" rx="16" fill="#f8fafc"/>
+<text x="24" y="38" font-size="22" font-weight="800" fill="#0f172a">✈️ SkyWay Air · Step 01: A simple demo</text>
+<text x="24" y="64" font-size="14" fill="#334155">One prompt in, one answer out. No tools and no data, so the model can only guess.</text>
+<path d="M76.0,348 L76,568 L418,568.0" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arrNew)"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="0.9s" repeatCount="indefinite"/></path>
+<rect x="15" y="287" width="122" height="66" rx="12" fill="none" stroke="#64748b" stroke-width="3"><animate attributeName="opacity" values="0.15;1;0.15" dur="1.6s" repeatCount="indefinite"/></rect>
+<rect x="20" y="292" width="112" height="56" rx="9" fill="#64748b"/>
+<text x="76.0" y="317.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Passenger</text>
+<text x="76.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">web chat</text>
+<rect x="102" y="281" width="38" height="17" rx="8" fill="#facc15"/>
+<text x="121" y="293.5" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">NEW</text>
+<rect x="413" y="535" width="352" height="66" rx="12" fill="none" stroke="#8b5cf6" stroke-width="3"><animate attributeName="opacity" values="0.15;1;0.15" dur="1.6s" repeatCount="indefinite"/></rect>
+<rect x="418" y="540" width="342" height="56" rx="9" fill="#8b5cf6"/>
+<text x="589.0" y="565.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Claude (third-party LLM)</text>
+<text x="589.0" y="581.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">messages API</text>
+<rect x="730" y="529" width="38" height="17" rx="8" fill="#facc15"/>
+<text x="749" y="541.5" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">NEW</text>
+<circle r="6" fill="#facc15" stroke="#1e293b" stroke-width="1.5"><animateMotion dur="4.5s" repeatCount="indefinite" path="M76.0,348 L76,568 L418,568.0"/></circle>
+<text x="24" y="672" font-size="12.5" fill="#475569">Code: server/llm/claude-client.js</text>
+<text x="1176" y="672" text-anchor="end" font-size="12.5" fill="#475569">Yellow dot = one request · dashed orange = new in this step</text>
+</svg>

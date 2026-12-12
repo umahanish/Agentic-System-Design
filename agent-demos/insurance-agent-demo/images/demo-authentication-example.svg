@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 503" width="1200" height="503" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="Authentication and authorization: same login, different rights">
+<rect width="1200" height="503" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">🛡️ SecureLife Insurance · Authentication and authorization: same login, different rights</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="520" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">Raj (no permission)</text>
+<rect x="227.3" y="114" width="322.7" height="50" rx="12" fill="#0F5132"/>
+<text x="240.3" y="136" font-size="13" fill="#fff">I want to file a new claim for 8000 dollars</text>
+<text x="240.3" y="154" font-size="13" fill="#fff">of storm damage</text>
+<rect x="30" y="174" width="302.0" height="86" rx="12" fill="#e2e8f0"/>
+<text x="43" y="196" font-size="13" fill="#0f172a">This account does not have permission to</text>
+<text x="43" y="214" font-size="13" fill="#0f172a">request a fast-track claim through</text>
+<text x="43" y="232" font-size="13" fill="#0f172a">self-service. A member of staff can help</text>
+<text x="43" y="250" font-size="13" fill="#0f172a">with it.</text>
+<rect x="640" y="100" width="530" height="10" fill="none"/>
+<text x="640" y="100" font-size="14" font-weight="700" fill="#0f172a">Emma (within their limit)</text>
+<rect x="847.3" y="114" width="322.7" height="50" rx="12" fill="#0F5132"/>
+<text x="860.3" y="136" font-size="13" fill="#fff">I want to file a new claim for 3000 dollars</text>
+<text x="860.3" y="154" font-size="13" fill="#fff">of storm damage</text>
+<rect x="640" y="174" width="329.6" height="86" rx="12" fill="#e2e8f0"/>
+<text x="653" y="196" font-size="13" fill="#0f172a">That action needs a quick identity check. In</text>
+<text x="653" y="214" font-size="13" fill="#0f172a">a real deployment we&#x27;d text you a one-time</text>
+<text x="653" y="232" font-size="13" fill="#0f172a">code. For this demo, the code is 232144.</text>
+<text x="653" y="250" font-size="13" fill="#0f172a">Type it here to continue.</text>
+<rect x="1102.6" y="270" width="67.4" height="32" rx="12" fill="#0F5132"/>
+<text x="1115.6" y="292" font-size="13" fill="#fff">232144</text>
+<rect x="640" y="312" width="329.6" height="50" rx="12" fill="#e2e8f0"/>
+<text x="653" y="334" font-size="13" fill="#0f172a">All set. Claim CLM-60003 filed for USD 3000.</text>
+<text x="653" y="352" font-size="13" fill="#0f172a">Fast-track payment within 3 business days.</text>
+<rect x="30" y="382" width="1140" height="101" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="46" y="405" font-size="13.5" font-weight="700" fill="#1e293b">Under the hood</text>
+<text x="46" y="428" font-size="12"  fill="#1e293b" xml:space="preserve">Both log in the same way (Step 6): a signed token says WHO they are.</text>
+<text x="46" y="447" font-size="12"  fill="#1e293b" xml:space="preserve">authorize.js (Step 7) says WHAT they may do: Raj is denied in code, the model never gets a say.</text>
+<text x="46" y="466" font-size="12"  fill="#1e293b" xml:space="preserve">Emma passes the policy but the action needs a one-time code first (step-up), then it runs.</text>
+</svg>

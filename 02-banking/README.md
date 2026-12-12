@@ -1,6 +1,6 @@
 # 02. Banking: Servicing, Payments and Fraud Operations
 
-**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md) · [Visual guide](visual-guide.md) · [Production readiness](production-readiness.md) · [Starter code](../implementations/domains/banking/README.md)
+**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md) · [Visual guide](visual-guide.md) · [Production readiness](production-readiness.md) · [Starter code](../implementations/domains/banking/README.md) · [Step-by-step agent demo](../agent-demos/banking-agent-demo/README.md)
 
 ![Banking request flow, animated step by step](../assets/banking-flow.svg)
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 338" width="1200" height="338" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="Session memory: a follow-up question that needs the turn before">
+<rect width="1200" height="338" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">✈️ SkyWay Air · Session memory: a follow-up question that needs the turn before</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="620" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">Aisha</text>
+<rect x="458.4" y="114" width="191.60000000000002" height="32" rx="12" fill="#1D3A8A"/>
+<text x="471.4" y="136" font-size="13" fill="#fff">What&#x27;s my flight status?</text>
+<rect x="30" y="156" width="288.2" height="50" rx="12" fill="#e2e8f0"/>
+<text x="43" y="178" font-size="13" fill="#0f172a">SW 214 JFK to LHR: Delayed 3h 10m, new</text>
+<text x="43" y="196" font-size="13" fill="#0f172a">departure 22:15, gate B22.</text>
+<rect x="354.9" y="216" width="295.1" height="32" rx="12" fill="#1D3A8A"/>
+<text x="367.9" y="238" font-size="13" fill="#fff">Is that later than it was this morning?</text>
+<rect x="30" y="258" width="288.2" height="50" rx="12" fill="#e2e8f0"/>
+<text x="43" y="280" font-size="13" fill="#0f172a">SW 214 JFK to LHR: Delayed 3h 10m, new</text>
+<text x="43" y="298" font-size="13" fill="#0f172a">departure 22:15, gate B22.</text>
+<rect x="690" y="100" width="480" height="139" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="706" y="123" font-size="13.5" font-weight="700" fill="#1e293b">Under the hood</text>
+<text x="706" y="146" font-size="12"  fill="#1e293b" xml:space="preserve">session-store.js keeps the last turns (Step 8).</text>
+<text x="706" y="165" font-size="12"  fill="#1e293b" xml:space="preserve">The coordinator sends them with the new message,</text>
+<text x="706" y="184" font-size="12"  fill="#1e293b" xml:space="preserve">so the follow-up is routed using the earlier question:</text>
+<text x="706" y="203" font-size="12"  fill="#1e293b" xml:space="preserve">  trip_agent &lt;- &quot;What&#x27;s my flight status? (then asked:</text>
+<text x="706" y="222" font-size="12"  fill="#1e293b" xml:space="preserve">  &quot;Is that later than it was this morning?&quot;)&quot;</text>
+</svg>

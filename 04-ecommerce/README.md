@@ -1,6 +1,6 @@
 # 04. E-commerce: Shopping Assistant and Order Operations
 
-**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md) · [Visual guide](visual-guide.md) · [Production readiness](production-readiness.md) · [Starter code](../implementations/domains/ecommerce/README.md)
+**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md) · [Visual guide](visual-guide.md) · [Production readiness](production-readiness.md) · [Starter code](../implementations/domains/ecommerce/README.md) · [Step-by-step agent demo](../agent-demos/ecommerce-agent-demo/README.md)
 
 ![E-commerce request flow, animated step by step](../assets/ecommerce-flow.svg)
 

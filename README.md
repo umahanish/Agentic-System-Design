@@ -78,6 +78,24 @@ pip install -r requirements.txt && python run.py --domain banking   # real Claud
 
 It comes with a `CLAUDE.md`, so students can open it in Claude Code and ask for new tools, new domains or production upgrades. Each domain's README lists exercises.
 
+## Step by step: one agent demo per domain
+
+The [`agent-demos/`](agent-demos/README.md) folder has a small Node.js app for each domain that grows from one LLM call into a production-shaped agent in 14 steps, with a picture and the code for every step: domain sub-agents, a coordinator, MCP servers, authentication, authorization with OTP and human approval, session memory, PII routing to a self-hosted model, evals, tracing, cost limits and edge security.
+
+| Domain | Demo |
+|---|---|
+| Healthcare | [healthcare-agent-demo](agent-demos/healthcare-agent-demo/README.md) |
+| Banking | [banking-agent-demo](agent-demos/banking-agent-demo/README.md) |
+| Airline | [airline-agent-demo](agent-demos/airline-agent-demo/README.md) |
+| E-commerce | [ecommerce-agent-demo](agent-demos/ecommerce-agent-demo/README.md) |
+| Insurance | [insurance-agent-demo](agent-demos/insurance-agent-demo/README.md) |
+
+```bash
+cd agent-demos/banking-agent-demo && npm install
+npm start        # http://localhost:3000, no API key needed
+npm test && npm run evals
+```
+
 ## Ship it: production readiness
 
 The same code runs in production shape: sign-in with JWT checks, per-user rate limits and token budgets, health checks, Prometheus metrics and graceful shutdown are built into `server.py`. The [`deploy/`](deploy/README.md) folder takes it from a laptop to Kubernetes:
@@ -143,6 +161,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 ├── 04-ecommerce/
 ├── 05-insurance/
 ├── assets/                            19 animated SVG diagrams
+├── agent-demos/                       one Node.js demo per domain, built in 14 steps with a picture per step
 ├── implementations/                   runnable starter code (see its README)
 │   ├── agentcore/                     shared core: guardrails, cache, router, agent loop, tool gateway, policy
 │   ├── domains/                       healthcare, banking, airline, ecommerce, insurance
@@ -158,6 +177,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 └── tools/
     ├── capacity_calculator.py         capacity and cost model behind every scale-1m.md (--growth for 1M, 2M, 5M)
     ├── check_deploy.py                offline check of the deploy/ files
+    ├── gen_agent_demos.py             generates agent-demos/ from agent_demo_templates/ and agent_demo_specs.py
     └── gen_visuals.py                 generates the animated SVGs in assets/
 ```
 

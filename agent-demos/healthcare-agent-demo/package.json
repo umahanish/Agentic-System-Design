@@ -1,0 +1,25 @@
+{
+  "name": "healthcare-agent-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareBridge Health agentic support assistant: the 14-step production agent architecture (coordinator, sub-agents, MCP, auth, PII routing, evals, tracing, cost, approvals, edge security). Runs offline in mock mode.",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "evals": "node server/evals/run-evals.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

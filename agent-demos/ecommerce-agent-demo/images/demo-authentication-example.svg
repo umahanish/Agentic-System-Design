@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 503" width="1200" height="503" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="Authentication and authorization: same login, different rights">
+<rect width="1200" height="503" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">🛒 ShopSphere · Authentication and authorization: same login, different rights</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="520" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">Alex (no permission)</text>
+<rect x="303.2" y="114" width="246.8" height="32" rx="12" fill="#6B2BB5"/>
+<text x="316.2" y="136" font-size="13" fill="#fff">I&#x27;d like a refund of 350 dollars</text>
+<rect x="30" y="156" width="302.0" height="68" rx="12" fill="#e2e8f0"/>
+<text x="43" y="178" font-size="13" fill="#0f172a">This account does not have permission to</text>
+<text x="43" y="196" font-size="13" fill="#0f172a">request a refund through self-service. A</text>
+<text x="43" y="214" font-size="13" fill="#0f172a">member of staff can help with it.</text>
+<rect x="640" y="100" width="530" height="10" fill="none"/>
+<text x="640" y="100" font-size="14" font-weight="700" fill="#0f172a">Priya (within their limit)</text>
+<rect x="923.2" y="114" width="246.8" height="32" rx="12" fill="#6B2BB5"/>
+<text x="936.2" y="136" font-size="13" fill="#fff">I&#x27;d like a refund of 120 dollars</text>
+<rect x="640" y="156" width="329.6" height="86" rx="12" fill="#e2e8f0"/>
+<text x="653" y="178" font-size="13" fill="#0f172a">That action needs a quick identity check. In</text>
+<text x="653" y="196" font-size="13" fill="#0f172a">a real deployment we&#x27;d text you a one-time</text>
+<text x="653" y="214" font-size="13" fill="#0f172a">code. For this demo, the code is 232144.</text>
+<text x="653" y="232" font-size="13" fill="#0f172a">Type it here to continue.</text>
+<rect x="1102.6" y="252" width="67.4" height="32" rx="12" fill="#6B2BB5"/>
+<text x="1115.6" y="274" font-size="13" fill="#fff">232144</text>
+<rect x="640" y="294" width="302.0" height="68" rx="12" fill="#e2e8f0"/>
+<text x="653" y="316" font-size="13" fill="#0f172a">All set. Refund of USD 120 issued to the</text>
+<text x="653" y="334" font-size="13" fill="#0f172a">original payment method. It shows in 3-5</text>
+<text x="653" y="352" font-size="13" fill="#0f172a">business days.</text>
+<rect x="30" y="382" width="1140" height="101" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="46" y="405" font-size="13.5" font-weight="700" fill="#1e293b">Under the hood</text>
+<text x="46" y="428" font-size="12"  fill="#1e293b" xml:space="preserve">Both log in the same way (Step 6): a signed token says WHO they are.</text>
+<text x="46" y="447" font-size="12"  fill="#1e293b" xml:space="preserve">authorize.js (Step 7) says WHAT they may do: Alex is denied in code, the model never gets a say.</text>
+<text x="46" y="466" font-size="12"  fill="#1e293b" xml:space="preserve">Priya passes the policy but the action needs a one-time code first (step-up), then it runs.</text>
+</svg>

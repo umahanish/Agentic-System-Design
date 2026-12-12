@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="Brightly Bank step 08: Session management">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+<marker id="arrNew" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker>
+</defs>
+<rect width="1200" height="690" rx="16" fill="#f8fafc"/>
+<text x="24" y="38" font-size="22" font-weight="800" fill="#0f172a">🏦 Brightly Bank · Step 08: Session management</text>
+<text x="24" y="64" font-size="14" fill="#334155">The last few turns are kept so a follow-up question makes sense.</text>
+<path d="M132,320.0 L280,320.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M392,320.0 L418,320.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M564,320.0 L582.0,320.0 L582.0,204.0 L600,204.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M760,204.0 L788,204.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M874,204.0 L900,204.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M1036,204.0 L1048,204.0 L1048,320.0 L1062,320.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M564,320.0 L582.0,320.0 L582.0,320.0 L600,320.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M760,320.0 L788,320.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M874,320.0 L900,320.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M1036,320.0 L1048,320.0 L1048,320.0 L1062,320.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M564,320.0 L582.0,320.0 L582.0,436.0 L600,436.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M760,436.0 L788,436.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M874,436.0 L900,436.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M1036,436.0 L1048,436.0 L1048,320.0 L1062,320.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M680.0,464 L680,540" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M491.0,348 L491,540" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M491.0,292 L491.0,226" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#arrNew)"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="0.9s" repeatCount="indefinite"/></path>
+<path d="M831.0,464 L831,568 L900,568.0" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="20" y="292" width="112" height="56" rx="9" fill="#64748b"/>
+<text x="76.0" y="317.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Customer</text>
+<text x="76.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">web chat</text>
+<rect x="280" y="292" width="112" height="56" rx="9" fill="#ef4444"/>
+<text x="336.0" y="317.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Authenticate</text>
+<text x="336.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">JWT on every call</text>
+<rect x="418" y="292" width="146" height="56" rx="9" fill="#2563eb"/>
+<text x="491.0" y="317.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Coordinator</text>
+<text x="491.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">routes and merges</text>
+<rect x="413" y="171" width="156" height="60" rx="12" fill="none" stroke="#14b8a6" stroke-width="3"><animate attributeName="opacity" values="0.15;1;0.15" dur="1.6s" repeatCount="indefinite"/></rect>
+<rect x="418" y="176" width="146" height="50" rx="9" fill="#14b8a6"/>
+<text x="491.0" y="198.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Session store</text>
+<text x="491.0" y="214.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">last few turns</text>
+<rect x="534" y="165" width="38" height="17" rx="8" fill="#facc15"/>
+<text x="553" y="177.5" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">NEW</text>
+<rect x="600" y="176" width="160" height="56" rx="9" fill="#2563eb"/>
+<text x="680.0" y="201.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Accounts Agent</text>
+<text x="680.0" y="217.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">1 tool</text>
+<rect x="600" y="292" width="160" height="56" rx="9" fill="#2563eb"/>
+<text x="680.0" y="317.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Transaction Agent</text>
+<text x="680.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">2 tools</text>
+<rect x="600" y="408" width="160" height="56" rx="9" fill="#2563eb"/>
+<text x="680.0" y="433.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Service Agent</text>
+<text x="680.0" y="449.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">4 tools</text>
+<rect x="788" y="176" width="86" height="288" rx="9" fill="#ef4444"/>
+<text x="831.0" y="324.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Authorize</text>
+<rect x="900" y="176" width="136" height="56" rx="9" fill="#f59e0b"/>
+<text x="968.0" y="201.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">MCP: accounts</text>
+<text x="968.0" y="217.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">own server</text>
+<rect x="900" y="292" width="136" height="56" rx="9" fill="#f59e0b"/>
+<text x="968.0" y="317.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">MCP: transactions</text>
+<text x="968.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">own server</text>
+<rect x="900" y="408" width="136" height="56" rx="9" fill="#f59e0b"/>
+<text x="968.0" y="433.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">MCP: service</text>
+<text x="968.0" y="449.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">own server</text>
+<rect x="1062" y="262" width="120" height="116" rx="9" fill="#16a34a"/>
+<text x="1122.0" y="317.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">System of</text>
+<text x="1122.0" y="333.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">record (mock)</text>
+<rect x="418" y="540" width="342" height="56" rx="9" fill="#8b5cf6"/>
+<text x="589.0" y="565.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Claude (third-party LLM)</text>
+<text x="589.0" y="581.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">messages API</text>
+<rect x="900" y="540" width="136" height="56" rx="9" fill="#db2777"/>
+<text x="968.0" y="565.0" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Approval queue</text>
+<text x="968.0" y="581.0" text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity="0.92">Back office</text>
+<circle r="6" fill="#facc15" stroke="#1e293b" stroke-width="1.5"><animateMotion dur="4.5s" repeatCount="indefinite" path="M132,320.0 L280,320.0 L392,320.0 L418,320.0 L564,320.0 L600,320.0 L760,320.0 L788,320 L874,320 L900,320.0 L1036,320.0 L1062,320.0"/></circle>
+<text x="24" y="672" font-size="12.5" fill="#475569">Code: server/db/session-store.js</text>
+<text x="1176" y="672" text-anchor="end" font-size="12.5" fill="#475569">Yellow dot = one request · dashed orange = new in this step</text>
+</svg>

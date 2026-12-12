@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 308" width="1200" height="308" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" role="img" aria-label="PII redaction: personal data never reaches the third-party LLM">
+<rect width="1200" height="308" rx="16" fill="#f8fafc"/>
+<text x="30" y="44" font-size="21" font-weight="800" fill="#0f172a">🛒 ShopSphere · PII redaction: personal data never reaches the third-party LLM</text>
+<text x="30" y="70" font-size="13" fill="#475569">Captured from the demo in mock mode (no API key). With Claude the wording differs; the behaviour is the same.</text>
+<rect x="30" y="100" width="620" height="10" fill="none"/>
+<text x="30" y="100" font-size="14" font-weight="700" fill="#0f172a">Priya</text>
+<rect x="348.0" y="114" width="302.0" height="50" rx="12" fill="#6B2BB5"/>
+<text x="361.0" y="136" font-size="13" fill="#fff">Refund it to my card 4111 1111 1111 1111</text>
+<text x="361.0" y="154" font-size="13" fill="#fff">please</text>
+<rect x="30" y="174" width="329.6" height="104" rx="12" fill="#e2e8f0"/>
+<text x="43" y="196" font-size="13" fill="#0f172a">Thanks. I&#x27;ve kept those card details inside</text>
+<text x="43" y="214" font-size="13" fill="#0f172a">ShopSphere&#x27;s own systems and haven&#x27;t sent</text>
+<text x="43" y="232" font-size="13" fill="#0f172a">them anywhere else. Refunds always go back</text>
+<text x="43" y="250" font-size="13" fill="#0f172a">to the original payment method, so you never</text>
+<text x="43" y="268" font-size="13" fill="#0f172a">need to type a card number in chat.</text>
+<rect x="690" y="100" width="480" height="101" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="706" y="123" font-size="13.5" font-weight="700" fill="#1e293b">Trace for this request</text>
+<text x="706" y="146" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">coordinator.start</text>
+<text x="706" y="165" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">pii_redaction {&quot;found&quot;:[&quot;card_number&quot;],&quot;routedTo&quot;:&quot;self-hosted&quot;}</text>
+<text x="706" y="184" font-size="12" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" fill="#1e293b" xml:space="preserve">third-party LLM calls: 0</text>
+</svg>
