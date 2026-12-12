@@ -2,6 +2,13 @@
 
 Each component below has the same structure: **responsibility, interfaces, internal design, data model, failure modes, scaling notes**. Domain scenarios reuse these components and describe only their domain-specific changes in their own `lld.md`.
 
+The components below, animated (more in the [visual guide](visual-guide.md); code in the [starter code](../implementations/README.md)):
+
+| | | |
+|---|---|---|
+| ![The agent loop](../assets/agent-loop.svg) | ![Semantic cache hit and miss](../assets/semantic-cache.svg) | ![Model router](../assets/model-router.svg) |
+| ![Fallback provider and circuit breaker](../assets/fallback.svg) | ![Human in the loop approval levels](../assets/hitl-levels.svg) | |
+
 Contents:
 
 1. [API gateway and auth](#1-api-gateway-and-auth)

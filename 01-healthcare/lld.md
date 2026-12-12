@@ -2,6 +2,10 @@
 
 Builds on the shared [component LLD](../00-reference-architecture/02-component-lld.md). Only healthcare-specific design is described here.
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/healthcare/README.md)
+
+![The agent loop that every component plugs into](../assets/agent-loop.svg)
+
 ## 1. Emergency red-flag detector
 
 Runs **before** the router on every patient message, in every channel.

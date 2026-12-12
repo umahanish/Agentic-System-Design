@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-label="Human in the loop levels">
+<title>Human in the loop levels</title>
+<rect x="0" y="0" width="960" height="470" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="480.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >Human in the loop: approval levels L0 to L4</text>
+<text x="480.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >The higher the risk, the more a person must do. Policy, not the model, picks the level.</text>
+<rect x="60" y="95" width="820" height="58" rx="10" fill="#16a34a" fill-opacity="0.10" stroke="#16a34a" stroke-width="2"></rect>
+<text x="90" y="131" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#16a34a" text-anchor="middle" >L0</text>
+<text x="130" y="120" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start" >Read only</text>
+<text x="130" y="140" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start" >e.g. show balance, flight status</text>
+<text x="840" y="131" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#16a34a" text-anchor="end" >agent acts alone</text>
+<rect x="110" y="165" width="770" height="58" rx="10" fill="#0ea5e9" fill-opacity="0.10" stroke="#0ea5e9" stroke-width="2"></rect>
+<text x="140" y="201" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >L1</text>
+<text x="180" y="190" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start" >Low-risk write</text>
+<text x="180" y="210" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start" >e.g. book a slot, start a return</text>
+<text x="840" y="201" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0ea5e9" text-anchor="end" >agent acts, user notified</text>
+<rect x="160" y="235" width="720" height="58" rx="10" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"></rect>
+<text x="190" y="271" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#2563eb" text-anchor="middle" >L2</text>
+<text x="230" y="260" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start" >User confirms</text>
+<text x="230" y="280" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start" >e.g. rebook a flight, freeze a card</text>
+<text x="840" y="271" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#2563eb" text-anchor="end" >user taps Confirm</text>
+<rect x="210" y="305" width="670" height="58" rx="10" fill="#db2777" fill-opacity="0.10" stroke="#db2777" stroke-width="2"><animate attributeName="fill-opacity" values="0.10;0.30;0.10" dur="2.5s" repeatCount="indefinite"/></rect>
+<text x="240" y="341" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#db2777" text-anchor="middle" >L3</text>
+<text x="280" y="330" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start" >Staff approves</text>
+<text x="280" y="350" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start" >e.g. refund over limit, claim payout</text>
+<text x="840" y="341" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#db2777" text-anchor="end" >staff member approves</text>
+<rect x="260" y="375" width="620" height="58" rx="10" fill="#dc2626" fill-opacity="0.10" stroke="#dc2626" stroke-width="2"><animate attributeName="fill-opacity" values="0.10;0.30;0.10" dur="2.5s" repeatCount="indefinite"/></rect>
+<text x="290" y="411" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#dc2626" text-anchor="middle" >L4</text>
+<text x="330" y="400" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="start" >Never the agent</text>
+<text x="330" y="420" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#334155" text-anchor="start" >e.g. sign clinical note, file SAR</text>
+<text x="840" y="411" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="end" >human does it, agent drafts</text>
+<text x="480.0" y="455" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#475569" text-anchor="middle" >Every level is logged. L3 and L4 always leave a named human decision in the audit trail.</text>
+</svg>

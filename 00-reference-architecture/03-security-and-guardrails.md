@@ -2,6 +2,10 @@
 
 An agent is a program that decides at runtime which actions to take, driven partly by text that attackers can write. That changes the security model: **every input is potentially an instruction, and every tool is a potential weapon.** This chapter gives the shared threat model and the layered controls; each scenario's `security-guardrails.md` adds domain threats and compliance mapping.
 
+![Guardrail layers, animated](../assets/guardrail-layers.svg)
+
+More pictures: [visual guide](visual-guide.md) · Code: [starter code](../implementations/README.md)
+
 ## 1. Threat model
 
 ### Assets

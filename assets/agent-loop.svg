@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" viewBox="0 0 760 600" role="img" aria-label="The agent loop">
+<title>The agent loop</title>
+<rect x="0" y="0" width="760" height="600" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="380.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >The agent loop</text>
+<text x="380.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Repeat until the goal is met, a human is needed, or the step / token budget runs out</text>
+<circle cx="380" cy="320" r="220" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="10 8"><animateTransform attributeName="transform" type="rotate" from="0 380 320" to="360 380 320" dur="40s" repeatCount="indefinite"/></circle>
+<text x="380" y="562" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ef4444" text-anchor="middle" >Guardrails, policy and budgets wrap every turn of the loop</text>
+<circle cx="380" cy="320" r="150" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+<path id="loopPath" d="M 380,170 A 150,150 0 1,1 379.99,170" fill="none"/>
+<circle cx="380.0" cy="170.0" r="58" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+<text x="380.0" y="162.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#2563eb" text-anchor="middle" >Think</text>
+<text x="380.0" y="182.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle" >model plans the</text>
+<text x="380.0" y="196.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle" >next step</text>
+<circle cx="509.9038105676658" cy="395.0" r="58" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+<text x="509.9038105676658" y="387.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#f59e0b" text-anchor="middle" >Act</text>
+<text x="509.9038105676658" y="407.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle" >call a tool through</text>
+<text x="509.9038105676658" y="421.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle" >the tool gateway</text>
+<circle cx="250.0961894323342" cy="395.0" r="58" fill="#ffffff" stroke="#16a34a" stroke-width="3"/>
+<text x="250.0961894323342" y="387.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#16a34a" text-anchor="middle" >Observe</text>
+<text x="250.0961894323342" y="407.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle" >read the result,</text>
+<text x="250.0961894323342" y="421.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#334155" text-anchor="middle" >update the plan</text>
+<circle r="10" fill="#0f172a"><animateMotion dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#loopPath"/></animateMotion></circle>
+<text x="380" y="314" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle" >Goal</text>
+<text x="380" y="334" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="middle" >from the user</text>
+<text x="30" y="120" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#16a34a" text-anchor="start" >Exit: answer</text>
+<text x="30" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >goal met, output checked</text>
+<text x="585" y="120" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#db2777" text-anchor="start" >Exit: ask a human</text>
+<text x="585" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >risky step needs approval</text>
+</svg>

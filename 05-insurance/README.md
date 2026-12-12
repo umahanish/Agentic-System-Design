@@ -1,6 +1,10 @@
 # 05. Insurance: Claims (FNOL), Coverage and Underwriting
 
-**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md)
+**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md) · [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/insurance/README.md)
+
+![Insurance request flow, animated step by step](../assets/insurance-flow.svg)
+
+*The animation follows one request through the system. The [visual guide](visual-guide.md) has more pictures: mind map, user journey, state machine, risk chart and a guardrail decision tree.*
 
 ## 1. Business context
 

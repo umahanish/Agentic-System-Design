@@ -2,6 +2,10 @@
 
 Builds on the shared [scaling chapter](../00-reference-architecture/04-scaling-to-1m-requests.md). Numbers come from `python3 tools/capacity_calculator.py airline`.
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/airline/README.md)
+
+![Scaling to 1M requests a day, animated](../assets/scale-1m.svg)
+
 ## 1. Traffic profile
 
 - **Normal day:** steady servicing traffic with morning and evening bumps (2x to 3x).

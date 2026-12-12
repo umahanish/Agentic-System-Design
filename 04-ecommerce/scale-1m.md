@@ -2,6 +2,10 @@
 
 Builds on the shared [scaling chapter](../00-reference-architecture/04-scaling-to-1m-requests.md). Numbers come from `python3 tools/capacity_calculator.py ecommerce`.
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/ecommerce/README.md)
+
+![Scaling to 1M requests a day, animated](../assets/scale-1m.svg)
+
 ## 1. Traffic profile
 
 - **Mix:** 70% shopping assistant (discovery, product questions), 25% order support, 5% seller assistant.

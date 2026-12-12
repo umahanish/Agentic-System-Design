@@ -2,6 +2,10 @@
 
 Builds on the shared [component LLD](../00-reference-architecture/02-component-lld.md).
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/ecommerce/README.md)
+
+![The agent loop that every component plugs into](../assets/agent-loop.svg)
+
 ## 1. Shopping agent
 
 | Tool | Type | Approval | Notes |

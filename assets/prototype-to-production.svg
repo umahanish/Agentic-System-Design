@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520" role="img" aria-label="From prototype to production">
+<title>From prototype to production</title>
+<rect x="0" y="0" width="1000" height="520" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >From prototype to production</text>
+<text x="500.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Each step adds controls. You only climb when the gate checklist passes.</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.050;0.110;0.92;1" dur="12s" repeatCount="indefinite"/>
+<rect x="40" y="350" width="220" height="140" rx="12" fill="#94a3b8" fill-opacity="0.12" stroke="#94a3b8" stroke-width="2"/>
+<text x="150.0" y="378" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#94a3b8" text-anchor="middle" >0 Prototype</text>
+<text x="150.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Days</text>
+<text x="56" y="426" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Notebook, 3-5 tools</text>
+<text x="56" y="446" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Fake data</text>
+<text x="56" y="466" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Happy path only</text>
+<text x="267" y="342" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ef4444" text-anchor="middle" >gate</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.230;0.290;0.92;1" dur="12s" repeatCount="indefinite"/>
+<rect x="275" y="280" width="220" height="210" rx="12" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="2"/>
+<text x="385.0" y="308" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >1 Pilot</text>
+<text x="385.0" y="328" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Weeks</text>
+<text x="291" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Real users, small group</text>
+<text x="291" y="376" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Login, logging, evals</text>
+<text x="291" y="396" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Humans review everything</text>
+<text x="502" y="272" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ef4444" text-anchor="middle" >gate</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.410;0.470;0.92;1" dur="12s" repeatCount="indefinite"/>
+<rect x="510" y="210" width="220" height="280" rx="12" fill="#2563eb" fill-opacity="0.12" stroke="#2563eb" stroke-width="2"/>
+<text x="620.0" y="238" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#2563eb" text-anchor="middle" >2 Production</text>
+<text x="620.0" y="258" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Months</text>
+<text x="526" y="286" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Gateway, guardrails, HITL</text>
+<text x="526" y="306" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Router, cache, fallback</text>
+<text x="526" y="326" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- SLOs and on-call</text>
+<text x="737" y="202" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#ef4444" text-anchor="middle" >gate</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.590;0.650;0.92;1" dur="12s" repeatCount="indefinite"/>
+<rect x="745" y="140" width="220" height="350" rx="12" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-width="2"/>
+<text x="855.0" y="168" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#16a34a" text-anchor="middle" >3 Scale: 1M/day</text>
+<text x="855.0" y="188" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Ongoing</text>
+<text x="761" y="216" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Autoscaling, queues</text>
+<text x="761" y="236" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Cost per request tuned</text>
+<text x="761" y="256" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >- Regional failover</text>
+</g>
+<circle r="9" fill="#0f172a"><animateMotion dur="12s" repeatCount="indefinite" values="150,336;150,336;385,266;385,266;620,196;620,196;855,126;855,126;855,126" keyTimes="0;0.12;0.24;0.30;0.42;0.48;0.60;0.66;1"/></circle>
+</svg>

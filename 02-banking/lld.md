@@ -2,6 +2,10 @@
 
 Builds on the shared [component LLD](../00-reference-architecture/02-component-lld.md).
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/banking/README.md)
+
+![The agent loop that every component plugs into](../assets/agent-loop.svg)
+
 ## 1. Session risk and agent capability levels
 
 The gateway attaches a **risk score** (device, location, behavior, velocity) and **assurance level** to every request. The tool gateway uses both to decide what the agent may do.

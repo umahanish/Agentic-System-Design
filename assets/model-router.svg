@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-label="Model router">
+<title>Model router</title>
+<rect x="0" y="0" width="960" height="430" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="480.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >Model router: the right model for each request</text>
+<text x="480.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Most traffic is simple. Sending only hard cases to big models cuts cost by 40-60%.</text>
+<g>
+<rect x="40" y="195" width="150" height="70" rx="12" fill="#64748b" fill-opacity="0.10" stroke="#64748b" stroke-width="2"/>
+<text x="115.0" y="221" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#64748b" text-anchor="middle" >Requests</text>
+<text x="115.0" y="241" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >after guardrails</text>
+</g>
+<g>
+<rect x="260" y="195" width="170" height="70" rx="12" fill="#8b5cf6" fill-opacity="0.10" stroke="#8b5cf6" stroke-width="2"/>
+<text x="345.0" y="221" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#8b5cf6" text-anchor="middle" >Router</text>
+<text x="345.0" y="241" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >intent + risk +</text>
+<text x="345.0" y="257" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >confidence</text>
+</g>
+<line x1="190" y1="230" x2="256" y2="230" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<g>
+<rect x="560" y="95" width="230" height="70" rx="12" fill="#16a34a" fill-opacity="0.10" stroke="#16a34a" stroke-width="2"/>
+<text x="675.0" y="121" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle" >Small tier (50%)</text>
+<text x="675.0" y="141" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >claude-haiku-5-5</text>
+<text x="675.0" y="157" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >status, FAQs, classification</text>
+</g>
+<line x1="430" y1="230" x2="556" y2="130" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<g>
+<rect x="560" y="195" width="230" height="70" rx="12" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"/>
+<text x="675.0" y="221" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle" >Balanced tier (45%)</text>
+<text x="675.0" y="241" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >claude-sonnet-5-5</text>
+<text x="675.0" y="257" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >multi-step tool use</text>
+</g>
+<line x1="430" y1="230" x2="556" y2="230" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<g>
+<rect x="560" y="295" width="230" height="70" rx="12" fill="#8b5cf6" fill-opacity="0.10" stroke="#8b5cf6" stroke-width="2"/>
+<text x="675.0" y="321" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#8b5cf6" text-anchor="middle" >Frontier tier (5%)</text>
+<text x="675.0" y="341" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >claude-fable-5-2</text>
+<text x="675.0" y="357" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >hard reasoning, rare</text>
+</g>
+<line x1="430" y1="230" x2="556" y2="330" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<circle r="7" fill="#16a34a" opacity="0"><animateMotion dur="3.0s" begin="0.0s" repeatCount="indefinite" values="115,230;345,230;675,130" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="0.0s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#16a34a" opacity="0"><animateMotion dur="3.0s" begin="0.6s" repeatCount="indefinite" values="115,230;345,230;675,130" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="0.6s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#16a34a" opacity="0"><animateMotion dur="3.0s" begin="1.2s" repeatCount="indefinite" values="115,230;345,230;675,130" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="1.2s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#16a34a" opacity="0"><animateMotion dur="3.0s" begin="1.8s" repeatCount="indefinite" values="115,230;345,230;675,130" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="1.8s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#16a34a" opacity="0"><animateMotion dur="3.0s" begin="2.4s" repeatCount="indefinite" values="115,230;345,230;675,130" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="2.4s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#2563eb" opacity="0"><animateMotion dur="3.0s" begin="3.0s" repeatCount="indefinite" values="115,230;345,230;675,230" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="3.0s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#2563eb" opacity="0"><animateMotion dur="3.0s" begin="3.6s" repeatCount="indefinite" values="115,230;345,230;675,230" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="3.6s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#2563eb" opacity="0"><animateMotion dur="3.0s" begin="4.2s" repeatCount="indefinite" values="115,230;345,230;675,230" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="4.2s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#2563eb" opacity="0"><animateMotion dur="3.0s" begin="4.8s" repeatCount="indefinite" values="115,230;345,230;675,230" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="4.8s" repeatCount="indefinite"/></circle>
+<circle r="7" fill="#8b5cf6" opacity="0"><animateMotion dur="3.0s" begin="5.4s" repeatCount="indefinite" values="115,230;345,230;675,330" keyTimes="0;0.5;1"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.85;1" dur="3.0s" begin="5.4s" repeatCount="indefinite"/></circle>
+<text x="860" y="135" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="middle" >fast, cheap</text>
+<text x="860" y="235" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="middle" >default worker</text>
+<text x="860" y="335" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="middle" >slow, costly</text>
+<text x="480.0" y="400" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Shares shown are an example mix. Each domain's scale-1m.md has its own.</text>
+</svg>

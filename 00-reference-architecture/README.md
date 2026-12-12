@@ -4,6 +4,10 @@ This is the shared blueprint. Every domain scenario in this repository starts fr
 
 - Next: [Prototype to production](01-prototype-to-production.md)
 - Deep dive: [Component LLD](02-component-lld.md) · [Security and guardrails](03-security-and-guardrails.md) · [Scaling to 1M requests](04-scaling-to-1m-requests.md)
+- Pictures: [Visual guide](visual-guide.md), with an animated diagram for every component
+- Code: [Starter code](../implementations/README.md) that implements this blueprint, runnable with no API key
+
+![One request through the reference architecture, animated](../assets/request-lifecycle.svg)
 
 ## 1. What is an agentic system?
 

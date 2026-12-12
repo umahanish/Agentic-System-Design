@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-label="Semantic cache">
+<title>Semantic cache</title>
+<rect x="0" y="0" width="960" height="400" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="480.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >Semantic cache: hit versus miss</text>
+<text x="480.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Similar non-personal questions reuse an approved answer. Personal data is never cached.</text>
+<g>
+<rect x="40" y="150" width="150" height="70" rx="12" fill="#64748b" fill-opacity="0.10" stroke="#64748b" stroke-width="2"/>
+<text x="115.0" y="176" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#64748b" text-anchor="middle" >User</text>
+<text x="115.0" y="196" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >asks a question</text>
+</g>
+<g>
+<rect x="290" y="150" width="170" height="70" rx="12" fill="#14b8a6" fill-opacity="0.10" stroke="#14b8a6" stroke-width="2"/>
+<text x="375.0" y="176" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#14b8a6" text-anchor="middle" >Semantic cache</text>
+<text x="375.0" y="196" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >embedding similarity</text>
+<text x="375.0" y="212" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >&gt;= 0.92 and same locale</text>
+</g>
+<g>
+<rect x="560" y="150" width="150" height="70" rx="12" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"/>
+<text x="635.0" y="176" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle" >Agent + model</text>
+<text x="635.0" y="196" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >full reasoning</text>
+</g>
+<g>
+<rect x="780" y="150" width="140" height="70" rx="12" fill="#16a34a" fill-opacity="0.10" stroke="#16a34a" stroke-width="2"/>
+<text x="850.0" y="176" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle" >Answer</text>
+<text x="850.0" y="196" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >checked, returned</text>
+</g>
+<line x1="190" y1="185" x2="286" y2="185" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="460" y1="185" x2="556" y2="185" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="710" y1="185" x2="776" y2="185" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 375,150 C 375,100 850,100 850,146" fill="none" stroke="#14b8a6" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<path d="M 635,220 C 635,290 375,290 375,224" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<text x="612" y="112" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#14b8a6" text-anchor="middle" >HIT: about 50 ms, no model cost</text>
+<text x="505" y="300" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#475569" text-anchor="middle" >MISS: about 2-6 s, then store the answer for next time</text>
+<circle r="9" fill="#14b8a6"><animateMotion dur="8s" repeatCount="indefinite" values="115,185;375,185;375,185;850,185;850,185;850,185" keyTimes="0;0.12;0.18;0.30;0.4;1"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.4;0.41;1" dur="8s" repeatCount="indefinite"/></circle>
+<circle r="9" fill="#2563eb" opacity="0"><animateMotion dur="8s" repeatCount="indefinite" values="115,185;115,185;375,185;635,185;635,185;850,185;850,185" keyTimes="0;0.45;0.55;0.65;0.82;0.92;1"/><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.45;0.46;0.97;1" dur="8s" repeatCount="indefinite"/></circle>
+<text x="480.0" y="350" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" >Teal dot = question already answered (cache hit). Blue dot = new question (cache miss).</text>
+</svg>

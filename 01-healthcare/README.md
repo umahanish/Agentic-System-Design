@@ -1,6 +1,10 @@
 # 01. Healthcare: Care Navigation, Clinician Copilot and Prior Authorization
 
-**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md)
+**Files in this scenario:** README (this file) · [Low-level design](lld.md) · [Security and guardrails](security-guardrails.md) · [Scaling to 1M requests](scale-1m.md) · [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/healthcare/README.md)
+
+![Healthcare request flow, animated step by step](../assets/healthcare-flow.svg)
+
+*The animation follows one request through the system. The [visual guide](visual-guide.md) has more pictures: mind map, user journey, state machine, risk chart and a guardrail decision tree.*
 
 ## 1. Business context
 

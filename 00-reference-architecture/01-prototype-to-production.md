@@ -2,6 +2,10 @@
 
 Most agent projects die between the demo and the first real user. This chapter describes four maturity stages, what changes architecturally at each, and the **readiness gate** a team must pass before moving on. Every domain scenario follows these stages.
 
+![The four maturity stages, animated](../assets/prototype-to-production.svg)
+
+More pictures: [visual guide](visual-guide.md) · Code: [starter code](../implementations/README.md)
+
 ```mermaid
 flowchart LR
     S0["Stage 0<br/>Prototype<br/>days"] --> G1{"Gate 1<br/>Is it useful?"}

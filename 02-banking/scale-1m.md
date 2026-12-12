@@ -2,6 +2,10 @@
 
 Builds on the shared [scaling chapter](../00-reference-architecture/04-scaling-to-1m-requests.md). Numbers come from `python3 tools/capacity_calculator.py banking`.
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/banking/README.md)
+
+![Scaling to 1M requests a day, animated](../assets/scale-1m.svg)
+
 ## 1. Traffic profile
 
 - **Mix:** 75% customer servicing (balances, transactions, cards), 15% payments and disputes, 10% fraud and AML copilots.

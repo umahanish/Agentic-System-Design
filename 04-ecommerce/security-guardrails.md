@@ -2,6 +2,10 @@
 
 Builds on the shared [security and guardrails](../00-reference-architecture/03-security-and-guardrails.md) chapter.
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/ecommerce/README.md)
+
+![Guardrail layers, animated](../assets/guardrail-layers.svg)
+
 ## 1. Domain threat model
 
 | Threat | Example | Controls |

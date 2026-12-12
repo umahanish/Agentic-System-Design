@@ -2,6 +2,10 @@
 
 Builds on the shared [scaling chapter](../00-reference-architecture/04-scaling-to-1m-requests.md). Numbers come from `python3 tools/capacity_calculator.py healthcare`.
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/healthcare/README.md)
+
+![Scaling to 1M requests a day, animated](../assets/scale-1m.svg)
+
 ## 1. Traffic profile
 
 - **Mix:** 60% patients (portal, app, phone), 30% clinician copilot, 10% back-office (prior authorization, referrals).

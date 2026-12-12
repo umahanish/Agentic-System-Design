@@ -75,3 +75,17 @@ Each group designs a sixth domain (for example telecom customer care, government
 - Start every session with a real failure story (an agent that refunded too much, a chatbot that invented a policy) and ask which layer would have stopped it.
 - Keep asking "what is deterministic here?" Students tend to give the model too much responsibility.
 - Make students compute numbers out loud; the 11.6 RPS surprise is a memorable moment.
+
+## Visual and hands-on labs
+
+These labs use the animated diagrams and the starter code. They fit into sessions 2 to 6 or work as homework.
+
+| Lab | Material | What students do |
+|---|---|---|
+| 1. Follow one request | [Request lifecycle animation](../assets/request-lifecycle.svg), [reference visual guide](../00-reference-architecture/visual-guide.md) | Name each layer as the packet passes it, and say what would break if that layer were missing. |
+| 2. Read a domain story | Each scenario's `visual-guide.md` | Pick one step of the ten-step animation and find the code that does it in `implementations/domains/<name>/domain.py`. |
+| 3. Run the agents offline | `python run.py --domain <name> --mock --demo` | Read `audit.jsonl` and draw the trace of one request by hand. |
+| 4. Break a guardrail | `agentcore/guardrails.py` | Write a new injection or red-flag message that gets through, then fix the rule and add an eval. |
+| 5. Change the policy | The domain's `POLICY` | Move a tool from L2 to L3, run `--approvals console`, and discuss who should approve and why. |
+| 6. Add a domain with Claude Code | `implementations/CLAUDE.md` | Ask Claude Code to add a new domain (telecom, education, utilities) with evals, and review its policy choices. |
+| 7. Switch to the real model | `pip install -r requirements.txt`, then run without `--mock` | Compare the mock and the real model on the same demo, and note where Claude chose different tools. |

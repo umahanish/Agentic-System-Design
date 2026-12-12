@@ -2,6 +2,10 @@
 
 Builds on the shared [component LLD](../00-reference-architecture/02-component-lld.md).
 
+**See also:** [Visual guide](visual-guide.md) · [Starter code](../implementations/domains/insurance/README.md)
+
+![The agent loop that every component plugs into](../assets/agent-loop.svg)
+
 ## 1. FNOL intake agent
 
 **Slot-based conversation.** The agent fills a loss-type-specific checklist instead of free-form questioning. The checklist is configuration, not prompt text.
