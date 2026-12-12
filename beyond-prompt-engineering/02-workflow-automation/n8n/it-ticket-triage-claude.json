@@ -1,0 +1,297 @@
+{
+  "name": "IT ticket triage (Claude)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ticket-triage-claude",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1acb41c8-ba03-5626-bbeb-e46acff4c6a0",
+      "name": "Ticket received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "5b43711b-1953-5ff9-a3c6-847183900f05"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Redact personal data before anything else sees the ticket.\n// Same rules as bpe/pii.py in the course code.\nfunction luhnOk(num) {\n  const d = num.replace(/\\D/g, '').split('').map(Number);\n  if (d.length < 13 || d.length > 19) return false;\n  let sum = 0;\n  for (let i = 0; i < d.length; i++) {\n    let x = d[d.length - 1 - i];\n    if (i % 2 === 1) { x *= 2; if (x > 9) x -= 9; }\n    sum += x;\n  }\n  return sum % 10 === 0;\n}\nconst PATTERNS = [\n  ['API_KEY', /\\b(?:sk|pk|api|key)[-_][A-Za-z0-9_-]{16,}\\b/g],\n  ['PASSWORD_HINT', /\\bpassword\\s*(?:is|:|=)\\s*\\S+/gi],\n  ['EMAIL', /\\b[\\w.+-]+@[\\w-]+\\.[\\w.-]+\\b/g],\n  ['CARD', /\\b\\d(?:[ -]?\\d){12,18}\\b/g],\n  ['EMPLOYEE_ID', /\\bE-\\d{5}\\b/g],\n  ['IP_ADDRESS', /\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/g],\n  ['PHONE', /(?<!\\w)\\+?\\d{1,3}[ .-]?\\(?\\d{3}\\)?[ .-]?\\d{3,4}(?:[ .-]?\\d{3,4})?(?!\\w)/g],\n];\nfunction findPii(text) {\n  const found = [];\n  for (const [kind, re] of PATTERNS) {\n    for (const m of text.matchAll(re)) {\n      const start = m.index, end = m.index + m[0].length;\n      if (kind === 'CARD' && !luhnOk(m[0])) continue;\n      if (kind === 'PHONE' && m[0].replace(/\\D/g, '').length < 7) continue;\n      if (found.some(f => start < f.end && f.start < end)) continue;\n      found.push({ kind, value: m[0].trim(), start, end });\n    }\n  }\n  return found.sort((a, b) => a.start - b.start);\n}\nfunction redact(text) {\n  const map = {}, counters = {};\n  let out = '', last = 0;\n  for (const f of findPii(text)) {\n    if (!map[f.value]) { counters[f.kind] = (counters[f.kind] || 0) + 1; map[f.value] = `<${f.kind}_${counters[f.kind]}>`; }\n    out += text.slice(last, f.start) + map[f.value];\n    last = f.end;\n  }\n  return out + text.slice(last);\n}\nreturn $input.all().map(item => {\n  const t = item.json.body || item.json;            // the Webhook node puts the POST body in .body\n  const raw = `${t.subject}\\n${t.body}`;\n  const kinds = [...new Set(findPii(raw).map(f => f.kind))].sort();\n  return { json: { id: t.id, subject: t.subject, redacted_text: redact(raw), pii_found: kinds } };\n});\n"
+      },
+      "id": "1568f2cf-a578-5479-9b04-73137206bc6d",
+      "name": "Redact PII",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'claude-opus-5-5',\n  max_tokens: 1000,\n  output_config: {\n    effort: 'low',\n    format: { type: 'json_schema', schema: {\n      type: 'object',\n      properties: {\n        category: { type: 'string', enum: ['network','identity','hardware','software','security','change','service_outage','other'] },\n        priority: { type: 'string', enum: ['P1','P2','P3','P4'] },\n        summary: { type: 'string' },\n        reason: { type: 'string' }\n      },\n      required: ['category','priority','summary','reason'],\n      additionalProperties: false\n    } }\n  },\n  system: 'You triage IT service desk tickets for Orbit Systems (a fictional company). Use the incident priority matrix: P1 critical: a business service is down for many users. P2 high: degraded for many users, or any security incident (phishing, malware, data exposure). P3 medium: one user cannot work. P4 low: a question or a request. Security incidents are always category security and at least P2. Personal data has been replaced with tokens like <EMAIL_1>. Return only the JSON object.',\n  messages: [ { role: 'user', content: '<ticket>\\n' + $json.redacted_text + '\\n</ticket>' } ]\n}) }}",
+        "options": {}
+      },
+      "id": "58af4109-953a-5319-a31a-637895f7344d",
+      "name": "Classify with Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude returns content blocks. With structured outputs the text block is valid JSON for our schema.\n// Thinking blocks (if any) come first, so look for the text block.\nconst redacted = $('Redact PII').all();\nreturn $input.all().map((item, i) => {\n  const res = item.json;\n  if (res.stop_reason === 'refusal') throw new Error('Claude declined to classify this ticket');\n  const textBlock = (res.content || []).find(b => b.type === 'text');\n  const parsed = JSON.parse(textBlock.text);\n  return { json: { ...redacted[i].json, ...parsed, model: res.model } };\n});\n"
+      },
+      "id": "1bb478e1-cbec-50a8-b479-341124c25a81",
+      "name": "Parse Claude JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide the route and the owning team. The Switch node reads route_index.\nconst TEAMS = {\"network\": \"Network team\", \"identity\": \"Identity team\", \"hardware\": \"End-user computing\", \"software\": \"Software asset management\", \"security\": \"Security Operations Centre\", \"change\": \"Change advisory board\", \"service_outage\": \"Major incident manager\", \"other\": \"Service desk\"};\nreturn $input.all().map(item => {\n  const j = item.json;\n  const route = j.priority === 'P1' ? 'page_on_call' : (j.category === 'security' ? 'notify_soc' : 'team_queue');\n  const route_index = { page_on_call: 0, notify_soc: 1, team_queue: 2 }[route];\n  return { json: { ...j, team: TEAMS[j.category] || 'Service desk', route, route_index } };\n});\n"
+      },
+      "id": "560e4cca-66f4-5e90-95ac-b0e61fbb676b",
+      "name": "Decide route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ $json.route_index }}"
+      },
+      "id": "daed9824-02e5-51cc-b749-d9e1e5801c1d",
+      "name": "Route by priority",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stub: in a real workflow this is your paging tool (PagerDuty, Opsgenie, Teams call).\nreturn $input.all().map(item => ({ json: { ...item.json, action: 'Paged on-call engineer and opened a major incident bridge' } }));\n"
+      },
+      "id": "997a2153-0115-513e-8089-9d819773d979",
+      "name": "Page on-call (stub)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stub: in a real workflow this posts to the SOC channel or SIEM.\nreturn $input.all().map(item => ({ json: { ...item.json, action: 'Sent to the Security Operations Centre' } }));\n"
+      },
+      "id": "90e9860e-09d8-59ab-aa48-c6c956def54d",
+      "name": "Notify SOC (stub)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stub: in a real workflow this creates or updates the ticket in your ITSM tool (ServiceNow, Jira Service Management).\nreturn $input.all().map(item => ({ json: { ...item.json, action: `Queued for ${item.json.team}` } }));\n"
+      },
+      "id": "87b7bc15-02e9-52e6-8c40-10876fae7a63",
+      "name": "Queue for team (stub)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "44be547b-9633-584d-8b2a-55ad4c0513c7",
+      "name": "Respond to caller",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1580,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## IT ticket triage\nPOST a ticket JSON (id, subject, body) to the webhook.\n1. Redact PII  2. Classify  3. Route  4. Respond.\nSet a Header Auth credential on 'Classify with Claude': name x-api-key, value your Claude API key.",
+        "height": 200,
+        "width": 520
+      },
+      "id": "8381b926-41c6-5214-8cce-cb8342050441",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -40
+      ]
+    }
+  ],
+  "connections": {
+    "Ticket received": {
+      "main": [
+        [
+          {
+            "node": "Redact PII",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redact PII": {
+      "main": [
+        [
+          {
+            "node": "Classify with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify with Claude": {
+      "main": [
+        [
+          {
+            "node": "Parse Claude JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Claude JSON": {
+      "main": [
+        [
+          {
+            "node": "Decide route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide route": {
+      "main": [
+        [
+          {
+            "node": "Route by priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by priority": {
+      "main": [
+        [
+          {
+            "node": "Page on-call (stub)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify SOC (stub)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Queue for team (stub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page on-call (stub)": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify SOC (stub)": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue for team (stub)": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

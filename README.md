@@ -34,6 +34,14 @@ Each scenario folder has the same four files, so you can compare them side by si
 7. Build it: run the **[starter code](implementations/README.md)** for any domain with no API key, then extend it with Claude Code.
 8. Ship it: read **[production readiness](00-reference-architecture/05-production-readiness.md)** and deploy with the files in **[`deploy/`](deploy/README.md)** (Docker, Kubernetes, gateway, autoscaling).
 
+## Course: Beyond Prompt Engineering
+
+New to agentic AI at work? Start with the **[Beyond Prompt Engineering course](beyond-prompt-engineering/README.md)**: five stages for IT professionals (context engineering, workflow automation, agent development, responsible AI and evaluation, AI business problem solving), each with a lesson, a live demo script, a lab with solutions and a cert prep page, plus a trainer guide and a capstone. All demos run offline with no API key.
+
+| | |
+|---|---|
+| ![The five stages](beyond-prompt-engineering/assets/roadmap.svg) | ![The helpdesk agent loop](beyond-prompt-engineering/assets/agent-loop-approval.svg) |
+
 ## Learn it with pictures
 
 Every picture below is an animated SVG: open it on GitHub and watch a request move through the system.
@@ -162,6 +170,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 ├── 05-insurance/
 ├── assets/                            19 animated SVG diagrams
 ├── agent-demos/                       one Node.js demo per domain, built in 14 steps with a picture per step
+├── beyond-prompt-engineering/         five-stage course: lessons, demo scripts, labs, cert prep, trainer guide, capstone
 ├── implementations/                   runnable starter code (see its README)
 │   ├── agentcore/                     shared core: guardrails, cache, router, agent loop, tool gateway, policy
 │   ├── domains/                       healthcare, banking, airline, ecommerce, insurance
@@ -178,6 +187,8 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
     ├── capacity_calculator.py         capacity and cost model behind every scale-1m.md (--growth for 1M, 2M, 5M)
     ├── check_deploy.py                offline check of the deploy/ files
     ├── gen_agent_demos.py             generates agent-demos/ from agent_demo_templates/ and agent_demo_specs.py
+    ├── gen_course_visuals.py          generates the course's animated SVGs in beyond-prompt-engineering/assets/
+    ├── gen_n8n_workflows.py           generates the course's n8n workflows from its triage rules
     └── gen_visuals.py                 generates the animated SVGs in assets/
 ```
 

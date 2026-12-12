@@ -1,0 +1,253 @@
+{
+  "name": "IT ticket triage (rules, no API key)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ticket-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1acb41c8-ba03-5626-bbeb-e46acff4c6a0",
+      "name": "Ticket received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "946e12f0-7285-592e-8bcb-507fdb47cc52"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Redact personal data before anything else sees the ticket.\n// Same rules as bpe/pii.py in the course code.\nfunction luhnOk(num) {\n  const d = num.replace(/\\D/g, '').split('').map(Number);\n  if (d.length < 13 || d.length > 19) return false;\n  let sum = 0;\n  for (let i = 0; i < d.length; i++) {\n    let x = d[d.length - 1 - i];\n    if (i % 2 === 1) { x *= 2; if (x > 9) x -= 9; }\n    sum += x;\n  }\n  return sum % 10 === 0;\n}\nconst PATTERNS = [\n  ['API_KEY', /\\b(?:sk|pk|api|key)[-_][A-Za-z0-9_-]{16,}\\b/g],\n  ['PASSWORD_HINT', /\\bpassword\\s*(?:is|:|=)\\s*\\S+/gi],\n  ['EMAIL', /\\b[\\w.+-]+@[\\w-]+\\.[\\w.-]+\\b/g],\n  ['CARD', /\\b\\d(?:[ -]?\\d){12,18}\\b/g],\n  ['EMPLOYEE_ID', /\\bE-\\d{5}\\b/g],\n  ['IP_ADDRESS', /\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/g],\n  ['PHONE', /(?<!\\w)\\+?\\d{1,3}[ .-]?\\(?\\d{3}\\)?[ .-]?\\d{3,4}(?:[ .-]?\\d{3,4})?(?!\\w)/g],\n];\nfunction findPii(text) {\n  const found = [];\n  for (const [kind, re] of PATTERNS) {\n    for (const m of text.matchAll(re)) {\n      const start = m.index, end = m.index + m[0].length;\n      if (kind === 'CARD' && !luhnOk(m[0])) continue;\n      if (kind === 'PHONE' && m[0].replace(/\\D/g, '').length < 7) continue;\n      if (found.some(f => start < f.end && f.start < end)) continue;\n      found.push({ kind, value: m[0].trim(), start, end });\n    }\n  }\n  return found.sort((a, b) => a.start - b.start);\n}\nfunction redact(text) {\n  const map = {}, counters = {};\n  let out = '', last = 0;\n  for (const f of findPii(text)) {\n    if (!map[f.value]) { counters[f.kind] = (counters[f.kind] || 0) + 1; map[f.value] = `<${f.kind}_${counters[f.kind]}>`; }\n    out += text.slice(last, f.start) + map[f.value];\n    last = f.end;\n  }\n  return out + text.slice(last);\n}\nreturn $input.all().map(item => {\n  const t = item.json.body || item.json;            // the Webhook node puts the POST body in .body\n  const raw = `${t.subject}\\n${t.body}`;\n  const kinds = [...new Set(findPii(raw).map(f => f.kind))].sort();\n  return { json: { id: t.id, subject: t.subject, redacted_text: redact(raw), pii_found: kinds } };\n});\n"
+      },
+      "id": "1568f2cf-a578-5479-9b04-73137206bc6d",
+      "name": "Redact PII",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rules classifier: the no-API-key baseline. Same rules as bpe/triage.py.\nfunction classify(text) {\n  const t = text.toLowerCase();\n  const has = words => words.some(w => t.includes(w));\n  const many = has(['whole', 'nobody', 'all users', 'entire', 'everyone', 'people affected', 'all remote']);\n  if (has(['phishing', 'malware', 'virus', 'suspicious', 'card number', 'data loss', 'leak'])) return { category: 'security', priority: 'P2', reason: 'security keywords' };\n  if (t.includes('down') && many) return { category: 'service_outage', priority: 'P1', reason: 'service down for many users' };\n  if (t.includes('vpn')) return { category: 'network', priority: many ? 'P2' : 'P3', reason: 'VPN problem' };\n  if (has(['locked', 'password', 'sign in', 'mfa'])) return { category: 'identity', priority: 'P3', reason: 'account access' };\n  if (has(['laptop', 'battery', 'screen', 'keyboard'])) return { category: 'hardware', priority: 'P4', reason: 'device request' };\n  if (has(['install', 'software', 'licence', 'license'])) return { category: 'software', priority: 'P4', reason: 'software request' };\n  if (has(['change', 'config', 'deploy', 'approval'])) return { category: 'change', priority: 'P4', reason: 'change question' };\n  return { category: 'other', priority: 'P4', reason: 'no rule matched' };\n}\nreturn $input.all().map(item => ({ json: { ...item.json, ...classify(item.json.redacted_text) } }));\n"
+      },
+      "id": "b007f7cd-e1d1-58de-a764-85a1778d6a75",
+      "name": "Classify with rules",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide the route and the owning team. The Switch node reads route_index.\nconst TEAMS = {\"network\": \"Network team\", \"identity\": \"Identity team\", \"hardware\": \"End-user computing\", \"software\": \"Software asset management\", \"security\": \"Security Operations Centre\", \"change\": \"Change advisory board\", \"service_outage\": \"Major incident manager\", \"other\": \"Service desk\"};\nreturn $input.all().map(item => {\n  const j = item.json;\n  const route = j.priority === 'P1' ? 'page_on_call' : (j.category === 'security' ? 'notify_soc' : 'team_queue');\n  const route_index = { page_on_call: 0, notify_soc: 1, team_queue: 2 }[route];\n  return { json: { ...j, team: TEAMS[j.category] || 'Service desk', route, route_index } };\n});\n"
+      },
+      "id": "560e4cca-66f4-5e90-95ac-b0e61fbb676b",
+      "name": "Decide route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ $json.route_index }}"
+      },
+      "id": "daed9824-02e5-51cc-b749-d9e1e5801c1d",
+      "name": "Route by priority",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stub: in a real workflow this is your paging tool (PagerDuty, Opsgenie, Teams call).\nreturn $input.all().map(item => ({ json: { ...item.json, action: 'Paged on-call engineer and opened a major incident bridge' } }));\n"
+      },
+      "id": "997a2153-0115-513e-8089-9d819773d979",
+      "name": "Page on-call (stub)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stub: in a real workflow this posts to the SOC channel or SIEM.\nreturn $input.all().map(item => ({ json: { ...item.json, action: 'Sent to the Security Operations Centre' } }));\n"
+      },
+      "id": "90e9860e-09d8-59ab-aa48-c6c956def54d",
+      "name": "Notify SOC (stub)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stub: in a real workflow this creates or updates the ticket in your ITSM tool (ServiceNow, Jira Service Management).\nreturn $input.all().map(item => ({ json: { ...item.json, action: `Queued for ${item.json.team}` } }));\n"
+      },
+      "id": "87b7bc15-02e9-52e6-8c40-10876fae7a63",
+      "name": "Queue for team (stub)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "44be547b-9633-584d-8b2a-55ad4c0513c7",
+      "name": "Respond to caller",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## IT ticket triage\nPOST a ticket JSON (id, subject, body) to the webhook.\n1. Redact PII  2. Classify  3. Route  4. Respond.\nNo API key needed: the classifier is rules in a Code node.",
+        "height": 200,
+        "width": 520
+      },
+      "id": "8381b926-41c6-5214-8cce-cb8342050441",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -40
+      ]
+    }
+  ],
+  "connections": {
+    "Ticket received": {
+      "main": [
+        [
+          {
+            "node": "Redact PII",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redact PII": {
+      "main": [
+        [
+          {
+            "node": "Classify with rules",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify with rules": {
+      "main": [
+        [
+          {
+            "node": "Decide route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide route": {
+      "main": [
+        [
+          {
+            "node": "Route by priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by priority": {
+      "main": [
+        [
+          {
+            "node": "Page on-call (stub)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notify SOC (stub)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Queue for team (stub)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page on-call (stub)": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify SOC (stub)": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue for team (stub)": {
+      "main": [
+        [
+          {
+            "node": "Respond to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

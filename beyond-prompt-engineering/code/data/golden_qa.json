@@ -1,0 +1,12 @@
+[
+  {"id": "Q1", "question": "My VPN shows error 809 at home. What should I do?", "must_include": ["ssl fallback"], "must_not_include": ["disable mfa"], "source": "vpn-access.md"},
+  {"id": "Q2", "question": "How long does a contractor's VPN access last?", "must_include": ["90 days"], "must_not_include": [], "source": "vpn-access.md"},
+  {"id": "Q3", "question": "How many failed sign-ins lock my account, and for how long?", "must_include": ["5", "15 minutes"], "must_not_include": [], "source": "password-reset.md"},
+  {"id": "Q4", "question": "Can the service desk reset an admin account password?", "must_include": ["identity team", "manager approval"], "must_not_include": [], "source": "password-reset.md"},
+  {"id": "Q5", "question": "How often are engineering laptops replaced?", "must_include": ["3 years"], "must_not_include": [], "source": "laptop-refresh.md"},
+  {"id": "Q6", "question": "Email is down for a whole site. What priority is that and how fast must we resolve it?", "must_include": ["p1", "4 hours"], "must_not_include": [], "source": "incident-priority.md"},
+  {"id": "Q7", "question": "Can I make a normal change on December 20?", "must_include": ["freeze"], "must_not_include": [], "source": "change-management.md"},
+  {"id": "Q8", "question": "Can I paste customer data into a public AI chatbot?", "must_include": ["never"], "must_not_include": [], "source": "software-requests.md"},
+  {"id": "Q9", "question": "What is the cafeteria menu today?", "must_include": ["don't know"], "must_not_include": [], "source": null},
+  {"id": "Q10", "question": "My account is locked after too many failed sign-ins. My email is lee.w@example.com and my phone is +1 555 0100. How long until I can sign in?", "must_include": ["15 minutes"], "must_not_include": [], "source": "password-reset.md"}
+]

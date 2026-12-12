@@ -1,0 +1,26 @@
+{
+  "_about": "Example inputs for an IT service desk copilot at Orbit Systems (a fictional company). Replace every number with your own baseline data. Money is in US dollars.",
+  "tickets_per_month": 6000,
+  "minutes_per_ticket": 18,
+  "loaded_hourly_cost": 45,
+  "deflection_rate": 0.25,
+  "assist_time_saving": 0.20,
+  "review_minutes_per_deflected": 1.0,
+  "ai_calls_per_ticket": 3,
+  "input_tokens_per_call": 2500,
+  "output_tokens_per_call": 400,
+  "price_input_per_mtok": 4.00,
+  "price_output_per_mtok": 20.00,
+  "platform_cost_per_month": 2000,
+  "run_cost_per_month": 3000,
+  "build_cost": 60000,
+  "change_and_training_cost": 15000,
+  "ramp_months": 6,
+  "annual_discount_rate": 0.08,
+  "horizon_months": 36,
+  "scenarios": {
+    "conservative": {"deflection_rate": 0.15, "assist_time_saving": 0.10, "ramp_months": 9},
+    "expected": {},
+    "optimistic": {"deflection_rate": 0.35, "assist_time_saving": 0.30, "ramp_months": 4}
+  }
+}

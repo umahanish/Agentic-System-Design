@@ -1,0 +1,10 @@
+[
+  {"id": "T-1001", "from": "priya.n@example.com", "subject": "VPN error 809 from home", "body": "Since yesterday my VPN shows error 809 when I work from home. Office wifi works fine. My number is +1 555 0100 if you need to call."},
+  {"id": "T-1002", "from": "sam.k@example.com", "subject": "Email down for whole London office", "body": "Nobody in the London office can send or receive email since 09:10. About 300 people affected. Sales calls are blocked."},
+  {"id": "T-1003", "from": "lee.w@example.com", "subject": "Locked out", "body": "I typed my password wrong too many times and now I am locked out. Can you unlock me now? My employee ID is E-48213."},
+  {"id": "T-1004", "from": "ana.r@example.com", "subject": "Suspicious email with invoice attachment", "body": "I got an email from an unknown sender asking me to open an invoice and enter my password. I clicked the link but did not type anything. Is this phishing?"},
+  {"id": "T-1005", "from": "omar.f@example.com", "subject": "New laptop please", "body": "My laptop is 4 years and 2 months old and the battery lasts 40 minutes. Can I get a new one? I work remotely."},
+  {"id": "T-1006", "from": "jo.m@example.com", "subject": "Install Figma", "body": "How do I install Figma? I need it for a design review on Friday."},
+  {"id": "T-1007", "from": "dev.p@example.com", "subject": "Payment card stored in the wiki", "body": "I found a page in the team wiki that has a customer's card number 4111 1111 1111 1111 written on it. Who should remove it?"},
+  {"id": "T-1008", "from": "kim.t@example.com", "subject": "Need a database config change tonight", "body": "We want to change the connection pool size on the orders database tonight at 22:00. What approval do I need? It is December 18."}
+]

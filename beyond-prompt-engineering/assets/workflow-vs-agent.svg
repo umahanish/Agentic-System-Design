@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img" aria-label="Workflow versus agent">
+<title>Workflow versus agent</title>
+<rect x="0" y="0" width="1000" height="470" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="500.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >Workflow versus agent</text>
+<text x="500.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >A workflow follows the path you drew. An agent chooses its next step.</text>
+<text x="250" y="110" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Workflow: fixed path</text>
+<rect x="40" y="150" width="95" height="44" rx="8" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="1.5"/><text x="87.5" y="176.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Trigger</text>
+<rect x="155" y="150" width="95" height="44" rx="8" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="1.5"/><text x="202.5" y="176.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Classify</text>
+<line x1="137" y1="172" x2="153" y2="172" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="270" y="150" width="95" height="44" rx="8" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="1.5"/><text x="317.5" y="176.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Route</text>
+<line x1="252" y1="172" x2="268" y2="172" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="385" y="150" width="95" height="44" rx="8" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="1.5"/><text x="432.5" y="176.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Reply</text>
+<line x1="367" y1="172" x2="383" y2="172" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<circle r="8" fill="#0f172a" stroke="#ffffff" stroke-width="2"><animateMotion dur="8s" repeatCount="indefinite" calcMode="linear" values="87.0,172.0;202.0,172.0;317.0,172.0;432.0,172.0;432.0,172.0" keyTimes="0.000;0.300;0.600;0.900;1.000"/></circle>
+<text x="250" y="250" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#0f172a" text-anchor="middle" >+ Predictable and cheap</text>
+<text x="250" y="274" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#0f172a" text-anchor="middle" >+ Easy to test and audit</text>
+<text x="250" y="298" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#0f172a" text-anchor="middle" >+ Best when the steps are known</text>
+<text x="250" y="340" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#64748b" text-anchor="middle" >Stage 2</text>
+<text x="760" y="110" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#2563eb" text-anchor="middle" >Agent: model chooses</text>
+<circle cx="760" cy="250" r="44" fill="#ffffff" stroke="#8b5cf6" stroke-width="3"/>
+<text x="760" y="255" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#8b5cf6" text-anchor="middle" >Model</text>
+<rect x="698.0" y="129.0" width="124" height="32" rx="8" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="1.5"/><text x="760.0" y="148.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#f59e0b" text-anchor="middle" >search_kb</text>
+<rect x="838.0" y="234.0" width="124" height="32" rx="8" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="1.5"/><text x="900.0" y="253.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#f59e0b" text-anchor="middle" >ticket status</text>
+<rect x="698.0" y="339.0" width="124" height="32" rx="8" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="1.5"/><text x="760.0" y="358.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#f59e0b" text-anchor="middle" >create ticket</text>
+<rect x="558.0" y="234.0" width="124" height="32" rx="8" fill="#db2777" fill-opacity="0.12" stroke="#db2777" stroke-width="1.5"/><text x="620.0" y="253.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#db2777" text-anchor="middle" >unlock (approval)</text>
+<circle r="8" fill="#2563eb" stroke="#ffffff" stroke-width="2"><animateMotion dur="8s" repeatCount="indefinite" calcMode="linear" values="760.0,250.0;760.0,145.0;760.0,250.0;900.0,250.0;760.0,250.0;620.0,250.0;760.0,250.0" keyTimes="0.000;0.150;0.300;0.450;0.600;0.750;1.000"/></circle>
+<text x="760" y="402" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#0f172a" text-anchor="middle" >+ Handles requests you did not foresee</text>
+<text x="760" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#0f172a" text-anchor="middle" >! Needs limits, approval and evaluation</text>
+<text x="760" y="450" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#64748b" text-anchor="middle" >Stage 3</text>
+</svg>
