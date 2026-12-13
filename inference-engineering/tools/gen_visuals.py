@@ -236,7 +236,6 @@ def paged_attention():
                 order.append(r)
                 remaining[r] -= 1
         step += 1
-    slots = list(range(40))
     shuffle = [3, 17, 8, 25, 1, 30, 12, 21, 6, 35, 14, 27, 9, 2, 33, 19, 24, 11, 38, 5]
     for i in range(40):
         x = grid_x + (i % cols) * 50
@@ -401,7 +400,7 @@ def latency_metrics():
         return fade_group(f'<path d="M {x1} {yy - 8} L {x1} {yy} L {x2} {yy} L {x2} {yy - 8}" fill="none" stroke="{color}" stroke-width="2"/>'
                           + t((x1 + x2) / 2, yy + 20, label, 13, "bold", color), a, dur)
     body.append(bracket(x0, xs[0], y + 50, "TTFT: queue + prefill + first token", PREFILL, 0.32))
-    body.append(bracket(xs[0], xs[1], y + 50 if False else y - 44, "", DECODE, 0.4))
+    body.append(bracket(xs[0], xs[1], y - 44, "", DECODE, 0.4))
     body.append(fade_group(t((xs[0] + xs[1]) / 2, y - 54, "ITL", 12, "bold", DECODE), 0.4, dur))
     body.append(bracket(xs[0], xs[-1], y + 100, "TPOT = (last - first) / (tokens - 1)", DECODE, 0.85))
     body.append(bracket(x0, xs[-1], y + 150, "E2E: the whole answer", INK, 0.88))
@@ -493,7 +492,7 @@ def agent_inference():
     calls = agent_load.calls(task)
     body = header(w, "An agent re-reads its whole history on every turn",
                   "Input per model call in an 8-turn agent task. Teal was already seen on an earlier turn: cache it.")
-    px0, py0, pw = 140, 400, 690
+    px0, pw = 140, 690
     biggest = max(c["input"] for c in calls)
     bh = 30
     for i, c in enumerate(calls):
