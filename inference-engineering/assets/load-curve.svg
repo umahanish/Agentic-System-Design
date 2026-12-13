@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-label="Load curve">
+<title>Load curve</title>
+<rect x="0" y="0" width="1000" height="500" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="500.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >Load test: where latency breaks</text>
+<text x="500.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Llama 3.1 8B on one NVIDIA H100 SXM, simulated by labs/infer/simulator.py. SLO: TTFT 1 s, TPOT 25 ms.</text>
+<line x1="110" y1="420" x2="870" y2="420" stroke="#94a3b8" stroke-width="1.5"/>
+<line x1="110" y1="420" x2="110" y2="120" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="110.0" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >2</text>
+<text x="194.44444444444446" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >4</text>
+<text x="278.8888888888889" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >6</text>
+<text x="363.3333333333333" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >8</text>
+<text x="447.77777777777777" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >10</text>
+<text x="532.2222222222222" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >12</text>
+<text x="616.6666666666666" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >14</text>
+<text x="701.1111111111111" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >16</text>
+<text x="870.0" y="440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >20</text>
+<text x="100" y="424.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="end" >0 s</text>
+<text x="100" y="374.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="end" >2 s</text>
+<text x="100" y="324.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="end" >4 s</text>
+<text x="100" y="274.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="end" >6 s</text>
+<text x="100" y="224.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="end" >8 s</text>
+<text x="100" y="174.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="end" >10 s</text>
+<text x="100" y="124.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="end" >12 s</text>
+<text x="490.0" y="464" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="middle" >Requests per second</text>
+<line x1="110" y1="395.0" x2="870" y2="395.0" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="876" y="399.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="start" >TTFT SLO 1 s</text>
+<path d="M 110.0,414.5 L 194.4,413.5 L 278.9,413.2 L 363.3,412.2 L 447.8,410.0 L 532.2,380.8 L 616.7,307.6 L 701.1,232.5 L 870.0,120.6" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="855" stroke-dashoffset="855"><animate attributeName="stroke-dashoffset" values="855;0;0;855" keyTimes="0;0.5;0.94;1" dur="10s" repeatCount="indefinite"/></path>
+<text x="876.0" y="124.61928340110302" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="start" >TTFT p99</text>
+<path d="M 110.0,418.6 L 194.4,418.4 L 278.9,418.2 L 363.3,417.7 L 447.8,417.2 L 532.2,415.5 L 616.7,391.4 L 701.1,359.7 L 870.0,303.7" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="778" stroke-dashoffset="778"><animate attributeName="stroke-dashoffset" values="778;0;0;778" keyTimes="0;0.5;0.94;1" dur="10s" repeatCount="indefinite"/></path>
+<text x="876.0" y="307.69997795561534" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#8b5cf6" text-anchor="start" >TTFT p50</text>
+<line x1="447.8" y1="420" x2="447.8" y2="120" stroke="#16a34a" stroke-width="2"/>
+<text x="453.77777777777777" y="134" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#16a34a" text-anchor="start" >99% of requests meet the SLO up to 10 req/s</text>
+<text x="500.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="middle" >Throughput keeps rising to about 3,371 tokens/s, but past the knee users wait in a queue. Plan on goodput.</text>
+</svg>

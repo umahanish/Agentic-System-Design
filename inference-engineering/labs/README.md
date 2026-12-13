@@ -1,0 +1,288 @@
+# Inference engineering labs
+
+Seven labs, one per lesson. Each runs on a laptop in under two seconds, with **no GPU, no API key and no installs** beyond Python 3.10 or newer. The labs use a small simulator and calculator in [`infer/`](infer/) that model a GPU serving engine from first principles (memory bandwidth, FLOPs, KV cache, continuous batching). An [optional real path](#optional-real-path) times a live server or the Claude API with the same metrics.
+
+```bash
+cd inference-engineering/labs
+python3 lab01_prefill_decode.py        # run a lab's demo
+python3 check.py lab01                 # check your exercise answers
+python3 -m unittest discover -s tests  # the module's own tests
+python3 ../run_all_checks.py           # pre-flight before teaching
+```
+
+## How every lab works
+
+1. **Run the demo** and compare your output with the *Expected output* below. Numbers come from a model, so they are the same on every laptop.
+2. **Answer the checkpoint questions** in your own words.
+3. **Try the variations.** Every lab takes flags (`--model`, `--gpu`, `--gpus` and more; add `--help`).
+4. **Do the exercise.** Open `exercises/labNN.py`, replace each `raise NotImplementedError` with your code, and run `python3 check.py labNN`. Every failure prints a `Fix:` line that says what to change. Reference answers are in `solutions/`; `python3 check.py labNN --solution` checks them.
+
+| Folder or file | What is in it |
+|---|---|
+| `labNN_*.py` | The seven lab demos |
+| `exercises/` | Your exercise files, with signatures, docstrings and TODOs |
+| `solutions/` | Reference answers (try first, then compare) |
+| `check.py` | Checks an exercise and names the fix |
+| `infer/` | The simulator and calculators the labs use |
+| `tests/` | Unit tests, including a fake local server for the real path |
+
+Models available: `llama-3.1-8b`, `llama-3.3-70b`, `llama-8b-mha` (a hypothetical 8B without grouped-query attention). GPUs: `H100-SXM`, `H200-SXM`, `B200`, `MI300X`. Specs and prices were checked on December 13, 2026; see [sources](../sources.md).
+
+> **What the simulator is and is not.** It is a first-order roofline model with a continuous-batching scheduler, paged KV blocks, prefix caching and preemption. It is accurate enough to teach *why* and to compare options. It is not a benchmark: real engines have kernel overheads, communication costs and many more optimisations. Always load-test the real thing before you buy GPUs.
+
+---
+
+## Lab 1: Prefill vs decode
+
+Lesson: [How a token is made](../lessons/01-how-a-token-is-made.md). Time: 20 minutes.
+
+**Step 1.** Run `python3 lab01_prefill_decode.py`.
+
+Expected output (excerpt):
+
+```text
+phase                           ms  flops_per_byte  bound
+----------------------------  ----  --------------  -------
+prefill (2000 prompt tokens)  67.1           2,032  compute
+decode (1 token)              6.10            1.05  memory
+
+Ridge point of NVIDIA H100 SXM: 295 FLOPs per byte. Above it you wait on maths, below it on memory.
+TTFT 67 ms, TPOT 6.1 ms, whole answer 1.89 s.
+```
+
+✅ **Checkpoint 1.** Prefill is `compute`, decode is `memory`. Why is decode's intensity about 1?
+
+**Step 2.** Read the prompt-length table. Prefill time grows with the prompt and becomes compute-bound above a few hundred tokens.
+
+**Step 3.** Read the batch table.
+
+```text
+batch  step_ms  tok_s_per_user  tok_s_total  bound
+    1     6.09           164.2        164.2  memory
+   64     12.3            81.6        5,222  memory
+Checkpoint: batch 64 gives 32x the total throughput of batch 1,
+while each user keeps 50% of their speed.
+```
+
+✅ **Checkpoint 2.** Why does the step time not grow 64 times?
+
+**Variations.** `--model llama-3.3-70b --gpus 2 --dtype fp8`, `--gpu B200`, `--prompt 32000`.
+
+**Exercise.** In `exercises/lab01.py` write `intensity()`, `bound()` and `decode_floor_ms()`. Then:
+
+```bash
+python3 check.py lab01
+```
+
+---
+
+## Lab 2: The KV cache
+
+Lesson: [The KV cache and GPU memory](../lessons/02-kv-cache-and-memory.md). Time: 20 minutes.
+
+**Step 1.** Run `python3 lab02_kv_cache.py`.
+
+```text
+model                                             kv_heads  KiB_per_token  GB_for_128k_tokens
+Llama 3.1 8B                                             8          128.0                16.8
+8B with full multi-head attention (hypothetical)        32          512.0                67.1
+Llama 3.3 70B                                            8          320.0                41.9
+```
+
+✅ **Checkpoint 1.** Grouped-query attention cut the cache to a quarter. Where does the 4 come from?
+
+**Step 2.** The memory budget and users at once:
+
+```text
+context_tokens  max_users_at_once
+         2,000                198
+         8,000                 49
+        32,000                 12
+       128,000                  3
+```
+
+✅ **Checkpoint 2.** What does this mean for an agent whose context grows to 30,000 tokens?
+
+**Step 3.** Contiguous reservation wastes about 81% of the reserved KV memory; 16-token pages waste about 1%.
+
+**Variations.** `--model llama-3.3-70b` (it does not fit: read the message), then `--model llama-3.3-70b --gpus 2 --weight-dtype fp8 --kv-dtype fp8`.
+
+**Exercise.** Write `kv_bytes_per_token()`, `max_concurrent()` and `blocks_needed()` in `exercises/lab02.py`, then `python3 check.py lab02`.
+
+---
+
+## Lab 3: Batching
+
+Lesson: [Batching and scheduling](../lessons/03-batching-and-scheduling.md). Time: 25 minutes.
+
+**Step 1.** Run `python3 lab03_batching.py`.
+
+```text
+setup                         ttft_p50_s  ttft_p99_s  tpot_p50_ms  e2e_p50_s  tok_per_s  preempt
+static batches                      22.7        41.9         10.4       25.2      1,081        0
+continuous                         0.066       0.329         12.1       3.08      1,721        0
+continuous + chunked prefill       0.069       0.273         9.33       2.39      1,738        0
+```
+
+✅ **Checkpoint 1.** Static batching's TPOT is the best of the three. Why is it still the worst choice?
+
+**Step 2.** With the KV pool forced small, paging admits more requests:
+
+```text
+setup                            ttft_p50_s  ttft_p99_s  tpot_p50_ms  e2e_p50_s  tok_per_s  preempt
+contiguous, reserve 1024 output        26.7        57.7         9.91       29.5      2,042        0
+paged, 16-token blocks                 19.2        43.5         11.3       22.4      2,397        0
+```
+
+✅ **Checkpoint 2.** Paged TPOT is a little higher. Why is that a good sign here?
+
+**Variations.** `--rate 12`, `--max-batch 16`, `--max-batch 256`.
+
+**Exercise.** Write `step_ms()`, `decode_throughput()` and `best_batch_under_tpot()` in `exercises/lab03.py`, then `python3 check.py lab03`.
+
+---
+
+## Lab 4: Speed-ups
+
+Lesson: [Speed-ups](../lessons/04-speed-ups.md). Time: 25 minutes.
+
+**Step 1.** Run `python3 lab04_speedups.py`. Quantization:
+
+```text
+weights  weights_GB  gpus_needed  tok_s_batch1  tok_s_batch64
+bf16           16.1            1         164.2          5,222
+fp8            8.03            1         323.2          6,912
+int4           4.01            1         626.6          8,246
+
+bits  scales               relative_error
+   8  one per tensor       3.3%
+   4  one per tensor       49.6%
+   4  one per 128 weights  17.2%
+   4  one per 32 weights   8.3%
+```
+
+✅ **Checkpoint 1.** Batch-1 speed doubles with each halving of bytes. Why does batch 64 gain less?
+
+**Step 2.** Speculative decoding: the formula and a Monte Carlo simulation agree; the best `k` is 7 for a 2.67× speed-up at 75% acceptance.
+
+**Step 3.** Prefix caching: with a shared 3,000-token prefix, TTFT p50 falls from about 1.7 s to 0.04 s.
+
+✅ **Checkpoint 2.** Run `--alpha 0.4 --draft-cost 0.3`. When would you turn speculative decoding off?
+
+**Variations.** `--model llama-3.3-70b`, `--gpu H200-SXM`.
+
+**Exercise.** Write `weights_gb()`, `expected_tokens()` and `speedup()` in `exercises/lab04.py`, then `python3 check.py lab04`.
+
+---
+
+## Lab 5: Metrics and SLOs
+
+Lesson: [Metrics, SLOs and load testing](../lessons/05-metrics-and-slos.md). Time: 20 minutes.
+
+**Step 1.** Run `python3 lab05_metrics.py`.
+
+```text
+req_per_s  ttft_p50_s  ttft_p99_s  tpot_p50_ms  tpot_p99_ms  tok_per_s  met_slo  goodput_rps
+        8       0.091       0.314         11.4         15.1      2,347  100%            7.72
+       12       0.182        1.57         15.6         18.0      3,198  87%             9.17
+       16        2.41        7.50         16.4         18.4      3,353  27%             3.00
+Checkpoint: this replica keeps 99% of requests inside the SLO up to about 8 requests per second.
+```
+
+✅ **Checkpoint 1.** Throughput is highest at 24 requests per second. Why is goodput lowest there?
+
+**Step 2.** Tighten the SLO: `python3 lab05_metrics.py --ttft-slo 0.3 --tpot-slo 0.015`. Where is the knee now?
+
+**Exercise.** Write `ttft()`, `tpot()`, `percentile()` (nearest rank) and `meets_slo()` in `exercises/lab05.py`, then `python3 check.py lab05`.
+
+---
+
+## Lab 6: Cost
+
+Lesson: [Serving choices and cost](../lessons/06-serving-choices-and-cost.md). Time: 25 minutes.
+
+**Step 1.** Run `python3 lab06_cost.py`. Claude API list prices, checked December 13, 2026:
+
+```text
+model              plain_usd  cached_usd  cached_and_batch_usd  saved
+claude-opus-5-5         42.0        19.2                  9.60  77%
+claude-sonnet-5-5       21.0        9.60                  4.80  77%
+claude-haiku-5-5        1.05       0.510                 0.255  76%
+claude-fable-5-2        84.0        37.2                  18.6  78%
+```
+
+**Step 2.** The same traffic on one simulated H100 running Llama 3.1 8B, at an **example** price of $3.00 per GPU hour:
+
+```text
+max_req_per_s_in_SLO  tok_per_s  usd_per_1000_requests  usd_per_month_one_replica
+                2.50      1,278                  0.556                      2,190
+```
+
+✅ **Checkpoint.** Run `--utilization 0.2`, then `--gpu-hour` with a real quote from your cloud. When does self-hosting win, and what does this table leave out?
+
+**Exercise.** Write `api_cost_usd()`, `cached_cost_usd()` and `self_hosted_per_mtok()` in `exercises/lab06.py`, then `python3 check.py lab06`.
+
+---
+
+## Lab 7: Agents at scale
+
+Lesson: [Inference for agents at scale](../lessons/07-inference-for-agents.md). Time: 30 minutes.
+
+**Step 1.** Run `python3 lab07_agent_capacity.py`.
+
+```text
+turn  input_tokens  already_seen    new  prefill_ms_no_cache  prefill_ms_prefix_cache
+   1         6,300             0  6,300                225.6                    225.6
+   8        16,450        15,250  1,200                677.7                     59.1
+Checkpoint: 91,000 input tokens for 2,000 output tokens. 84% of the input was already seen on an earlier turn.
+```
+
+**Step 2.** Price per task:
+
+```text
+model              usd_no_caching  usd_with_caching  usd_per_day_cached
+claude-opus-5-5             0.404             0.129              12,876
+claude-sonnet-5-5           0.202             0.064               6,438
+claude-haiku-5-5            0.010            0.0036               360.1
+```
+
+**Step 3.** Fleet size for 100,000 tasks a day: about 13 replicas of Llama 3.1 8B on one H100 each.
+
+✅ **Checkpoint.** Run `--tool-result 3000 --turns 15`. Which number moved most, and which design rule from the lesson would you apply first?
+
+**Exercise.** Write `inputs_per_turn()`, `cacheable_share()` and `replicas_needed()` in `exercises/lab07.py`, then `python3 check.py lab07`.
+
+---
+
+## Optional real path
+
+Put real numbers next to the simulator's.
+
+**A local server (free).** Start any OpenAI-compatible server, for example `vllm serve <model>` on a GPU machine, `llama-server -m <model.gguf>` from llama.cpp, or Ollama on a laptop (its OpenAI-compatible endpoint is `http://localhost:11434/v1`). Then:
+
+```bash
+python3 -m infer.realpath local --url http://localhost:8000/v1 --model <model-name> --runs 3
+```
+
+The first run is cold; later runs reuse the shared system prompt if the server has prefix caching on. Compare TTFT across runs.
+
+**The Claude API (costs a few cents).** Needs the `anthropic` package and credentials:
+
+```bash
+pip install anthropic
+ant auth login   # or set ANTHROPIC_API_KEY
+python3 -m infer.realpath claude --model claude-haiku-5-5 --runs 3
+```
+
+Run 1 writes the prompt cache; runs 2 and 3 should show `cache read` tokens and a shorter TTFT. If Claude Code warns that its own `/login` is expiring, run `/login` first.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `SyntaxError` or `TypeError: unsupported operand type(s) for \|` | Use Python 3.10 or newer: `python3 --version` |
+| `ModuleNotFoundError: No module named 'infer'` | Run from `inference-engineering/labs` |
+| `check.py` says `TODO ... is not written yet` | Replace the `raise NotImplementedError` line in that function |
+| Real path: `Connection refused` | The local server is not running, or the URL or port is wrong |
+| Real path: `pip install anthropic` message | Install the SDK, then sign in with `ant auth login` or set `ANTHROPIC_API_KEY` |
+

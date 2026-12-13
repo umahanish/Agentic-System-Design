@@ -1,0 +1,21 @@
+# Sources
+
+Everything below was checked on **December 13, 2026**. Re-check before you use a number for a budget or a purchase.
+
+| Fact | Where it came from |
+|---|---|
+| Claude API prices: input, output, cache writes (1.25× for 5 minutes, 2× for 1 hour), cache reads, Batch API 50% off and stacking with caching, Haiku 5.5 long-prompt price, fast mode prices | [Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Fast mode: up to 2.5× output speed, no TTFT gain, separate cache, not with Batch | Claude API documentation on fast mode |
+| Minimum cacheable prompt length (512 tokens on current models) | Claude API documentation on prompt caching |
+| TGI is in maintenance mode and recommends vLLM, SGLang, llama.cpp and MLX | [TGI repository README](https://github.com/huggingface/text-generation-inference) |
+| vLLM v0.33.0 (November 2, 2026) features: speculative decoding (EAGLE, MTP, n-gram), fp8 and NVFP4 KV cache, prefix caching, KV connectors (NIXL, Mooncake) | [vLLM releases](https://github.com/vllm-project/vllm/releases) |
+| SGLang and RadixAttention | [SGLang repository](https://github.com/sgl-project/sglang) |
+| H100 SXM and H200 memory and bandwidth | NVIDIA product pages (they quote sparse TFLOPS, which are 2× the dense figures used here) |
+| Dense TFLOPS for H100, H200, B200 and MI300X; B200 and MI300X memory and bandwidth | SemiAnalysis chip comparison table, cross-checked with the vendor pages |
+| Llama 3.1 8B and Llama 3.3 70B layers, heads, KV heads and head size | Each model's `config.json` on Hugging Face |
+
+## What is modelled, not measured
+
+The lab numbers (TTFT, TPOT, throughput, goodput, replicas) come from the roofline model and simulator in `labs/infer/`. They use 80% of peak bandwidth and 50% of peak FLOPs as realistic efficiency defaults (`DEFAULT_MBU` and `DEFAULT_MFU` in `labs/infer/roofline.py`). Treat them as teaching estimates and load-test a real server before you size a deployment.
+
+GPU hourly prices are deliberately **not** in this module. They vary by cloud, region and commitment, so the cost lab takes them as an input.
