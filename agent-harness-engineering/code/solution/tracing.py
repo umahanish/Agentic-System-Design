@@ -20,9 +20,25 @@ record sizes, names and decisions.
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import time
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
+
+
+def checked_trace_path(path) -> str:
+    """Return the full path of a trace file, but only under this folder or the temp folder.
+
+    The trace path comes from the command line, so the harness refuses one that
+    climbs out (like ../../etc/x) instead of writing wherever it points.
+    """
+    full = os.path.realpath(path)
+    for base in (os.getcwd(), tempfile.gettempdir()):
+        root = os.path.realpath(base)
+        if full.startswith(root + os.sep):
+            return full
+    raise ValueError(f"trace file must be inside {os.getcwd()} or the temp folder: {path}")
 
 
 @dataclass
@@ -46,12 +62,12 @@ class Span:
 
 class Tracer:
     def __init__(self, path=None):
-        self.path = path
+        self.path = checked_trace_path(path) if path else None
         self.spans: list[Span] = []
         self._stack: list[Span] = []
         self._n = 0
-        if path:
-            open(path, "w").close()
+        if self.path:
+            open(self.path, "w").close()
 
     @contextmanager
     def span(self, name: str, kind: str = "internal", **attrs):
@@ -105,7 +121,7 @@ def summarize(spans) -> dict:
 
 
 def load(path) -> list[dict]:
-    with open(path) as f:
+    with open(checked_trace_path(path)) as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
