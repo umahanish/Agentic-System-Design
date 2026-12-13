@@ -266,6 +266,8 @@ python3 -m infer.realpath local --url http://localhost:8000/v1 --model <model-na
 
 The first run is cold; later runs reuse the shared system prompt if the server has prefix caching on. Compare TTFT across runs.
 
+The timer only talks to a server on this machine (`localhost`, `127.0.0.1` or `::1`). If the server runs on another machine, forward its port first with `ssh -L 8000:localhost:8000 <gpu-box>` and keep `--url http://localhost:8000/v1`.
+
 **The Claude API (costs a few cents).** Needs the `anthropic` package and credentials:
 
 ```bash

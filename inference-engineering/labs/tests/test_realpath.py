@@ -19,7 +19,8 @@ from infer import realpath  # noqa: E402
 class FakeServer(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        assert body["stream"] is True and self.path.endswith("/chat/completions")
+        assert body["stream"] is True
+        assert self.path.endswith("/chat/completions")
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
@@ -50,6 +51,14 @@ class RealPath(unittest.TestCase):
             self.assertIn("TTFT", out.getvalue())
         finally:
             server.shutdown()
+
+    def test_only_local_servers(self):
+        self.assertEqual(realpath.local_endpoint("http://localhost:8000/v1/"), "http://localhost:8000/v1/chat/completions")
+        self.assertEqual(realpath.local_endpoint("http://[::1]:30000/v1"), "http://[::1]:30000/v1/chat/completions")
+        for bad in ["http://169.254.169.254/latest", "http://gpu-box:8000/v1", "file:///etc/passwd",
+                    "http://user:pw@localhost:8000/v1", "http://localhost:8000/v1?x=1"]:
+            with self.assertRaises(ValueError, msg=bad):
+                realpath.local_endpoint(bad)
 
 
 if __name__ == "__main__":

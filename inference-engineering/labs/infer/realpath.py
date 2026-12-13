@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
+import urllib.parse
 import urllib.request
 
 PROMPT = ("You are a support agent for an online bookstore. " * 40).strip()
@@ -38,12 +39,35 @@ def _report(name: str, start: float, first: float | None, end: float, tokens: in
     return out
 
 
+# This timer only talks to a server on this machine. For a server on another machine (a GPU box),
+# forward its port first:  ssh -L 8000:localhost:8000 gpu-box   and then use --url http://localhost:8000/v1
+LOCAL_HOSTS = {"localhost": "localhost", "127.0.0.1": "127.0.0.1", "::1": "[::1]"}
+
+
+def local_endpoint(url: str) -> str:
+    """Return the /chat/completions address for a server on this machine, or raise ValueError."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in ("http", "https"):
+        raise ValueError(f"--url must start with http:// or https://, got {url!r}")
+    if parts.username or parts.password or parts.query or parts.fragment:
+        raise ValueError(f"--url must be a plain server address like http://localhost:8000/v1, got {url!r}")
+    host = LOCAL_HOSTS.get(parts.hostname or "")
+    if host is None:
+        raise ValueError(f"--url must point at this machine (localhost, 127.0.0.1 or ::1), got {parts.hostname!r}. "
+                         "For a remote GPU box, run: ssh -L 8000:localhost:8000 <gpu-box>")
+    scheme = "https" if parts.scheme == "https" else "http"
+    port = f":{parts.port}" if parts.port else ""
+    return f"{scheme}://{host}{port}{parts.path.rstrip('/')}/chat/completions"
+
+
 def stream_openai_compatible(url: str, model: str, prompt: str, max_tokens: int = 128, timeout: float = 120) -> dict:
-    """Stream /chat/completions over SSE and time each chunk. Counts chunks as tokens (close enough for most servers)."""
+    """Stream /chat/completions over SSE and time each chunk. Counts chunks as tokens (close enough for most servers).
+    Only servers on this machine are allowed: see local_endpoint()."""
+    endpoint = local_endpoint(url)
     body = json.dumps({"model": model, "stream": True, "max_tokens": max_tokens, "temperature": 0,
                        "messages": [{"role": "system", "content": PROMPT},
                                     {"role": "user", "content": prompt}]}).encode()
-    req = urllib.request.Request(url.rstrip("/") + "/chat/completions", data=body,
+    req = urllib.request.Request(endpoint, data=body,
                                  headers={"Content-Type": "application/json"})
     start = time.perf_counter()
     first = None
@@ -88,10 +112,10 @@ def run_claude(model: str, runs: int) -> list[dict]:  # pragma: no cover - needs
     system = PROMPT * 4          # long enough to pass the minimum cacheable prefix
     results = []
     for i in range(runs):
-        kwargs = dict(model=model, max_tokens=300, system=system,
-                      cache_control={"type": "ephemeral"},
-                      output_config={"effort": "low"},
-                      messages=[{"role": "user", "content": QUESTION}])
+        kwargs = {"model": model, "max_tokens": 300, "system": system,
+                  "cache_control": {"type": "ephemeral"},
+                  "output_config": {"effort": "low"},
+                  "messages": [{"role": "user", "content": QUESTION}]}
         start = time.perf_counter()
         first = None
         with client.messages.stream(**kwargs) as stream:
@@ -122,6 +146,10 @@ def main(argv=None) -> None:
     cp.add_argument("--runs", type=int, default=3)
     a = p.parse_args(argv)
     if a.cmd == "local":
+        try:
+            local_endpoint(a.url)
+        except ValueError as e:
+            p.error(str(e))
         run_local(a.url, a.model, a.runs)
     else:
         run_claude(a.model, a.runs)
