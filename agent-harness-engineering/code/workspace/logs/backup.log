@@ -1,0 +1,7 @@
+2026-12-12 02:00:01 INFO  backup-agent 4.2 starting nightly backup on db01
+2026-12-12 02:00:01 INFO  reading config/backup.yaml
+2026-12-12 02:00:02 INFO  14 databases selected, estimated size 3.2 GB
+2026-12-12 02:00:02 INFO  checking target path /mnt/backup-old
+2026-12-12 02:00:02 ERROR target path /mnt/backup-old does not exist (the storage team moved backups to /mnt/backup on 2026-12-10)
+2026-12-12 02:00:02 ERROR nightly backup FAILED, 0 of 14 databases copied
+2026-12-12 02:00:02 INFO  next attempt scheduled for 2026-12-13 02:00

@@ -1,0 +1,7 @@
+# Nightly backup for db01. Owned by the platform team.
+schedule: "0 2 * * *"
+databases: all
+compression: zstd
+retention_days: 14
+target: /mnt/backup-old
+notify: platform-oncall

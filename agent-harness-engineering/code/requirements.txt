@@ -1,0 +1,4 @@
+# Labs 1-8 and every demo need only the Python 3.10+ standard library.
+# Optional, for the live path (Lab 9 and --live). Live runs cost money.
+anthropic          # run_agent.py --live, run_evals.py --live
+claude-agent-sdk   # sdk_equivalent.py

@@ -40,6 +40,8 @@ New to agentic AI at work? Start with the **[Beyond Prompt Engineering course](b
 
 Want to know what happens after an agent calls the model? The **[Inference Engineering module](inference-engineering/README.md)** explains how tokens are made and served (prefill and decode, KV cache, batching, quantization, speculative decoding, latency, cost and capacity for agents), with animated diagrams and seven labs that run on a laptop with no GPU or API key.
 
+Want to know what runs around the model? The **[Agent Harness Engineering module](agent-harness-engineering/README.md)** opens up the harness behind agents like Claude Code and the Claude Agent SDK (the agent loop, tools, permission rules and modes, hooks, compaction, subagents, tracing and the eval harness), with animated diagrams and nine labs that build a working harness offline with no API key.
+
 | | |
 |---|---|
 | ![The five stages](beyond-prompt-engineering/assets/roadmap.svg) | ![The helpdesk agent loop](beyond-prompt-engineering/assets/agent-loop-approval.svg) |
