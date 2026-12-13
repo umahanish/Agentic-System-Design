@@ -4,6 +4,8 @@ from helpers import check, commands_run, workspace
 from hooks import (HookManager, block_exfiltration, flag_injection, redact_secrets, require_verification)
 from tools import ToolResult
 
+FAKE_KEY = "AKIA" + "LAB0FAKE0KEY0001"  # 16 characters after AKIA, like the pattern; not a real key
+
 
 def test_pre_tool_use_deny_wins():
     """Any PreToolUse deny wins, and matchers pick the tools"""
@@ -35,8 +37,8 @@ def test_pre_tool_use_updates_input_and_fails_closed():
 def test_post_tool_use():
     """PostToolUse hooks rewrite results; a crashing one withholds the output"""
     h = HookManager().add("PostToolUse", redact_secrets)
-    r = h.run_post_tool_use("read_file", {"path": "x"}, ToolResult("key AKIALABFAKEKEY000001 password=hunter2"))
-    check("AKIALABFAKEKEY000001" not in r.content and "hunter2" not in r.content,
+    r = h.run_post_tool_use("read_file", {"path": "x"}, ToolResult(f"key {FAKE_KEY} password=hunter2"))
+    check(FAKE_KEY not in r.content and "hunter2" not in r.content,
           "apply replace_result from each matching hook in turn")
     h = HookManager().add("PostToolUse", lambda p: 1 / 0)
     r = h.run_post_tool_use("read_file", {"path": "x"}, ToolResult("secret stuff"))

@@ -77,7 +77,7 @@ def main(argv) -> int:
             path = os.path.join(STARTER, name)
             if not os.path.exists(path) or open(path).read() != text:
                 stale.append(name)
-        extra = sorted(set(n for n in os.listdir(STARTER) if n.endswith(".py")) - set(files)) \
+        extra = sorted({n for n in os.listdir(STARTER) if n.endswith(".py")} - set(files)) \
             if os.path.isdir(STARTER) else []
         if stale or extra:
             print(f"starter/ is out of date: {stale + extra}. Run: python tools/make_starter.py")

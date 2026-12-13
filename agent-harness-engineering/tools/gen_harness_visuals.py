@@ -28,6 +28,7 @@ from gen_visuals import C, arrow_defs, box, line, pulse_values, story_flow, svg_
 INK = "#0f172a"
 MUTED = "#475569"
 SOFT = "#e2e8f0"
+READ_ONLY = "allow:read_only"
 
 
 def caption_cycle(texts, x, y, w, dur, size=15):
@@ -322,11 +323,11 @@ def trace_waterfall():
     rows = [  # name, depth, start, end, kind, note
         ("session (main)", 0, 0, 100, "session", "success, 4 turns, $0.024"),
         ("model turn 1", 1, 0, 9, "model", "725 in / 79 out"),
-        ("tool Agent", 1, 9, 44, "tool", "allow:read_only"),
+        ("tool Agent", 1, 9, 44, "tool", READ_ONLY),
         ("session (researcher)", 2, 10, 43, "session", "success"),
         ("model turn 1", 3, 10, 18, "model", "184 in / 66 out"),
-        ("tool read_file", 3, 18, 22, "tool", "allow:read_only"),
-        ("tool read_file", 3, 18, 23, "tool", "allow:read_only"),
+        ("tool read_file", 3, 18, 22, "tool", READ_ONLY),
+        ("tool read_file", 3, 18, 23, "tool", READ_ONLY),
         ("model turn 2", 3, 23, 43, "model", "497 in / 33 out"),
         ("model turn 2", 1, 44, 58, "model", "871 in / 60 out"),
         ("tool edit_file", 1, 58, 62, "tool", "allow:allow_rule"),

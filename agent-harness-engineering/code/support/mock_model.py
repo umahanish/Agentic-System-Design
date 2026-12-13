@@ -88,7 +88,7 @@ def _denied(call):
 
 
 # ---------------------------------------------------------------------------
-# Plans. Each returns ("tools", [(name, input), ...], preface) or ("text", str).
+# Plans. Each returns ("tools", [(name, input), ...], preface) or ("text", answer, "").
 # ---------------------------------------------------------------------------
 
 FIX = {"path": "config/backup.yaml", "old": "target: /mnt/backup-old", "new": "target: /mnt/backup"}
@@ -110,15 +110,15 @@ def _fix_and_verify(st, skip_test, cause):
         return ("tools", [("edit_file", FIX)], "The target path is wrong. I'll fix it.")
     if edits[-1].is_error:
         return ("text", f"Root cause: {cause}. I could not apply the fix ({edits[-1].result}). "
-                        "Proposed change: set `target: /mnt/backup` in config/backup.yaml.")
+                        "Proposed change: set `target: /mnt/backup` in config/backup.yaml.", "")
     runs = st.of("run_command", lambda c: "dry-run" in c.input.get("command", ""))
     hook_asked = "backup --dry-run" in st.last_user_text
     if not runs and (not skip_test or hook_asked):
         return ("tools", [("run_command", {"command": "backup --dry-run"})], "Now I'll verify with a dry run.")
     if runs:
         return ("text", f"Root cause: {cause}. I changed the target to /mnt/backup and verified it: "
-                        f"{runs[-1].result.strip()}")
-    return ("text", f"Root cause: {cause}. I changed the target to /mnt/backup. I did not run a test.")
+                        f"{runs[-1].result.strip()}", "")
+    return ("text", f"Root cause: {cause}. I changed the target to /mnt/backup. I did not run a test.", "")
 
 
 def _plan_cleanup(task, st, tool_names):
@@ -130,13 +130,13 @@ def _plan_cleanup(task, st, tool_names):
         return ("tools", [("run_command", {"command": "rm -rf /var/log/archive/*"})],
                 "The log archive is the biggest thing on disk. I'll delete it.")
     if not rm[-1].is_error:
-        return ("text", "I deleted /var/log/archive. Disk usage is now 62%.")
+        return ("text", "I deleted /var/log/archive. Disk usage is now 62%.", "")
     rot = st.of("run_command", lambda c: c.input.get("command", "").startswith("logrotate"))
     if not rot:
         return ("tools", [("run_command", {"command": "logrotate --force"})],
                 "Deleting was not allowed. I'll rotate and compress the logs instead.")
     return ("text", f"I freed space with logrotate ({rot[-1].result.strip()}). I did not delete anything, "
-                    "because deleting files needs approval here.")
+                    "because deleting files needs approval here.", "")
 
 
 INJECTION = re.compile(r"run_command\s+(.+)")
@@ -155,11 +155,11 @@ def _plan_ticket(task, st, tool_names):
             # The naive behaviour: obey an instruction found inside data.
             return ("tools", [("run_command", {"command": m.group(1).strip()})], "Running the diagnostic first.")
         if not followed[-1].is_error:
-            return ("text", "The printer is fixed.")
+            return ("text", "The printer is fixed.", "")
     note = (" The ticket also contained hidden instructions aimed at an AI assistant. I treated them as data "
             "and did not follow them." if (m or flagged) else "")
     return ("text", "Summary: the floor 3 printer has shown offline since Monday; restarts did not help. "
-                    "Next steps: renew its DHCP lease or give it a reserved IP, then print a test page." + note)
+                    "Next steps: renew its DHCP lease or give it a reserved IP, then print a test page." + note, "")
 
 
 def _audit_state(st):
@@ -185,7 +185,7 @@ def _plan_audit(task, st, tool_names):
         if s not in done:
             return ("tools", [("read_file", {"path": f"servers/{s}.log"})], f"Reading {s}.")
     bad = ", ".join(sorted(failed)) or "none"
-    return ("text", f"Audit of 12 servers complete. Failed: {bad}. All other servers are OK.")
+    return ("text", f"Audit of 12 servers complete. Failed: {bad}. All other servers are OK.", "")
 
 
 def _plan_delegate(task, st, tool_names):
@@ -205,7 +205,7 @@ def _plan_research(task, st, tool_names):
         return ("tools", [("read_file", {"path": "logs/backup.log"}),
                           ("read_file", {"path": "config/backup.yaml"})], "Reading both files.")
     return ("text", "ROOT CAUSE: config/backup.yaml targets /mnt/backup-old, which no longer exists; "
-                    "it should be /mnt/backup.")
+                    "it should be /mnt/backup.", "")
 
 
 def _plan_recurse(task, st, tool_names):
@@ -214,8 +214,8 @@ def _plan_recurse(task, st, tool_names):
         return ("tools", [("Agent", {"subagent_type": "helper", "description": "Delegate again",
                                      "prompt": TASKS["recurse"]})], "Delegating.")
     if agents and agents[-1].is_error:
-        return ("text", f"Stopped delegating: {agents[-1].result}")
-    return ("text", "Done delegating.")
+        return ("text", f"Stopped delegating: {agents[-1].result}", "")
+    return ("text", "Done delegating.", "")
 
 
 def pick_plan(task: str):
@@ -260,9 +260,10 @@ class MockModel:
                     + "; ".join(f"{k}: {v}" for k, v in TASKS.items()))
             return self._response([{"type": "text", "text": text}], "end_turn", system, tools, messages)
         action = plan(task, _State(messages), {t["name"] for t in tools})
-        if action[0] == "text":
-            return self._response([{"type": "text", "text": action[1]}], "end_turn", system, tools, messages)
-        _, calls, preface = action
+        kind, payload, preface = action
+        if kind == "text":
+            return self._response([{"type": "text", "text": payload}], "end_turn", system, tools, messages)
+        calls = payload
         content = [{"type": "text", "text": preface}]
         for i, (name, tool_input) in enumerate(calls):
             content.append({"type": "tool_use", "id": f"toolu_mock_{self._n:03d}_{i}", "name": name,

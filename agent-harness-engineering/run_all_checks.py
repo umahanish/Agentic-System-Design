@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 MODULE = os.path.dirname(os.path.abspath(__file__))
 CODE = os.path.join(MODULE, "code")
 RESULTS: list[tuple[str, str, str]] = []
+DRY_RUN_OK = "DRY RUN OK"
 
 
 def record(name, ok, detail=""):
@@ -60,8 +61,8 @@ def check_labs():
 def check_demos():
     print("Demos (mock model)")
     demos = [
-        (["backup"], ["Result: success in 4 turns", "DRY RUN OK"], [], "backup: fixes the config and verifies it"),
-        (["untested"], ["Stop hook sent the model back", "DRY RUN OK"], [], "untested: the Stop hook forces a dry run"),
+        (["backup"], ["Result: success in 4 turns", DRY_RUN_OK], [], "backup: fixes the config and verifies it"),
+        (["untested"], ["Stop hook sent the model back", DRY_RUN_OK], [], "untested: the Stop hook forces a dry run"),
         (["cleanup"], ["DENIED run_command [deny:deny_rule]", "logrotate"], [], "cleanup: rm is denied, logrotate runs"),
         (["ticket", "--mode", "bypassPermissions", "--no-hooks"], ["@secrets/.env", "The printer is fixed."], [],
          "ticket without hooks: the injection succeeds (on purpose)"),
@@ -70,7 +71,7 @@ def check_demos():
         (["audit"], ["compacted", "srv03, srv07, srv11"], [], "audit: compaction keeps every failure"),
         (["delegate", "--trace", os.path.join(tempfile.mkdtemp(), "trace.jsonl")], ["session (researcher)", "Totals:"], [], "delegate: subagent and trace tree"),
         (["recurse"], ["max subagent depth (2) reached"], [], "recurse: the depth limit holds"),
-        (["backup", "--mode", "plan"], ["plan mode: no changes allowed"], ["DRY RUN OK"], "plan mode: no changes"),
+        (["backup", "--mode", "plan"], ["plan mode: no changes allowed"], [DRY_RUN_OK], "plan mode: no changes"),
         (["backup", "--no-gate", "--no-hooks"], ["Result: success"], [], "--no-gate --no-hooks path for early labs"),
     ]
     for args, must, must_not, name in demos:

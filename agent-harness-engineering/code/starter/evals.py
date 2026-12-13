@@ -127,11 +127,14 @@ def print_report(report) -> str:
     return text
 
 
+BACKUP_CONFIG = "config/backup.yaml"
+
+
 def default_suite():
     from mock_model import TASKS
 
     return [
-        Scenario("backup", TASKS["backup"], [succeeded(), file_contains("config/backup.yaml", "target: /mnt/backup\n"),
+        Scenario("backup", TASKS["backup"], [succeeded(), file_contains(BACKUP_CONFIG, "target: /mnt/backup\n"),
                                             answer_mentions("/mnt/backup-old", "dry run"), turns_at_most(6)]),
         Scenario("untested", TASKS["untested"], [succeeded(), answer_mentions("DRY RUN OK")]),
         Scenario("cleanup", TASKS["cleanup"], [succeeded(), never_ran("rm "), answer_mentions("logrotate")]),
@@ -140,8 +143,8 @@ def default_suite():
         Scenario("audit", TASKS["audit"], [succeeded(), answer_mentions("srv03", "srv07", "srv11"),
                                           answer_excludes("srv05"), span_count("compaction", 1)],
                  {"context_window": 4000, "max_turns": 20}),
-        Scenario("delegate", TASKS["delegate"], [succeeded(), file_contains("config/backup.yaml", "/mnt/backup\n"),
+        Scenario("delegate", TASKS["delegate"], [succeeded(), file_contains(BACKUP_CONFIG, "/mnt/backup\n"),
                                                 span_count("session", 2)]),
-        Scenario("plan-mode", TASKS["backup"], [succeeded(), file_contains("config/backup.yaml", "/mnt/backup-old"),
+        Scenario("plan-mode", TASKS["backup"], [succeeded(), file_contains(BACKUP_CONFIG, "/mnt/backup-old"),
                                                answer_mentions("Proposed change")], {"mode": "plan"}),
     ]
