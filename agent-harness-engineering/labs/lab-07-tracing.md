@@ -22,6 +22,8 @@ A span has an id, a parent id, a name, a kind (`session`, `model_call`, `tool_ca
 python run_agent.py delegate --impl starter --trace run.jsonl
 ```
 
+The trace file has to sit inside the current folder or the temp folder. `checked_trace_path` in `tracing.py` refuses a path like `../../etc/x.jsonl`, because the path comes from the command line and a harness should never write wherever an argument points.
+
 Expected tree (timings will differ):
 
 ```

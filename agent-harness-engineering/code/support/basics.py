@@ -32,7 +32,7 @@ class _NullSpan:
     id = None
 
     def set(self, **attrs):
-        pass
+        pass  # no tracer yet, so attributes are dropped on purpose
 
 
 class NullTracer:

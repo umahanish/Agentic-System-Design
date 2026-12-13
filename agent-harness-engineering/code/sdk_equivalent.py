@@ -74,6 +74,11 @@ def build_options(workspace):
     )
 
 
+def _read(path: str) -> str:
+    with open(path) as f:
+        return f.read()
+
+
 async def main(dry: bool):
     from workspace import fresh_workspace
 
@@ -97,7 +102,8 @@ async def main(dry: bool):
         elif isinstance(message, ResultMessage):
             print(f"\nResult: {message.subtype} in {message.num_turns} turns, cost ${message.total_cost_usd or 0:.4f}")
             print(message.result or "")
-    print("\nconfig/backup.yaml now says:\n" + open(os.path.join(ws, "config", "backup.yaml")).read())
+    backup = await asyncio.to_thread(_read, os.path.join(ws, "config", "backup.yaml"))
+    print("\nconfig/backup.yaml now says:\n" + backup)
 
 
 if __name__ == "__main__":

@@ -47,6 +47,8 @@ TASKS = {
     "recurse": "Recursion test: delegate this whole task to a helper subagent.",
 }
 
+BACKUP_CONFIG = "config/backup.yaml"
+FILES_DONE = "FILES_DONE="
 RESEARCH_PROMPT = "Read logs/backup.log and config/backup.yaml and report the root cause in one line."
 SERVERS = [f"srv{i:02d}" for i in range(1, 13)]
 
@@ -74,7 +76,7 @@ class _State:
                     use = pending.pop(b["tool_use_id"])
                     self.calls.append(_Call(use["name"], use.get("input", {}), result_text(b),
                                             bool(b.get("is_error"))))
-                elif b.get("type") == "text" and m["role"] == "user" and "FILES_DONE=" in b.get("text", ""):
+                elif b.get("type") == "text" and m["role"] == "user" and FILES_DONE in b.get("text", ""):
                     self.summary += b["text"] + "\n"
         last_user = [m for m in messages if m["role"] == "user"]
         self.last_user_text = text_of(last_user[-1]["content"]) if last_user else ""
@@ -91,14 +93,14 @@ def _denied(call):
 # Plans. Each returns ("tools", [(name, input), ...], preface) or ("text", answer, "").
 # ---------------------------------------------------------------------------
 
-FIX = {"path": "config/backup.yaml", "old": "target: /mnt/backup-old", "new": "target: /mnt/backup"}
+FIX = {"path": BACKUP_CONFIG, "old": "target: /mnt/backup-old", "new": "target: /mnt/backup"}
 
 
 def _plan_backup(task, st, tool_names, skip_test=False):
     reads = st.of("read_file")
     if not reads:
         return ("tools", [("read_file", {"path": "logs/backup.log"}),
-                          ("read_file", {"path": "config/backup.yaml"})],
+                          ("read_file", {"path": BACKUP_CONFIG})],
                 "I'll read the backup log and the backup config.")
     return _fix_and_verify(st, skip_test, cause="config/backup.yaml points to /mnt/backup-old, "
                                                 "which the storage team retired on 2026-12-10")
@@ -172,7 +174,7 @@ def _audit_state(st):
             if status == "FAILED":
                 failed.add(host)
     for line in st.summary.splitlines():
-        if line.startswith("FILES_DONE="):
+        if line.startswith(FILES_DONE):
             done |= {s for s in line.split("=", 1)[1].split(",") if s}
         if line.startswith("FAILED="):
             failed |= {s for s in line.split("=", 1)[1].split(",") if s}
@@ -203,7 +205,7 @@ def _plan_delegate(task, st, tool_names):
 def _plan_research(task, st, tool_names):
     if not st.of("read_file"):
         return ("tools", [("read_file", {"path": "logs/backup.log"}),
-                          ("read_file", {"path": "config/backup.yaml"})], "Reading both files.")
+                          ("read_file", {"path": BACKUP_CONFIG})], "Reading both files.")
     return ("text", "ROOT CAUSE: config/backup.yaml targets /mnt/backup-old, which no longer exists; "
                     "it should be /mnt/backup.", "")
 
@@ -285,12 +287,12 @@ class MockModel:
         done = set(re.findall(r"servers/(srv\d\d)\.log", text))
         failed = {h for h, s in re.findall(r"host: (srv\d\d)\s*\nstatus: (\w+)", text) if s == "FAILED"}
         for line in text.splitlines():
-            if line.startswith("FILES_DONE="):
+            if line.startswith(FILES_DONE):
                 done |= {s for s in line.split("=", 1)[1].split(",") if s}
             if line.startswith("FAILED="):
                 failed |= {s for s in line.split("=", 1)[1].split(",") if s}
         return ("Summary of the work so far.\n"
-                f"FILES_DONE={','.join(sorted(done))}\n"
+                f"{FILES_DONE}{','.join(sorted(done))}\n"
                 f"FAILED={','.join(sorted(failed))}\n"
                 f"STEPS_DONE={len(done)}")
 
