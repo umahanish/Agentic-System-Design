@@ -38,6 +38,8 @@ Each scenario folder has the same four files, so you can compare them side by si
 
 New to agentic AI at work? Start with the **[Beyond Prompt Engineering course](beyond-prompt-engineering/README.md)**: five stages for IT professionals (context engineering, workflow automation, agent development, responsible AI and evaluation, AI business problem solving), each with a lesson, a live demo script, a lab with solutions and a cert prep page, plus a trainer guide and a capstone. All demos run offline with no API key.
 
+Want to know what happens after an agent calls the model? The **[Inference Engineering module](inference-engineering/README.md)** explains how tokens are made and served (prefill and decode, KV cache, batching, quantization, speculative decoding, latency, cost and capacity for agents), with animated diagrams and seven labs that run on a laptop with no GPU or API key.
+
 | | |
 |---|---|
 | ![The five stages](beyond-prompt-engineering/assets/roadmap.svg) | ![The helpdesk agent loop](beyond-prompt-engineering/assets/agent-loop-approval.svg) |

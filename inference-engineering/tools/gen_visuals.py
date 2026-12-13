@@ -1,0 +1,579 @@
+#!/usr/bin/env python3
+"""
+Generate the animated SVG pictures for the Inference Engineering module
+(inference-engineering/assets/).
+
+No third-party dependencies. Run from the repository root:
+
+    python3 inference-engineering/tools/gen_visuals.py
+
+It reuses the drawing helpers and colour palette from tools/gen_visuals.py and
+tools/gen_course_visuals.py (read-only), so these pictures match the rest of the
+repository. The roofline, quantization, load-curve, agent and cost pictures are
+computed from the lab engine in inference-engineering/labs/infer, so they change
+when you change the model, GPU or price tables and run this again.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MODULE = os.path.dirname(HERE)
+ROOT = os.path.dirname(MODULE)
+OUT_DIR = os.path.join(MODULE, "assets")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(MODULE, "labs"))
+
+from gen_visuals import C, arrow_defs, line, story_flow, svg_doc, t  # noqa: E402
+from gen_course_visuals import GREY, INK, MUTED, appear, chip, fade_group, grow_bar  # noqa: E402
+
+from infer import agent_load, costs, hardware, models, quantization, roofline  # noqa: E402
+from infer import simulator as sim, speculative  # noqa: E402
+
+PREFILL = C["router"]   # violet: compute-heavy prefill
+DECODE = C["agent"]     # blue: one-token-at-a-time decode
+KV = C["cache"]         # teal: KV cache and anything reused
+WASTE = "#cbd5e1"
+
+
+def hbar(x, y, w, h, color, a, g, dur, b=0.94, opacity=0.85, rx=4):
+    """A horizontal bar that grows to width w between fractions a and g of the cycle."""
+    a = max(0.001, a)
+    g = min(max(g, a + 0.005), b - 0.005)
+    return (f'<rect x="{x}" y="{y}" width="0" height="{h}" rx="{rx}" fill="{color}" fill-opacity="{opacity}">'
+            f'<animate attributeName="width" values="0;0;{w};{w};0" keyTimes="0;{a:.3f};{g:.3f};{b:.3f};1" '
+            f'dur="{dur}s" repeatCount="indefinite"/></rect>')
+
+
+def rect(x, y, w, h, color, opacity=0.12, stroke=None, rx=8, extra=""):
+    s = f' stroke="{stroke}" stroke-width="1.5"' if stroke else ""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{color}" fill-opacity="{opacity}"{s} {extra}/>'
+
+
+def header(w, title, subtitle):
+    return [arrow_defs(), t(w / 2, 40, title, 22, "bold"), t(w / 2, 66, subtitle, 14, "normal", MUTED)]
+
+
+# ---------------------------------------------------------------------------
+# 1. How a token is made: prefill, then decode
+# ---------------------------------------------------------------------------
+
+def token_generation():
+    w, h, dur = 1000, 470, 12
+    body = header(w, "Prefill, then decode", "The prompt is read in one parallel pass. The answer is written one token per pass.")
+    prompt = ["Why", "is", "my", "VPN", "slow", "at", "home", "?"]
+    answer = ["Your", "split", "tunnel", "is", "off", "."]
+    x0, y0, cw = 60, 110, 82
+    body.append(t(x0, y0 - 10, "Prompt (8 tokens)", 13, "bold", PREFILL, "start"))
+    for i, word in enumerate(prompt):
+        body.append(chip(x0 + i * (cw + 6), y0, cw, 34, word, GREY, 13, 0.06, INK))
+    glow = rect(x0 - 6, y0 - 6, 8 * (cw + 6) + 6, 46, PREFILL, 0.18, PREFILL, 10)
+    body.append(fade_group(glow, 0.04, dur, 0.24))
+    body.append(fade_group(t(x0 + 4 * (cw + 6), y0 + 62, "Prefill: every prompt token at once, one big matrix multiply", 14, "bold", PREFILL),
+                           0.04, dur, 0.24))
+    ay = 200
+    body.append(t(x0, ay - 10, "Answer (one token per decode step)", 13, "bold", DECODE, "start"))
+    steps = len(answer)
+    for i, word in enumerate(answer):
+        a = 0.24 + i * 0.1
+        body.append(fade_group(chip(x0 + i * (cw + 6), ay, cw, 34, word, DECODE, 13, 0.14), a, dur))
+        body.append(fade_group(t(x0 + i * (cw + 6) + cw / 2, ay + 52, f"step {i + 1}", 11, "normal", MUTED), a, dur))
+    body.append(fade_group(t(x0 + 3 * (cw + 6), ay + 82, "Decode: each step reads all the weights and the KV cache to make one token", 14, "bold", DECODE),
+                           0.3, dur))
+    # GPU gauges
+    gy = 320
+    body.append(t(x0, gy, "What the GPU waits on", 13, "bold", INK, "start"))
+    for j, (label, c) in enumerate((("Maths (FLOPs)", PREFILL), ("Memory reads (bytes)", DECODE))):
+        y = gy + 14 + j * 34
+        body.append(t(x0, y + 17, label, 12, "normal", MUTED, "start"))
+        body.append(rect(x0 + 150, y, 300, 22, GREY, 0.06, "#e2e8f0", 6))
+        full_pf, full_dc = (290, 60) if j == 0 else (90, 290)
+        body.append(f'<rect x="{x0 + 150}" y="{y}" width="{full_pf}" height="22" rx="6" fill="{c}" fill-opacity="0.8">'
+                    f'<animate attributeName="width" values="0;{full_pf};{full_pf};{full_dc};{full_dc};0" '
+                    f'keyTimes="0;0.04;0.24;0.27;0.9;1" dur="{dur}s" repeatCount="indefinite"/></rect>')
+    body.append(fade_group(t(x0 + 470, gy + 31, "prefill: compute-bound", 13, "bold", PREFILL, "start"), 0.04, dur, 0.24))
+    body.append(fade_group(t(x0 + 470, gy + 65, "decode: memory-bandwidth-bound", 13, "bold", DECODE, "start"), 0.27, dur))
+    # timeline
+    ty = 420
+    tl0, tl1 = 60, 940
+    body.append(f'<line x1="{tl0}" y1="{ty}" x2="{tl1}" y2="{ty}" stroke="#cbd5e1" stroke-width="2"/>')
+    pf_end = tl0 + 160
+    body.append(rect(tl0, ty - 9, pf_end - tl0, 18, PREFILL, 0.5, None, 4))
+    body.append(t((tl0 + pf_end) / 2, ty + 28, "TTFT: time to first token", 12, "bold", PREFILL))
+    for i in range(steps):
+        x = pf_end + i * 120
+        body.append(f'<circle cx="{x}" cy="{ty}" r="6" fill="{DECODE}"/>')
+    body.append(t(pf_end + 60, ty - 16, "TPOT", 12, "bold", DECODE))
+    body.append(t(pf_end + 3 * 120, ty + 28, "time per output token, then E2E when the last one lands", 12, "normal", DECODE))
+    return svg_doc(w, h, "\n".join(body), "Prefill, then decode")
+
+
+# ---------------------------------------------------------------------------
+# 2. KV cache: compute only the new token
+# ---------------------------------------------------------------------------
+
+def kv_cache():
+    w, h, dur, n = 1000, 470, 12, 6
+    body = header(w, "The KV cache: never recompute the past",
+                  "Each step needs the keys and values of every earlier token. Keep them instead of recomputing them.")
+    cell, gap = 34, 6
+    panels = ((60, "Without a KV cache", C["bad"], False), (540, "With a KV cache", C["ok"], True))
+    for x0, title, color, cached in panels:
+        body.append(rect(x0 - 20, 90, 440, 290, color, 0.03, color, 14))
+        body.append(t(x0 + 200, 116, title, 16, "bold", color))
+        for step in range(n):
+            a = 0.06 + step * 0.13
+            y = 136 + step * (cell + gap) * 0.95
+            row = [t(x0, y + 22, f"step {step + 1}", 11, "normal", MUTED, "start")]
+            for k in range(step + 1):
+                new = k == step
+                if cached and not new:
+                    row.append(rect(x0 + 56 + k * (cell + gap), y, cell, cell * 0.85, KV, 0.35, KV, 5))
+                else:
+                    row.append(rect(x0 + 56 + k * (cell + gap), y, cell, cell * 0.85, C["tool"], 0.75, None, 5))
+            body.append(fade_group("".join(row), a, dur))
+        total = n * (n + 1) // 2 if not cached else n
+        word = f"{total} token computations for {n} tokens" if not cached else f"{n} computations; the rest are memory reads"
+        body.append(fade_group(t(x0 + 200, 360, word, 13, "bold", color), 0.06 + n * 0.13, dur))
+    body.append(chip(300, 396, 22, 18, "", C["tool"], 10, 0.75))
+    body.append(t(330, 410, "computed this step", 12, "normal", MUTED, "start"))
+    body.append(chip(480, 396, 22, 18, "", KV, 10, 0.35))
+    body.append(t(510, 410, "read from the KV cache", 12, "normal", MUTED, "start"))
+    m = models.get("llama-3.1-8b")
+    kib = m.kv_bytes_per_token("bf16") / 1024
+    body.append(t(w / 2, 446, f"Bytes per token = 2 (K and V) x layers x KV heads x head size x bytes. Llama 3.1 8B: {kib:.0f} KiB per token.",
+                  13, "normal", INK))
+    return svg_doc(w, h, "\n".join(body), "The KV cache")
+
+
+# ---------------------------------------------------------------------------
+# 3. Static versus continuous batching
+# ---------------------------------------------------------------------------
+
+def batching():
+    w, h, dur = 1000, 520, 14
+    body = header(w, "Static versus continuous batching",
+                  "Four GPU slots. Requests have different lengths. Watch what happens when one finishes early.")
+    lengths = [5, 2, 3, 6]
+    queue = [3, 4, 2, 2]
+    unit, x0 = 60, 170
+    colors = [C["agent"], C["data"], C["router"], C["tool"], C["human"], C["edge"], C["channel"], C["cache"]]
+
+    def lane_label(y, i):
+        return t(x0 - 20, y + 20, f"slot {i + 1}", 12, "normal", MUTED, "end")
+
+    # static
+    body.append(t(60, 108, "Static batching", 16, "bold", C["bad"], "start"))
+    total_units = 12
+    for i, L in enumerate(lengths):
+        y = 120 + i * 34
+        body.append(lane_label(y, i))
+        body.append(hbar(x0, y, L * unit, 26, colors[i], 0.02, 0.02 + L / total_units * 0.9, dur))
+        idle = max(lengths) - L
+        if idle:
+            a = 0.02 + L / total_units * 0.9
+            body.append(fade_group(rect(x0 + L * unit, y, idle * unit, 26, WASTE, 0.7, None, 4)
+                                   + t(x0 + L * unit + idle * unit / 2, y + 18, "idle, waiting", 11, "normal", MUTED), a, dur))
+        q = queue[i]
+        a2 = 0.02 + max(lengths) / total_units * 0.9
+        body.append(hbar(x0 + max(lengths) * unit, y, q * unit, 26, colors[4 + i], a2, a2 + q / total_units * 0.9, dur))
+    body.append(t(x0 + 6 * unit + 6, 278, "next batch starts only when the longest request ends", 12, "bold", C["bad"], "start"))
+
+    # continuous
+    body.append(t(60, 318, "Continuous batching", 16, "bold", C["ok"], "start"))
+    for i, L in enumerate(lengths):
+        y = 330 + i * 34
+        body.append(lane_label(y, i))
+        body.append(hbar(x0, y, L * unit, 26, colors[i], 0.02, 0.02 + L / total_units * 0.9, dur))
+        q = queue[i]
+        a2 = 0.02 + L / total_units * 0.9
+        body.append(hbar(x0 + L * unit, y, q * unit, 26, colors[4 + i], a2, a2 + q / total_units * 0.9, dur))
+    body.append(t(x0, 488, "a new request joins the batch at the very next step", 12, "bold", C["ok"], "start"))
+    # time cursor
+    body.append(f'<line x1="{x0}" y1="112" x2="{x0}" y2="470" stroke="{INK}" stroke-width="1.5" stroke-dasharray="4 4">'
+                f'<animate attributeName="x1" values="{x0};{x0 + total_units * unit * 0.9 / 0.9}" keyTimes="0;1" dur="{dur}s" repeatCount="indefinite"/>'
+                f'<animate attributeName="x2" values="{x0};{x0 + total_units * unit}" keyTimes="0;1" dur="{dur}s" repeatCount="indefinite"/></line>')
+    body.append(t(w / 2, 512, "Same work, same GPU: continuous batching finishes sooner and new users wait milliseconds, not seconds.",
+                  12, "normal", MUTED))
+    return svg_doc(w, h, "\n".join(body), "Static versus continuous batching")
+
+
+# ---------------------------------------------------------------------------
+# 4. Paged attention
+# ---------------------------------------------------------------------------
+
+def paged_attention():
+    w, h, dur = 1000, 480, 12
+    body = header(w, "Paged attention: KV memory in small blocks",
+                  "Reserving the maximum length per request wastes most of the memory. Blocks are handed out as tokens arrive.")
+    colors = [C["agent"], C["data"], C["router"]]
+    used = [5, 2, 8]
+    # contiguous
+    body.append(rect(40, 90, 440, 330, C["bad"], 0.03, C["bad"], 14))
+    body.append(t(260, 116, "Reserve the maximum up front", 16, "bold", C["bad"]))
+    for r in range(3):
+        y = 140 + r * 86
+        body.append(t(60, y + 14, f"request {r + 1}", 12, "bold", colors[r], "start"))
+        for k in range(12):
+            x = 60 + k * 33
+            fill = colors[r] if k < used[r] else WASTE
+            op = 0.75 if k < used[r] else 0.55
+            body.append(rect(x, y + 24, 29, 34, fill, op, None, 4))
+    body.append(t(260, 405, "Grey blocks are reserved but empty: no one else can use them", 13, "bold", C["bad"]))
+    # paged
+    body.append(rect(520, 90, 440, 330, C["ok"], 0.03, C["ok"], 14))
+    body.append(t(740, 116, "Hand out 16-token blocks on demand", 16, "bold", C["ok"]))
+    grid_x, grid_y, cols = 545, 140, 8
+    order = []
+    remaining = used[:]
+    step = 0
+    while any(remaining):
+        for r in range(3):
+            if remaining[r]:
+                order.append(r)
+                remaining[r] -= 1
+        step += 1
+    slots = list(range(40))
+    shuffle = [3, 17, 8, 25, 1, 30, 12, 21, 6, 35, 14, 27, 9, 2, 33, 19, 24, 11, 38, 5]
+    for i in range(40):
+        x = grid_x + (i % cols) * 50
+        y = grid_y + (i // cols) * 46
+        body.append(rect(x, y, 44, 38, GREY, 0.06, "#e2e8f0", 5))
+    for j, r in enumerate(order):
+        slot = shuffle[j % len(shuffle)]
+        x = grid_x + (slot % cols) * 50
+        y = grid_y + (slot // cols) * 46
+        a = 0.05 + j * (0.7 / len(order))
+        body.append(fade_group(rect(x, y, 44, 38, colors[r], 0.8, None, 5) + t(x + 22, y + 24, f"R{r + 1}", 12, "bold", "#ffffff"), a, dur))
+    body.append(t(740, 405, "A block table maps each request to its blocks, wherever they are", 13, "bold", C["ok"]))
+    body.append(t(w / 2, 452, "Result: near-zero waste, so more requests fit in the batch. Shared prompt blocks can be reused by many requests.",
+                  13, "normal", INK))
+    return svg_doc(w, h, "\n".join(body), "Paged attention")
+
+
+# ---------------------------------------------------------------------------
+# 5. Roofline (computed)
+# ---------------------------------------------------------------------------
+
+def roofline_chart():
+    w, h, dur = 1000, 520, 12
+    g = hardware.get("H100-SXM")
+    m = models.get("llama-3.1-8b")
+    body = header(w, f"The roofline: {g.name}, {m.name}, bf16",
+                  "Below the ridge point the GPU waits on memory; above it, on maths. Computed by labs/infer/roofline.py.")
+    px0, py0, pw, ph = 120, 430, 780, 320    # plot origin bottom-left
+    xmin, xmax, ymin, ymax = 0.5, 20000, 1, 2000
+
+    def X(v):
+        return px0 + (math.log10(v) - math.log10(xmin)) / (math.log10(xmax) - math.log10(xmin)) * pw
+
+    def Y(v):
+        return py0 - (math.log10(v) - math.log10(ymin)) / (math.log10(ymax) - math.log10(ymin)) * ph
+
+    body.append(f'<line x1="{px0}" y1="{py0}" x2="{px0 + pw}" y2="{py0}" stroke="#94a3b8" stroke-width="1.5"/>')
+    body.append(f'<line x1="{px0}" y1="{py0}" x2="{px0}" y2="{py0 - ph}" stroke="#94a3b8" stroke-width="1.5"/>')
+    for v in (1, 10, 100, 1000, 10000):
+        body.append(t(X(v), py0 + 20, f"{v:,}", 11, "normal", MUTED))
+    for v in (1, 10, 100, 1000):
+        body.append(t(px0 - 10, Y(v) + 4, f"{v:,}", 11, "normal", MUTED, "end"))
+    body.append(t(px0 + pw / 2, py0 + 44, "Arithmetic intensity: FLOPs per byte read (log scale)", 13, "bold", INK))
+    body.append(t(40, py0 - ph / 2, "TFLOPS", 13, "bold", INK, "middle", f'transform="rotate(-90 40 {py0 - ph / 2})"'))
+    peak = g.bf16_tflops
+    bw_tbs = g.bw_tbs
+    ridge = g.ridge_point("bf16")
+    # roof: y = bw * I (TFLOPS when bw in TB/s), capped at peak
+    pts = [(xmin, bw_tbs * xmin), (ridge, peak), (xmax, peak)]
+    d = "M " + " L ".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in pts)
+    body.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="3"/>')
+    body.append(t(X(ridge), Y(peak) - 36, f"ridge point = {ridge:.0f} FLOPs/byte", 12, "bold", INK))
+    body.append(t(X(3), Y(bw_tbs * 3) - 14, f"memory roof: {bw_tbs} TB/s", 12, "bold", DECODE, "start",
+                  f'transform="rotate(-28 {X(3):.0f} {Y(bw_tbs * 3) - 14:.0f})"'))
+    body.append(t(X(6000), Y(peak) - 12, f"compute roof: {peak:,.0f} TFLOPS", 12, "bold", PREFILL))
+    points = []
+    for b in (1, 8, 64, 256):
+        r = roofline.decode(m, g, b, 2000)
+        points.append((f"decode batch {b}", r["intensity"], DECODE))
+    for n in (512, 4000):
+        r = roofline.prefill(m, g, n)
+        points.append((f"prefill {n:,} tokens", r["intensity"], PREFILL))
+    for i, (label, inten, c) in enumerate(points):
+        attain = min(peak, bw_tbs * inten)
+        x, y = X(inten), Y(attain)
+        a = 0.08 + i * 0.12
+        dy = 22
+        body.append(fade_group(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" fill="{c}" stroke="#ffffff" stroke-width="2"/>'
+                               + t(x + 10, y + dy, label, 12, "bold", c, "start"), a, dur))
+    body.append(t(w / 2, 505, "Decode stays left of the ridge even at batch 256, so its speed is set by memory bandwidth, not FLOPS.",
+                  13, "normal", INK))
+    return svg_doc(w, h, "\n".join(body), "Roofline")
+
+
+# ---------------------------------------------------------------------------
+# 6. Speculative decoding
+# ---------------------------------------------------------------------------
+
+def speculative_decoding():
+    w, h, dur = 1000, 440, 12
+    alpha, k, c = 0.75, 4, 0.05
+    body = header(w, "Speculative decoding: guess cheaply, check in one pass",
+                  "A small draft model proposes tokens. The big model checks them all at once and keeps the run it agrees with.")
+    x0, cw = 200, 96
+    body.append(t(60, 132, "Draft model", 14, "bold", C["edge"], "start"))
+    body.append(t(60, 150, "(small, fast)", 12, "normal", MUTED, "start"))
+    words = ["Restart", "the", "VPN", "client"]
+    for i, word in enumerate(words):
+        body.append(fade_group(chip(x0 + i * (cw + 8), 116, cw, 36, word, C["edge"], 13), 0.05 + i * 0.05, dur))
+    body.append(t(60, 222, "Target model", 14, "bold", PREFILL, "start"))
+    body.append(t(60, 240, "(one pass)", 12, "normal", MUTED, "start"))
+    body.append(fade_group(rect(x0 - 6, 200, 4 * (cw + 8) + 2 + cw + 8, 50, PREFILL, 0.12, PREFILL, 10), 0.3, dur))
+    verdict = [True, True, True, False]
+    for i, ok in enumerate(verdict):
+        col = C["ok"] if ok else C["bad"]
+        mark = "kept" if ok else "rejected"
+        body.append(fade_group(chip(x0 + i * (cw + 8), 206, cw, 36, mark, col, 12), 0.4 + i * 0.05, dur))
+    body.append(fade_group(chip(x0 + 4 * (cw + 8), 206, cw, 36, "app", PREFILL, 13, 0.2), 0.62, dur))
+    body.append(fade_group(t(x0 + 4 * (cw + 8) + cw / 2, 268, "target's own token", 11, "normal", PREFILL), 0.62, dur))
+    body.append(fade_group(t(w / 2, 300, "This pass produced 4 tokens (3 kept + 1 from the target) for the cost of about 1.2 target steps.",
+                             14, "bold", INK), 0.7, dur))
+    e = speculative.expected_tokens(alpha, k)
+    s = speculative.speedup(alpha, k, c)
+    body.append(t(w / 2, 352, f"On average with acceptance {alpha:.0%} and {k} draft tokens: {e:.2f} tokens per pass, a {s:.1f}x speed-up.",
+                  14, "normal", INK))
+    body.append(t(w / 2, 380, "Output is the same as the target model would write alone: rejected guesses are thrown away.",
+                  13, "normal", MUTED))
+    body.append(t(w / 2, 406, "It helps most at small batch sizes, where decode leaves compute idle.", 13, "normal", MUTED))
+    return svg_doc(w, h, "\n".join(body), "Speculative decoding")
+
+
+# ---------------------------------------------------------------------------
+# 7. Quantization (computed)
+# ---------------------------------------------------------------------------
+
+def quantization_bars():
+    w, h, dur = 1000, 460, 10
+    m = models.get("llama-3.3-70b")
+    g = hardware.get("H100-SXM")
+    body = header(w, f"Quantization: {m.name} in fewer bits",
+                  "Fewer bytes per weight: fewer GPUs to hold the model, and fewer bytes to read on every decode step.")
+    base, top = 380, 120
+    scale = (base - top) / 160
+    xs = (180, 420, 660)
+    for i, d in enumerate(("bf16", "fp8", "int4")):
+        gb = quantization.weights_gb(m, d)
+        n = quantization.gpus_needed(m, d, g.mem_gb)
+        hh = gb * scale
+        x = xs[i]
+        body.append(grow_bar(x, base, 120, hh, PREFILL if d == "bf16" else (DECODE if d == "fp8" else KV), 0.05 + i * 0.15, dur))
+        body.append(fade_group(t(x + 60, base - hh - 10, f"{gb:.0f} GB", 16, "bold", INK), 0.15 + i * 0.15, dur))
+        body.append(t(x + 60, base + 24, d, 15, "bold", INK))
+        body.append(fade_group(t(x + 60, base + 46, f"{n} x H100 (80 GB) with room for KV", 12, "normal", MUTED), 0.2 + i * 0.15, dur))
+    y80 = base - 80 * scale
+    body.append(f'<line x1="140" y1="{y80:.1f}" x2="840" y2="{y80:.1f}" stroke="{C["bad"]}" stroke-width="2" stroke-dasharray="6 5"/>')
+    body.append(t(850, y80 + 4, "one H100: 80 GB", 12, "bold", C["bad"], "start"))
+    body.append(t(w / 2, 446, "Quality: fp8 is usually close to bf16; int4 needs per-group scales (AWQ, GPTQ) and an eval on your own tasks.",
+                  13, "normal", INK))
+    return svg_doc(w, h, "\n".join(body), "Quantization")
+
+
+# ---------------------------------------------------------------------------
+# 8. Latency metrics timeline
+# ---------------------------------------------------------------------------
+
+def latency_metrics():
+    w, h, dur = 1000, 400, 12
+    body = header(w, "What users feel: TTFT, TPOT, E2E",
+                  "One streamed answer on a timeline. Each metric is a different part of the wait.")
+    y = 190
+    x0 = 70
+    segs = [(x0, 130, C["channel"], "queue"), (x0 + 130, 160, PREFILL, "prefill")]
+    for i, (x, wd, col, label) in enumerate(segs):
+        body.append(hbar(x, y - 16, wd, 32, col, 0.03 + i * 0.12, 0.13 + i * 0.12, dur, opacity=0.7))
+        body.append(fade_group(t(x + wd / 2, y + 5, label, 13, "bold", "#ffffff"), 0.1 + i * 0.12, dur))
+    xs = [x0 + 290 + i * 70 for i in range(9)]
+    for i, x in enumerate(xs):
+        body.append(fade_group(f'<circle cx="{x}" cy="{y}" r="10" fill="{DECODE}"/>', 0.3 + i * 0.06, dur))
+    body.append(t(x0, y - 40, "request sent", 12, "bold", INK, "start"))
+    # brackets
+    def bracket(x1, x2, yy, label, color, a):
+        return fade_group(f'<path d="M {x1} {yy - 8} L {x1} {yy} L {x2} {yy} L {x2} {yy - 8}" fill="none" stroke="{color}" stroke-width="2"/>'
+                          + t((x1 + x2) / 2, yy + 20, label, 13, "bold", color), a, dur)
+    body.append(bracket(x0, xs[0], y + 50, "TTFT: queue + prefill + first token", PREFILL, 0.32))
+    body.append(bracket(xs[0], xs[1], y + 50 if False else y - 44, "", DECODE, 0.4))
+    body.append(fade_group(t((xs[0] + xs[1]) / 2, y - 54, "ITL", 12, "bold", DECODE), 0.4, dur))
+    body.append(bracket(xs[0], xs[-1], y + 100, "TPOT = (last - first) / (tokens - 1)", DECODE, 0.85))
+    body.append(bracket(x0, xs[-1], y + 150, "E2E: the whole answer", INK, 0.88))
+    body.append(t(w / 2, 385, "Report p50 and p99, not averages. Goodput = requests per second that met both TTFT and TPOT targets.",
+                  13, "normal", MUTED))
+    return svg_doc(w, h, "\n".join(body), "Latency metrics")
+
+
+# ---------------------------------------------------------------------------
+# 9. Load curve (computed from the simulator)
+# ---------------------------------------------------------------------------
+
+def load_curve():
+    w, h, dur = 1000, 500, 10
+    m, g = models.get("llama-3.1-8b"), hardware.get("H100-SXM")
+    body = header(w, "Load test: where latency breaks",
+                  f"{m.name} on one {g.name}, simulated by labs/infer/simulator.py. SLO: TTFT 1 s, TPOT 25 ms.")
+    rates = [2, 4, 6, 8, 10, 12, 14, 16, 20]
+    res = []
+    for r in rates:
+        out = sim.simulate(m, g, sim.EngineConfig(), sim.make_workload(400, r), slo=(1.0, 0.025))
+        res.append(out)
+    px0, py0, pw, ph = 110, 420, 760, 300
+    ymax = max(o["ttft_p99"] for o in res)
+    ymax = math.ceil(ymax / 2) * 2
+
+    def X(v):
+        return px0 + (v - rates[0]) / (rates[-1] - rates[0]) * pw
+
+    def Y(v):
+        return py0 - v / ymax * ph
+
+    body.append(f'<line x1="{px0}" y1="{py0}" x2="{px0 + pw}" y2="{py0}" stroke="#94a3b8" stroke-width="1.5"/>')
+    body.append(f'<line x1="{px0}" y1="{py0}" x2="{px0}" y2="{py0 - ph}" stroke="#94a3b8" stroke-width="1.5"/>')
+    for r in rates:
+        body.append(t(X(r), py0 + 20, str(r), 11, "normal", MUTED))
+    for v in range(0, ymax + 1, max(2, ymax // 5)):
+        body.append(t(px0 - 10, Y(v) + 4, f"{v} s", 11, "normal", MUTED, "end"))
+    body.append(t(px0 + pw / 2, py0 + 44, "Requests per second", 13, "bold", INK))
+    body.append(f'<line x1="{px0}" y1="{Y(1):.1f}" x2="{px0 + pw}" y2="{Y(1):.1f}" stroke="{C["bad"]}" stroke-width="1.5" stroke-dasharray="6 5"/>')
+    body.append(t(px0 + pw + 6, Y(1) + 4, "TTFT SLO 1 s", 11, "bold", C["bad"], "start"))
+    for key, col, label in (("ttft_p99", C["bad"], "TTFT p99"), ("ttft_p50", PREFILL, "TTFT p50")):
+        pts = [(X(r), Y(o[key])) for r, o in zip(rates, res)]
+        d = "M " + " L ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        length = sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+        body.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="3" stroke-dasharray="{length:.0f}" stroke-dashoffset="{length:.0f}">'
+                    f'<animate attributeName="stroke-dashoffset" values="{length:.0f};0;0;{length:.0f}" keyTimes="0;0.5;0.94;1" '
+                    f'dur="{dur}s" repeatCount="indefinite"/></path>')
+        body.append(t(pts[-1][0] + 6, pts[-1][1] + 4, label, 12, "bold", col, "start"))
+    knee = max((r for r, o in zip(rates, res) if o["slo_met_share"] >= 0.99), default=None)
+    if knee:
+        body.append(f'<line x1="{X(knee):.1f}" y1="{py0}" x2="{X(knee):.1f}" y2="{py0 - ph}" stroke="{C["ok"]}" stroke-width="2"/>')
+        body.append(t(X(knee) + 6, py0 - ph + 14, f"99% of requests meet the SLO up to {knee} req/s", 12, "bold", C["ok"], "start"))
+    peak = max(o["output_tokens_per_s"] for o in res)
+    body.append(t(w / 2, 488, f"Throughput keeps rising to about {peak:,.0f} tokens/s, but past the knee users wait in a queue. Plan on goodput.",
+                  13, "normal", INK))
+    return svg_doc(w, h, "\n".join(body), "Load curve")
+
+
+# ---------------------------------------------------------------------------
+# 10. Serving stack (story flow)
+# ---------------------------------------------------------------------------
+
+def serving_stack():
+    stages = [
+        {"label": "Client", "sub": "streams the answer\n(SSE)", "color": C["channel"],
+         "caption": "The app or agent sends a prompt and asks for a stream."},
+        {"label": "Gateway", "sub": "auth, rate limits,\nrouting", "color": C["edge"],
+         "caption": "The gateway checks the caller, applies limits, picks a replica."},
+        {"label": "Scheduler", "sub": "continuous batching,\nchunked prefill", "color": C["router"],
+         "caption": "Every step, the scheduler adds new requests to the batch."},
+        {"label": "KV manager", "sub": "paged blocks,\nprefix cache", "color": KV,
+         "caption": "The KV manager hands out blocks and reuses cached prefixes."},
+        {"label": "GPU workers", "sub": "model weights,\ntensor parallel", "color": C["agent"],
+         "caption": "One forward pass makes one token for every sequence."},
+        {"label": "Detokenize", "sub": "stop rules,\nstream tokens", "color": C["data"],
+         "caption": "Tokens become text and stream back as they are made."},
+    ]
+    return story_flow("Inside an inference server", "vLLM, SGLang and hosted APIs all follow this shape.", stages, per_row=3)
+
+
+# ---------------------------------------------------------------------------
+# 11. Agent loop and prefix reuse (computed)
+# ---------------------------------------------------------------------------
+
+def agent_inference():
+    w, h, dur = 1000, 480, 12
+    task = agent_load.AgentTask()
+    calls = agent_load.calls(task)
+    body = header(w, "An agent re-reads its whole history on every turn",
+                  "Input per model call in an 8-turn agent task. Teal was already seen on an earlier turn: cache it.")
+    px0, py0, pw = 140, 400, 690
+    biggest = max(c["input"] for c in calls)
+    bh = 30
+    for i, c in enumerate(calls):
+        y = 100 + i * 36
+        a = 0.03 + i * 0.09
+        seen_w = c["cached_prefix"] / biggest * pw
+        new_w = c["new"] / biggest * pw
+        body.append(t(px0 - 12, y + 20, f"turn {c['turn']}", 12, "normal", MUTED, "end"))
+        body.append(hbar(px0, y, seen_w, bh, KV, a, a + 0.06, dur, opacity=0.6))
+        body.append(hbar(px0 + seen_w, y, new_w, bh, C["tool"], a + 0.06, a + 0.09, dur, opacity=0.85))
+        body.append(fade_group(t(px0 + seen_w + new_w + 8, y + 20, f"{c['input']:,} tokens", 12, "bold", INK, "start"), a + 0.08, dur))
+    total = sum(c["input"] for c in calls)
+    seen = sum(c["cached_prefix"] for c in calls)
+    sonnet_off = agent_load.api_cost(task, "claude-sonnet-5-5", False)["usd"]
+    sonnet_on = agent_load.api_cost(task, "claude-sonnet-5-5", True)["usd"]
+    body.append(chip(px0, 404, 24, 18, "", KV, 10, 0.6))
+    body.append(t(px0 + 32, 418, "seen before (prefix cache / prompt caching)", 12, "normal", MUTED, "start"))
+    body.append(chip(px0 + 380, 404, 24, 18, "", C["tool"], 10, 0.85))
+    body.append(t(px0 + 412, 418, "new this turn", 12, "normal", MUTED, "start"))
+    body.append(t(w / 2, 456, f"{seen / total:.0%} of {total:,} input tokens are repeats. On Claude Sonnet 5.5, caching takes this task "
+                              f"from ${sonnet_off:.2f} to ${sonnet_on:.2f}.", 13, "bold", INK))
+    return svg_doc(w, h, "\n".join(body), "Agent inference and prefix reuse")
+
+
+# ---------------------------------------------------------------------------
+# 12. Cost levers on the API (computed)
+# ---------------------------------------------------------------------------
+
+def cost_levers():
+    w, h, dur = 1000, 460, 12
+    prefix, fresh, out = 6000, 2000, 500
+    body = header(w, "Cost per 1,000 requests: the levers stack",
+                  f"{prefix:,} cached prefix + {fresh:,} new input + {out} output tokens. Claude API list prices, checked Dec 13, 2026.")
+    rows = [
+        ("Claude Opus 5.5", costs.api_cost("claude-opus-5-5", prefix + fresh, out)),
+        ("+ prompt caching", costs.api_cost("claude-opus-5-5", fresh, out, cache_read=prefix)),
+        ("+ Batch API", costs.api_cost("claude-opus-5-5", fresh, out, cache_read=prefix, batch=True)),
+        ("route to Sonnet 5.5", costs.api_cost("claude-sonnet-5-5", fresh, out, cache_read=prefix, batch=True)),
+        ("route to Haiku 5.5", costs.api_cost("claude-haiku-5-5", fresh, out, cache_read=prefix, batch=True)),
+    ]
+    top = rows[0][1] * 1000
+    px0, pw = 260, 600
+    cols = [C["bad"], KV, C["edge"], C["router"], C["ok"]]
+    for i, (label, usd) in enumerate(rows):
+        y = 110 + i * 60
+        a = 0.04 + i * 0.14
+        val = usd * 1000
+        body.append(t(px0 - 14, y + 26, label, 14, "bold", INK, "end"))
+        body.append(hbar(px0, y + 6, max(4, val / top * pw), 34, cols[i], a, a + 0.08, dur))
+        body.append(fade_group(t(px0 + max(4, val / top * pw) + 10, y + 29, f"${val:,.2f}", 14, "bold", cols[i], "start"), a + 0.08, dur))
+    body.append(t(w / 2, 420, "Caching and batching keep the same model and the same answers. Routing changes the model: check quality with evals.",
+                  13, "normal", INK))
+    body.append(t(w / 2, 444, "Batch fits work that can wait (up to 24 hours), not a live chat.", 12, "normal", MUTED))
+    return svg_doc(w, h, "\n".join(body), "Cost levers")
+
+
+PICTURES = {
+    "token-generation.svg": token_generation,
+    "kv-cache.svg": kv_cache,
+    "batching.svg": batching,
+    "paged-attention.svg": paged_attention,
+    "roofline.svg": roofline_chart,
+    "speculative-decoding.svg": speculative_decoding,
+    "quantization.svg": quantization_bars,
+    "latency-metrics.svg": latency_metrics,
+    "load-curve.svg": load_curve,
+    "serving-stack.svg": serving_stack,
+    "agent-inference.svg": agent_inference,
+    "cost-levers.svg": cost_levers,
+}
+
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    for name, fn in PICTURES.items():
+        path = os.path.join(OUT_DIR, name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(fn())
+        print("wrote", os.path.relpath(path, ROOT))
+
+
+if __name__ == "__main__":
+    main()

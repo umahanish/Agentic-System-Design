@@ -1,0 +1,77 @@
+# Quiz
+
+Twenty questions across the seven lessons. Answers are folded under each question.
+
+### Lesson 1: How a token is made
+
+**1.** Which phase sets time to first token, and what hardware limit usually bounds it?
+<details><summary>Answer</summary>Prefill (plus any queue wait). It is usually compute-bound: the whole prompt runs through the model in one parallel pass.</details>
+
+**2.** Llama 3.1 8B in bf16 is 16 GB. What is the fastest one decode step can be on an H100 (3.35 TB/s)?
+<details><summary>Answer</summary>About 16 ÷ 3,350 GB/s ≈ 4.8 ms, so at most about 200 tokens per second for one sequence.</details>
+
+**3.** Why does decoding a batch of 64 sequences take far less than 64 times as long as one?
+<details><summary>Answer</summary>Each step reads the weights once for the whole batch. Only each sequence's own KV cache adds reads.</details>
+
+### Lesson 2: The KV cache
+
+**4.** Write the formula for KV cache bytes per token.
+<details><summary>Answer</summary>2 × layers × KV heads × head size × bytes per value. Llama 3.1 8B in bf16: 2 × 32 × 8 × 128 × 2 = 128 KiB.</details>
+
+**5.** A GPU holds 400,000 tokens of KV cache. How many users with 50,000-token contexts fit?
+<details><summary>Answer</summary>8.</details>
+
+**6.** What problem does paged attention solve?
+<details><summary>Answer</summary>Memory wasted by reserving the maximum length per request. Blocks are handed out as tokens arrive, so more sequences fit.</details>
+
+### Lesson 3: Batching and scheduling
+
+**7.** In one sentence, what is continuous batching?
+<details><summary>Answer</summary>The scheduler rebuilds the batch at every step, so finished sequences leave and waiting ones join immediately.</details>
+
+**8.** Long uploads make other users' streams stutter. Which feature helps?
+<details><summary>Answer</summary>Chunked prefill.</details>
+
+**9.** You raise the max batch size from 64 to 256. What happens to throughput and to TPOT?
+<details><summary>Answer</summary>Throughput usually rises; TPOT rises too, because each step reads more KV cache. Stop where TPOT meets the target.</details>
+
+### Lesson 4: Speed-ups
+
+**10.** Why do per-group scales make int4 quantization much more accurate?
+<details><summary>Answer</summary>A few large outliers no longer set the scale for the whole tensor, so small weights are not rounded to zero.</details>
+
+**11.** With acceptance 0.8 and 4 draft tokens, how many tokens does each target pass produce on average?
+<details><summary>Answer</summary>(1 − 0.8⁵) ÷ (1 − 0.8) ≈ 3.36.</details>
+
+**12.** Does speculative decoding change the output? Does quantization?
+<details><summary>Answer</summary>Speculative decoding, verified by the target: no. Quantization: it can, so evaluate it.</details>
+
+**13.** What is the one rule that makes prefix and prompt caching work?
+<details><summary>Answer</summary>Stable content first, changing content last; keep the prefix byte-for-byte identical.</details>
+
+### Lesson 5: Metrics and SLOs
+
+**14.** Define goodput.
+<details><summary>Answer</summary>Requests per second that met both the TTFT and the TPOT targets.</details>
+
+**15.** Why test with a fixed request rate instead of "send the next when one finishes"?
+<details><summary>Answer</summary>A closed loop never builds a queue, so it hides the latency users will see at real load.</details>
+
+**16.** An agent makes 10 calls per task. If each call has a 1% chance of being slow, what share of tasks see at least one slow call?
+<details><summary>Answer</summary>1 − 0.99¹⁰ ≈ 9.6%.</details>
+
+### Lesson 6: Serving choices and cost
+
+**17.** Name two Claude API cost levers that keep the same model and the same answers.
+<details><summary>Answer</summary>Prompt caching and the Batch API (they stack).</details>
+
+**18.** Which serving engine's own README now says it is in maintenance mode?
+<details><summary>Answer</summary>Hugging Face TGI (Text Generation Inference), as of December 2026.</details>
+
+### Lesson 7: Agents at scale
+
+**19.** Why is caching more valuable for agents than for single chat turns?
+<details><summary>Answer</summary>Every turn re-sends the whole history, so most input tokens are repeats of earlier turns.</details>
+
+**20.** Calls of one agent task are spread across many self-hosted replicas. What breaks, and what fixes it?
+<details><summary>Answer</summary>Prefix-cache hits fall because each replica sees only part of the task. Session affinity: route a task's calls to one replica.</details>

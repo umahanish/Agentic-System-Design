@@ -1,0 +1,45 @@
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| **Arithmetic intensity** | FLOPs done per byte read from memory. Low means memory-bound, high means compute-bound. |
+| **AWQ, GPTQ** | Popular int4 weight-quantization methods that use per-group scales and calibration data. |
+| **Batch API** | An API mode that processes requests asynchronously (within 24 hours on the Claude API) at half price. |
+| **Block (KV block)** | A fixed-size chunk of KV cache, 16 tokens by default in vLLM. The unit paged attention hands out. |
+| **Block table** | The map from a sequence to the physical KV blocks that hold it. |
+| **Chunked prefill** | Splitting a long prefill into pieces that are mixed into decode steps, so streams keep flowing. |
+| **Compute-bound** | Limited by how fast the GPU does maths. Prefill is usually compute-bound. |
+| **Continuous batching** | Re-forming the batch at every step: finished sequences leave, waiting ones join. Also called iteration-level or in-flight batching. |
+| **Decode** | The phase that writes the answer one token per step per sequence. Usually memory-bound. |
+| **Disaggregated serving** | Running prefill and decode on separate GPU pools and moving the KV cache between them. |
+| **Draft model** | The cheap model or heads that propose tokens in speculative decoding. |
+| **E2E latency** | Time from sending the request to receiving the last token. |
+| **Fast mode** | A Claude API option on some models that raises output tokens per second at a higher price. It does not shorten TTFT. |
+| **fp8, int8, int4, NVFP4** | Number formats with fewer bits than bf16, used for weights, activations or the KV cache. |
+| **Goodput** | Requests per second that met both the TTFT and the TPOT target. Plan capacity on it. |
+| **GQA (grouped-query attention)** | Several query heads share one key/value head, shrinking the KV cache. |
+| **ITL (inter-token latency)** | Each gap between two streamed tokens. Spikes are felt as stutter. |
+| **Knee** | The load above which latency percentiles break the SLO. |
+| **KV cache** | Stored key and value vectors of earlier tokens, so attention does not recompute them. |
+| **Memory-bound** | Limited by how fast the GPU reads memory. Decode is memory-bound. |
+| **MBU, MFU** | Model bandwidth utilisation and model FLOPs utilisation: the share of peak bandwidth or maths a step actually uses. |
+| **MLA (multi-head latent attention)** | An attention design that stores a compressed latent instead of full K and V, shrinking the KV cache. |
+| **OpenAI-compatible endpoint** | The `/v1/chat/completions` HTTP API that vLLM, SGLang, llama.cpp and Ollama all offer. |
+| **p50, p99** | The median and the 99th percentile of a metric across requests. |
+| **Paged attention** | Storing the KV cache in non-contiguous blocks handed out on demand, like virtual memory. |
+| **Preemption** | Pausing a running sequence and freeing its KV blocks when memory runs out; it is recomputed or swapped back later. |
+| **Prefill** | The phase that reads the whole prompt in one parallel pass and produces the first token. |
+| **Prefix caching** | Reusing the KV cache of a prompt prefix that earlier requests already computed. On the Claude API: prompt caching. |
+| **Prompt caching** | The Claude API's prefix cache: cached reads cost a fraction of the input price, writes cost a little more. |
+| **Quantization** | Storing numbers in fewer bits to save memory and bandwidth, at some risk to quality. |
+| **RadixAttention** | SGLang's prefix cache, organised as a radix tree shared by all requests. |
+| **Ridge point** | Peak FLOPs ÷ memory bandwidth. Work below it is memory-bound, above it compute-bound. |
+| **Roofline** | A chart of attainable performance against arithmetic intensity, capped by bandwidth and by peak maths. |
+| **Session affinity** | Sending all calls of one conversation or agent task to the same replica so its prefix cache stays warm. |
+| **SLO** | Service level objective: a target such as "p99 TTFT under 1 second". |
+| **Speculative decoding** | A draft proposes several tokens and the target model verifies them in one pass, keeping the agreed run. |
+| **Tensor parallelism** | Splitting each layer's weights across GPUs so a model that does not fit on one GPU can run, and run faster. |
+| **TPOT** | Time per output token after the first: (last − first) ÷ (tokens − 1). |
+| **TTFT** | Time to first token: queue wait plus prefill. |
+| **Utilization** | The share of paid GPU hours that serve real traffic. Drives self-hosted cost. |
+| **Watermark** | Free KV memory a scheduler keeps before admitting new requests, to avoid preemption. |

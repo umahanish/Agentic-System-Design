@@ -1,0 +1,133 @@
+"""Check your exercise answers. Each failure names the fix.
+
+    python3 check.py lab02            # check exercises/lab02.py
+    python3 check.py all              # check every lab
+    python3 check.py lab02 --solution # check the reference answer instead
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+# (function, args, expected, fix). Floats are compared with a relative tolerance of 1e-6.
+CASES = {
+    "lab01": [
+        ("intensity", (2e12, 1e10), 200.0, "Divide FLOPs by bytes: flops / bytes_moved."),
+        ("bound", (1.0, 295), "memory", "Below the ridge point the GPU waits on memory: return \"memory\"."),
+        ("bound", (2000, 295), "compute", "At or above the ridge point return \"compute\"."),
+        ("bound", (295, 295), "compute", "Exactly at the ridge point counts as \"compute\" (use >=)."),
+        ("decode_floor_ms", (16.06e9, 3.35e12), 4.794029850746268,
+         "Time = bytes / bandwidth, in seconds. Multiply by 1000 for milliseconds."),
+    ],
+    "lab02": [
+        ("kv_bytes_per_token", (32, 8, 128, 2), 131072,
+         "Multiply 2 (one K and one V) x layers x kv_heads x head_dim x bytes_per_value."),
+        ("kv_bytes_per_token", (80, 8, 128, 1), 163840, "Same formula; fp8 is 1 byte per value."),
+        ("max_concurrent", (51.9e9, 4096, 131072), 96,
+         "Floor-divide the budget by (tokens_per_seq x bytes_per_token); a half sequence doesn't fit."),
+        ("blocks_needed", (17, 16), 2, "Round up: a partly filled last block still takes a whole block (math.ceil)."),
+        ("blocks_needed", (0, 16), 0, "Zero tokens need zero blocks."),
+        ("blocks_needed", (32, 16), 2, "Exact multiples don't need an extra block: use math.ceil, not // + 1."),
+    ],
+    "lab03": [
+        ("step_ms", (8, 4.8, 0.1), 5.6, "Weights are read once per step for everyone: weight_ms + batch x kv_ms_per_seq."),
+        ("decode_throughput", (8, 5.6), 1428.5714285714287,
+         "Each sequence gets one token per step: batch x 1000 / step_time_ms."),
+        ("best_batch_under_tpot", (4.8, 0.1, 20), 152, "Find the largest batch whose step_ms is <= the target."),
+        ("best_batch_under_tpot", (25, 0.1, 20), 0, "If batch 1 already misses the target, return 0."),
+        ("best_batch_under_tpot", (1, 0.001, 20, 64), 64, "Never return more than max_batch."),
+    ],
+    "lab04": [
+        ("weights_gb", (70.6e9, 4), 35.3, "params x bits / 8 gives bytes; divide by 1e9 for GB."),
+        ("weights_gb", (8.03e9, 16), 16.06, "16 bits is 2 bytes per parameter."),
+        ("expected_tokens", (0.8, 4), 3.3616, "Use (1 - alpha**(k+1)) / (1 - alpha)."),
+        ("expected_tokens", (0.0, 4), 1.0, "With alpha 0 every draft is rejected; you still get the target's 1 token."),
+        ("expected_tokens", (1.0, 4), 5.0, "With alpha 1 the formula divides by zero; return k + 1."),
+        ("speedup", (0.8, 4, 0.05), 2.8013333333333335, "Divide expected_tokens by (1 + k x draft_cost)."),
+    ],
+    "lab05": [
+        ("ttft", (10.0, [10.25, 10.3, 10.35]), 0.25, "First token time minus start: token_times[0] - start."),
+        ("tpot", ([1.0, 1.1, 1.2, 1.3],), 0.1, "Use (last - first) / (n - 1); the first token isn't a gap."),
+        ("tpot", ([1.0],), 0.0, "One token has no gaps; return 0.0 instead of dividing by zero."),
+        ("percentile", ([4, 1, 3, 2], 50), 2, "Sort first, then take rank ceil(p/100 x n), counting from 1."),
+        ("percentile", (list(range(1, 101)), 99), 99, "Rank 99 of 100 is the value 99 (index rank - 1)."),
+        ("percentile", ([5], 1), 5, "With one value every percentile is that value (rank at least 1)."),
+        ("meets_slo", (0.4, 0.03, 0.5, 0.05), True, "Both under target: True."),
+        ("meets_slo", (0.6, 0.03, 0.5, 0.05), False, "A slow first token fails the request even if decode is fast."),
+    ],
+    "lab06": [
+        ("api_cost_usd", (1_000_000, 100_000, 4.0, 20.0), 6.0, "Prices are per million: tokens x price / 1e6, input plus output."),
+        ("cached_cost_usd", (1_000_000, 0, 0, 0, 4.0, 20.0), 0.2,
+         "A cache read costs read_mult x the input price (0.05 x $4 = $0.20 per million)."),
+        ("cached_cost_usd", (0, 1_000_000, 0, 0, 4.0, 20.0), 5.0, "A cache write costs write_mult x the input price."),
+        ("cached_cost_usd", (0, 0, 1_000_000, 1_000_000, 4.0, 20.0), 24.0, "Uncached input and output use the normal prices."),
+        ("self_hosted_per_mtok", (3.0, 1, 4000, 0.6), 0.3472222222222222,
+         "Tokens per hour = tok/s x 3600 x utilization; dollars per hour / tokens per hour x 1e6."),
+        ("self_hosted_per_mtok", (3.0, 2, 4000, 1.0), 0.41666666666666663, "Pay for every GPU: multiply the hourly price by n_gpus."),
+    ],
+    "lab07": [
+        ("inputs_per_turn", (1000, 200, 50, 3), [1000, 1250, 1500], "Each turn adds the previous output and one tool result."),
+        ("inputs_per_turn", (6300, 1200, 250, 1), [6300], "One turn reads just the prefix."),
+        ("cacheable_share", ([1000, 1250, 1500], 1000), 0.8666666666666667,
+         "Cached = prefix + every earlier turn's input; divide by the sum of all inputs."),
+        ("replicas_needed", (52_083, 4000, 0.7), 19, "Round up peak / (replica tps x headroom); a part replica is a whole one."),
+        ("replicas_needed", (2800, 4000, 0.7), 1, "Exactly at headroom needs 1 replica, not 2."),
+    ],
+}
+
+
+def same(a, b) -> bool:
+    if isinstance(b, float) or isinstance(a, float):
+        return isinstance(a, (int, float)) and not isinstance(a, bool) and math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-12)
+    return a == b
+
+
+def check(lab: str, solution: bool = False) -> bool:
+    pkg = "solutions" if solution else "exercises"
+    mod = importlib.import_module(f"{pkg}.{lab}")
+    ok = True
+    for name, args, expected, fix in CASES[lab]:
+        call = f"{name}({', '.join(repr(a) if not isinstance(a, list) or len(a) < 6 else '[...]' for a in args)})"
+        try:
+            got = getattr(mod, name)(*args)
+        except NotImplementedError:
+            print(f"  TODO  {name}() is not written yet in {pkg}/{lab}.py")
+            ok = False
+            break
+        except Exception as e:  # show the learner the real error
+            print(f"  FAIL  {call} raised {type(e).__name__}: {e}\n        Fix: {fix}")
+            ok = False
+            continue
+        if same(got, expected):
+            print(f"  pass  {call} -> {got!r}")
+        else:
+            print(f"  FAIL  {call} -> {got!r}, expected {expected!r}\n        Fix: {fix}")
+            ok = False
+    return ok
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description="Check lab exercises.")
+    p.add_argument("lab", help="lab01 ... lab07, or all")
+    p.add_argument("--solution", action="store_true", help="check the reference solution instead")
+    a = p.parse_args(argv)
+    labs = sorted(CASES) if a.lab == "all" else [a.lab]
+    if any(l not in CASES for l in labs):
+        p.error(f"unknown lab {a.lab!r}; choose from {', '.join(sorted(CASES))} or all")
+    results = {}
+    for lab in labs:
+        print(f"{lab} ({'solution' if a.solution else 'your exercise'})")
+        results[lab] = check(lab, a.solution)
+    passed = sum(results.values())
+    print(f"\n{passed}/{len(results)} labs pass." + ("" if passed == len(results) else " Read the TODO and Fix lines above."))
+    return 0 if passed == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
