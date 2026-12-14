@@ -57,6 +57,7 @@
 | Prefix cache hit rate low | Remove timestamps or IDs from the top of prompts; session affinity across replicas |
 | Margin too low | Caching, routing, Batch and shorter output first; then a fair-use limit or a price per heavy task |
 | A few users cost more than their seat | Compute break-even tasks per seat; add a usage limit or a usage price |
+| An agent loop retries too often or costs too much | Check rules with code (zero tokens), give the retry its previous draft and the exact errors, keep one threshold in prompt and checker, cap the drafts and hand the rest to a person (lab 10) |
 | Unsure which model to use for a use case | Compare value minus token cost, with success rates from your evals |
 
 ## API or self-hosted

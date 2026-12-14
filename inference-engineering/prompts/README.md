@@ -1,10 +1,11 @@
 # Prompts
 
-Reusable prompt text for the module. Lesson 8 explains when each one helps.
+Reusable prompt text for the module. Lesson 8 explains when each one helps; lab 10 uses both.
 
 | File | What it does |
 |---|---|
 | [`ste-system-prompt.txt`](ste-system-prompt.txt) | A style rule: write at about 80% adherence to ASD-STE100 (Simplified Technical English). Short sentences, one idea each, active voice, simple tenses and words, no filler, steps as lists. |
+| [`clinical-ste-addendum.txt`](clinical-ste-addendum.txt) | Rules added after the STE rule for clinical text in lab 10: keep protected terms and numbers exactly, add no facts, keep the meaning (for example, efficacy is not effectiveness), a clinical word list, how to use linter feedback, and plain-text output. Together with the STE rule it is about 900 tokens, long enough to cache. Sample teaching text, not reviewed for clinical use. |
 
 ## How to use the STE rule
 

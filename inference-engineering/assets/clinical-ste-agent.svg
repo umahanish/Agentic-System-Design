@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="610" viewBox="0 0 1100 610" role="img" aria-label="Clinical STE rewriter agent">
+<title>Clinical STE rewriter agent</title>
+<rect x="0" y="0" width="1100" height="610" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="550.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >A clinical rewriter agent as a graph</text>
+<text x="550.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Small model to triage, large model to rewrite, Python to check, a person for the rest. Lab 10 sample run.</text>
+<g>
+<rect x="50" y="100" width="200" height="96" rx="12" fill="#8b5cf6" fill-opacity="0.10" stroke="#8b5cf6" stroke-width="2"/>
+<rect x="46" y="96" width="208" height="104" rx="15" fill="#8b5cf6" fill-opacity="0.22" stroke="#8b5cf6" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.0800;0.0810;1" dur="14s" repeatCount="indefinite"/></rect>
+<text x="150.0" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#8b5cf6" text-anchor="middle" >Triage</text>
+<text x="150.0" y="146" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >Claude Haiku 5.5</text>
+<text x="150.0" y="162" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >terms to keep</text>
+<text x="150.0" y="178" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >prompt too short to cache</text>
+</g>
+<g>
+<rect x="330" y="100" width="200" height="96" rx="12" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"/>
+<rect x="326" y="96" width="208" height="104" rx="15" fill="#2563eb" fill-opacity="0.22" stroke="#2563eb" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1190;0.1200;0.1900;0.1910;1" dur="14s" repeatCount="indefinite"/></rect>
+<text x="430.0" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle" >Rewriter</text>
+<text x="430.0" y="146" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >Claude Sonnet 5.5</text>
+<text x="430.0" y="162" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >STE + clinical rules</text>
+<text x="430.0" y="178" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >system prompt cached</text>
+</g>
+<rect x="326" y="96" width="208" height="104" rx="15" fill="#2563eb" fill-opacity="0.22" stroke="#2563eb" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3690;0.3700;0.4600;0.4610;1" dur="14s" repeatCount="indefinite"/></rect>
+<g>
+<rect x="650" y="100" width="200" height="96" rx="12" fill="#16a34a" fill-opacity="0.10" stroke="#16a34a" stroke-width="2"/>
+<rect x="646" y="96" width="208" height="104" rx="15" fill="#16a34a" fill-opacity="0.22" stroke="#16a34a" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2390;0.2400;0.3100;0.3110;1" dur="14s" repeatCount="indefinite"/></rect>
+<text x="750.0" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle" >Linter</text>
+<text x="750.0" y="146" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >plain Python, 0 tokens</text>
+<text x="750.0" y="162" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >terms, numbers, words,</text>
+<text x="750.0" y="178" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >length, 80% adherence</text>
+</g>
+<rect x="646" y="96" width="208" height="104" rx="15" fill="#16a34a" fill-opacity="0.22" stroke="#16a34a" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5190;0.5200;0.5900;0.5910;1" dur="14s" repeatCount="indefinite"/></rect>
+<g>
+<rect x="650" y="262" width="200" height="70" rx="12" fill="#db2777" fill-opacity="0.10" stroke="#db2777" stroke-width="2"/>
+<text x="750.0" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#db2777" text-anchor="middle" >Human review</text>
+<text x="750.0" y="308" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >no drafts left, or a refusal</text>
+</g>
+<rect x="900" y="130" width="150" height="36" rx="8" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-width="1.5"/><text x="975.0" y="153.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#16a34a" text-anchor="middle" >END: approved</text>
+<line x1="256" y1="148.0" x2="324" y2="148.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="536" y1="132.0" x2="644" y2="132.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="644" y1="170.0" x2="536" y2="170.0" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<line x1="856" y1="148.0" x2="894" y2="148.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="750.0" y1="202" x2="750.0" y2="256" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<text x="590.0" y="214" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle" >errors + previous draft</text>
+<text x="590.0" y="228" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >at most 3 drafts</text>
+<text x="760.0" y="240" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="start" >drafts used up</text>
+<circle r="8" fill="#8b5cf6" stroke="#ffffff" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0490;0.0500;0.1200;0.1210;1" dur="14s" repeatCount="indefinite"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" values="250,148.0;250,148.0;330,148.0;330,148.0" keyTimes="0;0.050;0.120;1"/></circle>
+<circle r="8" fill="#2563eb" stroke="#ffffff" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1790;0.1800;0.2400;0.2410;1" dur="14s" repeatCount="indefinite"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" values="530,132.0;530,132.0;650,132.0;650,132.0" keyTimes="0;0.180;0.240;1"/></circle>
+<circle r="8" fill="#dc2626" stroke="#ffffff" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3090;0.3100;0.3700;0.3710;1" dur="14s" repeatCount="indefinite"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" values="650,170.0;650,170.0;530,170.0;530,170.0" keyTimes="0;0.310;0.370;1"/></circle>
+<circle r="8" fill="#2563eb" stroke="#ffffff" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4590;0.4600;0.5200;0.5210;1" dur="14s" repeatCount="indefinite"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" values="530,132.0;530,132.0;650,132.0;650,132.0" keyTimes="0;0.460;0.520;1"/></circle>
+<circle r="8" fill="#16a34a" stroke="#ffffff" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5890;0.5900;0.6600;0.6610;1" dur="14s" repeatCount="indefinite"/><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" values="850,148.0;850,148.0;900,148.0;900,148.0" keyTimes="0;0.590;0.660;1"/></circle>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.270;0.300;0.940;1" dur="14s" repeatCount="indefinite"/><text x="70" y="290" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="start" >Draft 1: 2 errors</text><text x="70" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >missing "vaccine", banned "evaluate"</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.550;0.580;0.940;1" dur="14s" repeatCount="indefinite"/><text x="70" y="334" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#16a34a" text-anchor="start" >Draft 2: approved, adherence 100%</text></g>
+<text x="550.0" y="380" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle" >Cost of 10,000 documents like the three samples (USD, Claude API prices checked Dec 14, 2026)</text>
+<text x="418" y="416" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="end" >this graph: Haiku triage, Sonnet rewrite, Python linter</text>
+<rect x="430" y="400" width="0" height="24" rx="4" fill="#16a34a" fill-opacity="0.85"><animate attributeName="width" values="0;0;117.08214528173795;117.08214528173795;0" keyTimes="0;0.620;0.660;0.940;1" dur="14s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.660;0.690;0.940;1" dur="14s" repeatCount="indefinite"/><text x="555.0821452817379" y="417" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#16a34a" text-anchor="start" >$29</text></g>
+<text x="418" y="454" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >same graph, prompt caching off</text>
+<rect x="430" y="438" width="0" height="24" rx="4" fill="#14b8a6" fill-opacity="0.85"><animate attributeName="width" values="0;0;227.30617786829595;227.30617786829595;0" keyTimes="0;0.670;0.710;0.940;1" dur="14s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.710;0.740;0.940;1" dur="14s" repeatCount="indefinite"/><text x="665.3061778682959" y="455" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#14b8a6" text-anchor="start" >$56</text></g>
+<text x="418" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >Sonnet for triage too</text>
+<rect x="430" y="476" width="0" height="24" rx="4" fill="#8b5cf6" fill-opacity="0.85"><animate attributeName="width" values="0;0;139.55193482688392;139.55193482688392;0" keyTimes="0;0.720;0.760;0.940;1" dur="14s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.760;0.790;0.940;1" dur="14s" repeatCount="indefinite"/><text x="577.5519348268839" y="493" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#8b5cf6" text-anchor="start" >$34</text></g>
+<text x="418" y="530" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >Sonnet as an LLM judge instead of the Python linter</text>
+<rect x="430" y="514" width="0" height="24" rx="4" fill="#f59e0b" fill-opacity="0.85"><animate attributeName="width" values="0;0;277.08214528173795;277.08214528173795;0" keyTimes="0;0.770;0.810;0.940;1" dur="14s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.810;0.840;0.940;1" dur="14s" repeatCount="indefinite"/><text x="715.0821452817379" y="531" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f59e0b" text-anchor="start" >$68</text></g>
+<text x="418" y="568" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >Sonnet everywhere, LLM judge, no caching</text>
+<rect x="430" y="552" width="0" height="24" rx="4" fill="#dc2626" fill-opacity="0.85"><animate attributeName="width" values="0;0;520.0;520.0;0" keyTimes="0;0.820;0.860;0.940;1" dur="14s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.860;0.890;0.940;1" dur="14s" repeatCount="indefinite"/><text x="958.0" y="569" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="start" >$128</text></g>
+<text x="550.0" y="596" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#475569" text-anchor="middle" >Sample text only: not for real clinical or regulatory use.</text>
+</svg>

@@ -1,0 +1,41 @@
+{
+  "_about": "Scripted answers for the offline models in infer/ste_agent.py (ScriptedModels). Each sample's drafts show one path of the graph: retry then approve, approve first time, and human review. Edit a sample and the offline models fall back to simple rules; use the live path for real rewrites.",
+  "trial-overview.txt": {
+    "triage": [
+      "clinical trials",
+      "healthy volunteers",
+      "clinical researchers",
+      "vaccine",
+      "randomized controlled trial"
+    ],
+    "drafts": [
+      "Clinical trials are research studies with controls. Doctors and clinical researchers do these studies with healthy volunteers or with people who have a specific disease or condition. They evaluate the safety of a treatment, such as a medicine or a device, and how well it works.",
+      "Clinical trials are research studies with controls. Doctors and clinical researchers do these studies. The studies include healthy volunteers or people with a specific disease or condition. They test the safety of a treatment, such as a medicine, a device or a vaccine. They also test how well the treatment works."
+    ]
+  },
+  "dosing-note.txt": {
+    "triage": [
+      "study drug",
+      "Dr. Patel",
+      "renal function",
+      "Week 4",
+      "Week 12"
+    ],
+    "drafts": [
+      "Give 2.5 mg of the study drug by mouth two times each day, e.g. with breakfast and dinner. Dr. Patel checks renal function at Week 4 and Week 12. Stop the study drug 48 hours before surgery."
+    ]
+  },
+  "consent-notice.txt": {
+    "triage": [
+      "informed consent form",
+      "Section 7",
+      "21 CFR 312.62",
+      "withdraw your consent"
+    ],
+    "drafts": [
+      "Your participation in this study is voluntary. You can stop at any time without penalty or loss of benefits. Data that was collected prior to withdrawal is kept by the study team under federal rules.",
+      "You choose to take part in this study. You can withdraw your consent at any time. You do not lose a benefit and you do not pay a penalty. Section 7 of the informed consent form gives the details. The study keeps the data that it got before you leave, as the federal rules require.",
+      "You choose to take part in this study. You can withdraw your consent at any time, and you will not get a penalty or lose any benefit that you would otherwise be entitled to under Section 7 of the informed consent form. The study keeps the data that it got before you leave, as 21 CFR 312.62 requires."
+    ]
+  }
+}

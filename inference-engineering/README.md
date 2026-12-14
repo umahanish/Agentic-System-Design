@@ -20,6 +20,8 @@ How a model turns a prompt into tokens, what that costs, how to make it fast and
 | 8 | [Concise output with a style rule](lessons/08-concise-output.md) | Measure what output length costs in time, money and capacity; cut it with an STE style rule without losing facts | [Lab 8](labs/README.md#lab-8-concise-output) |
 | 9 | [Token economics](lessons/09-token-economics.md) | Value a task by use case, forecast token demand and its peak, price supply plans, and check the margin a price leaves | [Lab 9](labs/README.md#lab-9-token-economics) |
 
+**Lab 10** puts lessons 7 to 9 to work: a [clinical STE rewriter agent](labs/lab10/README.md) with a small triage model, a larger rewriting model with a cached prompt, a zero-token Python linter and human review. It runs offline with no installs, and on LangGraph and the Claude API when you install them.
+
 Then the [capstone](capstone.md): an inference plan for an agent platform, with a rubric.
 
 ## Run it in two minutes
@@ -33,6 +35,7 @@ python3 lab03_batching.py
 python3 lab07_agent_capacity.py
 python3 lab08_concise_output.py
 python3 lab09_token_economics.py
+python3 lab10_clinical_ste_agent.py  # the agent lab: offline, no key
 python3 check.py lab01               # after you write the exercise
 python3 ../run_all_checks.py         # pre-flight: tests, labs, pictures, links
 ```
@@ -60,16 +63,16 @@ flowchart LR
 | File or folder | Use it for |
 |---|---|
 | [`lessons/`](lessons/) | Nine lessons with animated pictures, Mermaid diagrams, worked numbers and self-check questions |
-| [`labs/`](labs/README.md) | Nine labs, exercises with a checker that names the fix, solutions, tests and the optional real path |
+| [`labs/`](labs/README.md) | Ten labs, exercises with a checker that names the fix, solutions, tests and the optional real path |
 | [`visual-guide.md`](visual-guide.md) | Every picture and diagram in one place, for slides |
 | [`glossary.md`](glossary.md) | Every term, in one line each |
-| [`quiz.md`](quiz.md) | 27 questions with folded answers |
+| [`quiz.md`](quiz.md) | 30 questions with folded answers |
 | [`cheat-sheet.md`](cheat-sheet.md) | Formulas, numbers and decision tables on one page |
 | [`trainer-guide.md`](trainer-guide.md) | Timings for a one-day or two half-day course, talking points and a 5-minute live demo |
 | [`capstone.md`](capstone.md) | The capstone brief and rubric |
 | [`sources.md`](sources.md) | Where every spec and price came from, and when it was checked |
 | [`run_all_checks.py`](run_all_checks.py) | One command that checks everything before you teach |
-| [`prompts/`](prompts/README.md) | Reusable prompt text: the STE style rule for concise output (lesson 8) |
+| [`prompts/`](prompts/README.md) | Reusable prompt text: the STE style rule for concise output (lesson 8) and its clinical addendum (lab 10) |
 | [`tools/`](tools/) | Generators for the pictures and the exercise files |
 
 ## Facts, prices and dates

@@ -1,6 +1,6 @@
 # Quiz
 
-Twenty-seven questions across the nine lessons. Answers are folded under each question.
+Thirty questions across the nine lessons and lab 10. Answers are folded under each question.
 
 ### Lesson 1: How a token is made
 
@@ -100,3 +100,14 @@ Twenty-seven questions across the nine lessons. Answers are folded under each qu
 
 **27.** A seat costs $10 a month and an average task costs $0.0125 in tokens. Why can the product still lose money on some users at a 76% average margin?
 <details><summary>Answer</summary>A seat breaks even at 800 tasks a month, and usage is uneven. Power users who run many times the average number of tasks cost more than their seat. Use a fair-use limit, a price per heavy task, or a price per outcome.</details>
+
+### Lab 10: A clinical STE rewriter agent
+
+**28.** The rewriter's system prompt is 902 tokens and the same on every call. Sonnet 5.5 input costs $2.00 per million tokens and a cache read $0.10. How much does one cache read save, and why is the 88-token triage prompt never cached?
+<details><summary>Answer</summary>902 × (2.00 − 0.10) ÷ 1,000,000 ≈ $0.0017 per call. The triage prompt is below the 512-token minimum cacheable prefix, so the API does not cache it at all. Caching only pays for a long prefix that stays byte-for-byte the same.</details>
+
+**29.** Why does the graph check that each "protected term" from the triage model appears in the source text before the rewriter sees it?
+<details><summary>Answer</summary>A model can list a term that is not there (in the lab, "randomized controlled trial"). If the graph trusted it, the rewriter would be told to keep a term the source never had, and could add a false fact. A plain string check catches this for free.</details>
+
+**30.** Replacing the Python linter with an LLM judge more than doubles the cost and time per document. When is a model or a person still needed?
+<details><summary>Answer</summary>Use code for rules a program can check: terms and numbers kept, banned words, sentence length. A model or a person is still needed to judge meaning, for example whether a rewrite changed what a dose instruction says. That is why the graph ends in human review, not in "approve anyway".</details>

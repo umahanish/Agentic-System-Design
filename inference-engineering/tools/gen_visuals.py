@@ -9,7 +9,7 @@ No third-party dependencies. Run from the repository root:
 
 It reuses the drawing helpers and colour palette from tools/gen_visuals.py and
 tools/gen_course_visuals.py (read-only), so these pictures match the rest of the
-repository. The roofline, quantization, load-curve, agent and cost pictures are
+repository. The roofline, quantization, load-curve, agent, cost and lab 10 pictures are
 computed from the lab engine in inference-engineering/labs/infer, so they change
 when you change the model, GPU or price tables and run this again.
 """
@@ -695,6 +695,77 @@ def token_economics():
     return svg_doc(w, h, "\n".join(body), "Token economics")
 
 
+# ---------------------------------------------------------------------------
+# 15. Lab 10: the clinical STE rewriter agent (computed from the offline run)
+# ---------------------------------------------------------------------------
+
+def glow(x, y, w, h, color, a, b, dur):
+    """The highlight that box() draws, for a second visit to the same box."""
+    vals, kt = pulse_values(0, a, b)
+    return (f'<rect x="{x - 4}" y="{y - 4}" width="{w + 8}" height="{h + 8}" rx="15" fill="{color}" '
+            f'fill-opacity="0.22" stroke="{color}" stroke-width="3" opacity="0">'
+            f'<animate attributeName="opacity" values="{vals}" keyTimes="{kt}" dur="{dur}s" repeatCount="indefinite"/></rect>')
+
+
+def clinical_ste_agent():
+    w, h, dur = 1100, 610, 14
+    from lab10_clinical_ste_agent import DOCS, PLANS, SAMPLES  # noqa: E402
+    from infer import ste_agent as sa  # noqa: E402
+    scripted = sa.ScriptedModels()
+    app = sa.build_graph(sa.Models(scripted, scripted), "mini")
+    runs = {d: sa.run(app, d, (SAMPLES / d).read_text(encoding="utf-8")) for d in DOCS}
+    calls = [c for st in runs.values() for c in st["calls"]]
+    body = header(w, "A clinical rewriter agent as a graph",
+                  "Small model to triage, large model to rewrite, Python to check, a person for the rest. Lab 10 sample run.")
+    y0, bh, bw = 100, 96, 200
+    tx, rx, lx = 50, 330, 650
+    body.append(box(tx, y0, bw, bh, "Triage", "Claude Haiku 5.5\nterms to keep\nprompt too short to cache", C["router"],
+                    highlight=(dur, 0.0, 0.08)))
+    body.append(box(rx, y0, bw, bh, "Rewriter", "Claude Sonnet 5.5\nSTE + clinical rules\nsystem prompt cached", C["agent"],
+                    highlight=(dur, 0.12, 0.19)))
+    body.append(glow(rx, y0, bw, bh, C["agent"], 0.37, 0.46, dur))
+    body.append(box(lx, y0, bw, bh, "Linter", "plain Python, 0 tokens\nterms, numbers, words,\nlength, 80% adherence", C["ok"],
+                    highlight=(dur, 0.24, 0.31)))
+    body.append(glow(lx, y0, bw, bh, C["ok"], 0.52, 0.59, dur))
+    body.append(box(lx, 262, bw, 70, "Human review", "no drafts left, or a refusal", C["human"]))
+    body.append(chip(900, y0 + 30, 150, 36, "END: approved", C["ok"], 14))
+    mid = y0 + bh / 2
+    body += [line(tx + bw + 6, mid, rx - 6, mid), line(rx + bw + 6, mid - 16, lx - 6, mid - 16),
+             line(lx - 6, mid + 22, rx + bw + 6, mid + 22, dashed=True, color=C["bad"]),
+             line(lx + bw + 6, mid, 894, mid), line(lx + bw / 2, y0 + bh + 6, lx + bw / 2, 256)]
+    body.append(t((rx + bw + lx) / 2, y0 + bh + 18, "errors + previous draft", 11, "bold", C["bad"]))
+    body.append(t((rx + bw + lx) / 2, y0 + bh + 32, f"at most {sa.MAX_ATTEMPTS} drafts", 11, "normal", MUTED))
+    body.append(t(lx + bw / 2 + 10, 240, "drafts used up", 11, "normal", MUTED, "start"))
+    segs = [((tx + bw, mid), (rx, mid), 0.05, 0.12, C["router"]),
+            ((rx + bw, mid - 16), (lx, mid - 16), 0.18, 0.24, C["agent"]),
+            ((lx, mid + 22), (rx + bw, mid + 22), 0.31, 0.37, C["bad"]),
+            ((rx + bw, mid - 16), (lx, mid - 16), 0.46, 0.52, C["agent"]),
+            ((lx + bw, mid), (900, mid), 0.59, 0.66, C["ok"])]
+    for (x1, y1), (x2, y2), a, b, col in segs:
+        body.append(packet(x1, y1, x2, y2, a, b, dur, col))
+    trial = runs[DOCS[0]]
+    first_errors = next(c["note"] for c in trial["calls"] if c["node"] == "linter")
+    body.append(fade_group(t(70, 290, "Draft 1: " + first_errors.split(": ", 1)[0], 13, "bold", C["bad"], "start")
+                           + t(70, 310, "missing \"vaccine\", banned \"evaluate\"", 12, "normal", INK, "start"), 0.27, dur))
+    body.append(fade_group(t(70, 334, "Draft 2: approved, adherence 100%", 13, "bold", C["ok"], "start"), 0.55, dur))
+
+    by0 = 380
+    body.append(t(w / 2, by0, "Cost of 10,000 documents like the three samples (USD, Claude API prices checked Dec 14, 2026)",
+                  14, "bold", INK))
+    rows = [(label, sa.what_if(calls, **kw)["usd"] / len(runs) * 10_000) for label, kw in PLANS]
+    top = max(v for _, v in rows)
+    px0, pw = 430, 520
+    cols = [C["ok"], KV, C["router"], C["tool"], C["bad"]]
+    for i, (label, usd) in enumerate(rows):
+        y = by0 + 16 + i * 38
+        a = 0.62 + i * 0.05
+        body.append(t(px0 - 12, y + 20, label, 12, "bold" if i == 0 else "normal", INK, "end"))
+        body.append(hbar(px0, y + 4, max(4, usd / top * pw), 24, cols[i], a, a + 0.04, dur))
+        body.append(fade_group(t(px0 + usd / top * pw + 8, y + 21, f"${usd:,.0f}", 13, "bold", cols[i], "start"), a + 0.04, dur))
+    body.append(t(w / 2, h - 14, "Sample text only: not for real clinical or regulatory use.", 11, "normal", MUTED))
+    return svg_doc(w, h, "\n".join(body), "Clinical STE rewriter agent")
+
+
 PICTURES = {
     "token-generation.svg": token_generation,
     "kv-cache.svg": kv_cache,
@@ -710,6 +781,7 @@ PICTURES = {
     "cost-levers.svg": cost_levers,
     "concise-output.svg": concise_output,
     "token-economics.svg": token_economics,
+    "clinical-ste-agent.svg": clinical_ste_agent,
 }
 
 

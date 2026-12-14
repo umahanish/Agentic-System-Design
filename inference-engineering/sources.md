@@ -17,6 +17,9 @@ Everything below was checked on **December 13, 2026**. Re-check before you use a
 | The STE style rule in `prompts/ste-system-prompt.txt` | Supplied by the repository owner, based on the ASD-STE100 Simplified Technical English standard. The lab's linter is a teaching heuristic, not an ASD-STE100 checker |
 | Claude API prices re-checked for lesson 9 on **December 14, 2026** (unchanged) | [Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) |
 | The four-pillar framing of token economics (utility, demand, supply, monetization) | The introduction of an NVIDIA training course, shared by the repository owner. Lesson 9's text, numbers, diagrams and lab are this module's own |
+| Lab 10: Claude Haiku 5.5 and Sonnet 5.5 prices, structured output with a JSON schema (`output_config.format`), `effort`, server-side fallbacks on refusal, and Sonnet 5.5 and Haiku 5.5 rejecting sampling settings, checked **December 14, 2026** | Claude API documentation and the [Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Lab 10: `StateGraph`, `START`, `END`, conditional edges and reducers | [LangGraph documentation](https://langchain-ai.github.io/langgraph/), tested with langgraph 1.3.3 |
+| Lab 10's clinical word list, prompt addendum and sample texts | Written for this module as teaching material, from a learner's example. Not reviewed by a clinician or a regulatory expert |
 | Llama 3.1 8B and Llama 3.3 70B layers, heads, KV heads and head size | Each model's `config.json` on Hugging Face |
 
 ## What is modelled, not measured
