@@ -18,6 +18,8 @@
 | Speculative speed-up | tokens per pass ÷ (1 + k × draft cost) |
 | Self-hosted $ per 1,000 requests | (GPU $/h × GPUs ÷ 3,600) ÷ (req/s at SLO × utilisation) × 1,000 |
 | Replicas | ceil(peak output tok/s ÷ (replica tok/s at SLO × headroom)) |
+| Agent re-read saved by shorter output | tokens saved per turn × turns × (turns − 1) ÷ 2 |
+| Style rule break-even | rule tokens × input (or cache read) price ÷ output price = output tokens it must save per call |
 
 ## Numbers to remember (checked December 13, 2026)
 
@@ -42,6 +44,7 @@
 | Slow stream | Smaller batch, fp8 weights, speculative decoding (at low load), faster GPU bandwidth |
 | Too few users per GPU | fp8 KV cache, shorter contexts, paged attention, more GPUs |
 | p99 explodes at peak | You are past the knee: add replicas, admission control, rate limits |
+| Answers too long or output cost too high | An STE style rule in the cached system prompt; check facts kept on an eval set; `effort` for thinking tokens |
 | Agent cost too high | Prompt caching on every call, shorter tool results, route easy steps to a smaller model, batch offline work |
 | Prefix cache hit rate low | Remove timestamps or IDs from the top of prompts; session affinity across replicas |
 

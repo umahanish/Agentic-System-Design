@@ -11,7 +11,7 @@ For a trainer teaching IT professionals who build with LLMs. No GPUs or API keys
 
 ## Timings
 
-### One day (6 hours of teaching)
+### One day (about 7 hours of teaching)
 
 | Time | Block | Lesson | Lab | Notes |
 |---|---|---|---|---|
@@ -25,12 +25,13 @@ For a trainer teaching IT professionals who build with LLMs. No GPUs or API keys
 | 4:30 | Metrics and SLOs | 5 | Lab 5 (20 min) | Draw the knee on the board |
 | 5:15 | Serving choices and cost | 6 | Lab 6 (25 min) | Ask for a real GPU quote from the room |
 | 6:00 | Break | | | |
-| 6:15 | Agents at scale | 7 | Lab 7 (30 min) | The capstone briefing at the end |
-| 7:15 | Quiz and wrap-up | | | 15 questions from [quiz.md](quiz.md) |
+| 6:15 | Agents at scale | 7 | Lab 7 (30 min) | |
+| 7:15 | Concise output | 8 | Lab 8 (20 min) | Read the verbose sample aloud, then the STE one. The capstone briefing at the end |
+| 7:55 | Quiz and wrap-up | | | 15 questions from [quiz.md](quiz.md) |
 
 ### Two half days
 
-Day 1: lessons 1 to 4. Day 2: lessons 5 to 7 and the capstone presentations (allow 10 minutes per team).
+Day 1: lessons 1 to 4. Day 2: lessons 5 to 8 and the capstone presentations (allow 10 minutes per team).
 
 ## Five-minute live demo
 
@@ -52,6 +53,7 @@ If you have a local server or the Claude API ready, replace minute 4 with `pytho
 - **"Memory decides how many users fit."** The KV table in lab 2 (198 users at 2K tokens, 3 at 128K) is the most quoted slide of the day.
 - **"Plan on goodput, not tokens per second."** Show lab 5: the highest throughput row is the one where three in four users miss the target.
 - **"Agents re-read everything."** Lab 7's 84% repeat share makes the case for caching and short tool results.
+- **"Output tokens are the expensive ones."** Lab 8: the STE answer keeps all six facts in 65% fewer tokens, and the replica serves twice the requests inside the SLO. Then show the "too short" answer: cheaper still, and wrong. Ask the room to lint one of their own prompts' answers with `--file`.
 
 ## Common questions
 
@@ -62,6 +64,8 @@ If you have a local server or the Claude API ready, replace minute 4 with `pytho
 | Does quantization hurt quality? | fp8 is usually close to bf16; int4 depends on the method and the task. Run your eval set on both. |
 | Why is TGI not recommended? | Its own README says it is in maintenance mode and points to vLLM, SGLang, llama.cpp and MLX (checked December 2026). |
 | What is the one change with the biggest payoff for agents? | Make the prompt prefix stable and cache every call. |
+| Does a style rule like STE hurt quality? | It can drop detail. Measure fact coverage or task success on an eval set before and after. Keep it for prose; code, JSON and tool calls keep their format. |
+| Why not just lower `max_tokens`? | It cuts answers in the middle. A style rule makes the model plan a shorter answer; `max_tokens` is only a safety limit. |
 
 ## Quiz answers
 

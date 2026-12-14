@@ -79,6 +79,20 @@ CASES = {
         ("replicas_needed", (52_083, 4000, 0.7), 19, "Round up peak / (replica tps x headroom); a part replica is a whole one."),
         ("replicas_needed", (2800, 4000, 0.7), 1, "Exactly at headroom needs 1 replica, not 2."),
     ],
+    "lab08": [
+        ("words", ("Check the cache - now.",), 4, "Count only pieces with a letter or digit: any(ch.isalnum() for ch in piece)."),
+        ("words", ("Roll back to v2.1 if p99 > 2 s.",), 8, "Numbers and version strings are words too; only bare marks like > are not."),
+        ("too_long", (20, True), False, "Exactly at the limit is fine: use >, not >=."),
+        ("too_long", (21, True), True, "Procedural sentences have a 20-word limit."),
+        ("too_long", (21, False), False, "Descriptive sentences have a 25-word limit, not 20."),
+        ("adherence", ([False, True, False, False],), 0.75, "1 - (sentences with a violation) / (all sentences)."),
+        ("adherence", ([],), 1.0, "No sentences: return 1.0 instead of dividing by zero."),
+        ("reread_tokens", (100, 8), 2800, "Turn t's output is re-read on turns - t later turns: saved x turns x (turns - 1) / 2."),
+        ("reread_tokens", (100, 1), 0, "With one turn nothing is read again."),
+        ("net_saving_usd", (300, 300, 10.0, 0.10), 0.00297,
+         "Saved output x output price minus instruction x instruction price, all divided by 1e6."),
+        ("net_saving_usd", (10, 300, 10.0, 2.0), -0.0005, "Uncached, a 300-token rule that saves 10 tokens loses money: keep the sign."),
+    ],
 }
 
 
@@ -114,7 +128,7 @@ def check(lab: str, solution: bool = False) -> bool:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Check lab exercises.")
-    p.add_argument("lab", help="lab01 ... lab07, or all")
+    p.add_argument("lab", help="lab01 ... lab08, or all")
     p.add_argument("--solution", action="store_true", help="check the reference solution instead")
     a = p.parse_args(argv)
     labs = sorted(CASES) if a.lab == "all" else [a.lab]
