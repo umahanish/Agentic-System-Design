@@ -106,6 +106,32 @@ CASES = {
         ("break_even_tasks", (10.0, 0.0125), 800, "Divide the seat price by the cost per task."),
         ("break_even_tasks", (10.0, 0.03), 333, "Round down with math.floor: task 334 would already cost more than the seat."),
     ],
+    "lab10": [
+        ("split_sentences", ("Give 2.5 mg daily. Stop before surgery.",), ["Give 2.5 mg daily.", "Stop before surgery."],
+         "A dot inside \"2.5\" has no space after it: split only at [.!?] followed by a space and a capital or digit."),
+        ("split_sentences", ("Dr. Patel checks it, e.g. at Week 4. Then stop.",), ["Dr. Patel checks it, e.g. at Week 4.", "Then stop."],
+         "Do not split after a word in ABBREVIATIONS: compare the last word before the match, in lower case."),
+        ("split_sentences", ("",), [], "Empty text has no sentences: return []."),
+        ("banned_forms", ("administer",), ["administer", "administered", "administering", "administers"],
+         "Add s, ed and ing to the word, and return the forms sorted."),
+        ("banned_forms", ("evaluate",), ["evaluate", "evaluated", "evaluates", "evaluating"],
+         "A word that ends in e adds d (not ed) and drops the e before ing."),
+        ("banned_forms", ("assess",), ["assess", "assessed", "assesses", "assessing"], "A word that ends in s adds es, not s."),
+        ("banned_forms", ("prior to",), ["prior to"], "A phrase with a space has only one form."),
+        ("missing_terms", ("Give the study drug.", ["study drug", "Week 4"]), ["Week 4"], "Return the terms the draft does not contain."),
+        ("missing_terms", ("Give the Study  Drug.", ["study drug"]), [], "Lower-case both and collapse spaces with \" \".join(text.split())."),
+        ("grounded_terms", (["vaccine", "randomized controlled trial", "Vaccine"], "a treatment or vaccine"), ["vaccine"],
+         "Drop terms that are not in the source, and drop a repeat that differs only in case."),
+        ("route_after_linter", ({"status": "approved", "attempts": 3},), "__end__", "Check approval first: an approved last draft ends the graph."),
+        ("route_after_linter", ({"status": "needs_revision", "attempts": 1},), "rewriter", "Drafts left: go back to the rewriter."),
+        ("route_after_linter", ({"status": "needs_revision", "attempts": 3},), "human_review",
+         "3 drafts written with max_attempts 3: no drafts left (use >=, not >)."),
+        ("route_after_linter", ({"status": "needs_revision", "attempts": 2}, 2), "human_review", "Use the max_attempts argument, not a fixed 3."),
+        ("cache_saving_usd", (902, 3, 2.0, 2.5, 0.10), 0.0029766,
+         "Uncached: calls x prefix x input price. Cached: one write plus (calls - 1) reads. Subtract, divide by 1e6."),
+        ("cache_saving_usd", (300, 3, 2.0, 2.5, 0.10), 0.0, "A prefix below min_cacheable is never cached: return 0.0."),
+        ("cache_saving_usd", (902, 1, 2.0, 2.5, 0.10), -0.000451, "One call only writes the cache, which costs more: keep the sign."),
+    ],
 }
 
 
@@ -141,7 +167,7 @@ def check(lab: str, solution: bool = False) -> bool:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Check lab exercises.")
-    p.add_argument("lab", help="lab01 ... lab09, or all")
+    p.add_argument("lab", help="lab01 ... lab10, or all")
     p.add_argument("--solution", action="store_true", help="check the reference solution instead")
     a = p.parse_args(argv)
     labs = sorted(CASES) if a.lab == "all" else [a.lab]

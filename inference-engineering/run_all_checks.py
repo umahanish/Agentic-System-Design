@@ -52,7 +52,7 @@ def unit_tests() -> None:
 
 
 def lab_demos() -> None:
-    for script in sorted(LABS.glob("lab0*_*.py")):
+    for script in sorted(LABS.glob("lab[0-9][0-9]_*.py")):
         t0 = time.time()
         p = subprocess.run([sys.executable, script.name], cwd=LABS, capture_output=True, text=True, timeout=120)
         took = time.time() - t0

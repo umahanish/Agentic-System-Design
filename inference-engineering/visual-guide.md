@@ -82,6 +82,12 @@ Three answers to one question: verbose, STE and too short. Output tokens, time t
 
 The four pillars as one loop: utility, demand, supply and monetization, and one agent task's cost, price and value on a log scale. *Computed from lab 9's example inputs and Claude API list prices, December 14, 2026.* Lesson [9](lessons/09-token-economics.md).
 
+### A clinical STE rewriter agent
+
+![A clinical STE rewriter agent](assets/clinical-ste-agent.svg)
+
+Lab 10's graph: a small model for triage, a larger model with a cached prompt for the rewrite, a zero-token Python linter that sends errors back, and human review. The bars show the monthly cost of five designs for 10,000 documents. *Computed from lab 10's offline run and Claude API list prices, December 14, 2026.* Lab [10](labs/lab10/README.md).
+
 ### Inside an inference server
 
 ![Inside an inference server](assets/serving-stack.svg)

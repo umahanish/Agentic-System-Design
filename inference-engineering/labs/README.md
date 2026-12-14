@@ -1,6 +1,6 @@
 # Inference engineering labs
 
-Nine labs, one per lesson. Each runs on a laptop in under three seconds, with **no GPU, no API key and no installs** beyond Python 3.10 or newer. The labs use a small simulator and calculator in [`infer/`](infer/) that model a GPU serving engine from first principles (memory bandwidth, FLOPs, KV cache, continuous batching). An [optional real path](#optional-real-path) times a live server or the Claude API with the same metrics.
+Ten labs: one per lesson, and lab 10, which builds a small agent from lessons 7 to 9. Each runs on a laptop in under three seconds, with **no GPU, no API key and no installs** beyond Python 3.10 or newer. The labs use a small simulator and calculator in [`infer/`](infer/) that model a GPU serving engine from first principles (memory bandwidth, FLOPs, KV cache, continuous batching). An [optional real path](#optional-real-path) times a live server or the Claude API with the same metrics.
 
 ```bash
 cd inference-engineering/labs
@@ -19,8 +19,9 @@ python3 ../run_all_checks.py           # pre-flight before teaching
 
 | Folder or file | What is in it |
 |---|---|
-| `labNN_*.py` | The nine lab demos |
+| `labNN_*.py` | The ten lab demos |
 | `samples/` | Three sample answers to one question, for lab 8 |
+| `lab10/` | Lab 10's own guide, setup files and sample clinical texts |
 | `exercises/` | Your exercise files, with signatures, docstrings and TODOs |
 | `solutions/` | Reference answers (try first, then compare) |
 | `check.py` | Checks an exercise and names the fix |
@@ -342,6 +343,54 @@ power    3%                         7.69                  18.1        10.0  -81%
 
 ---
 
+## Lab 10: A clinical STE rewriter agent
+
+Lessons: [Inference for agents](../lessons/07-inference-for-agents.md), [Concise output](../lessons/08-concise-output.md) and [Token economics](../lessons/09-token-economics.md). Time: 45 minutes. The full guide, with setup for Windows and macOS, the live Claude path and a local model, is in [`lab10/README.md`](lab10/README.md).
+
+A four-node graph rewrites clinical text in STE: a small model lists the terms to keep, a larger model rewrites, a Python linter checks the draft and sends errors back, and a person takes what still fails after three drafts. The lab measures what each node costs.
+
+**Step 1.** Run `python3 lab10_clinical_ste_agent.py`. It needs no installs and no key: scripted models play the two model nodes.
+
+Expected output (excerpt):
+
+```text
+step  node      model              result
+----  --------  -----------------  -----------------------------------------------------------------------------------------------
+   1  triage    haiku 5.5          4 terms kept, dropped (not in source): randomized controlled trial
+   2  rewriter  sonnet 5.5         draft 1
+   3  linter    python (no model)  2 errors: missing protected term "vaccine": copy it exactly; banned word "evaluate": use "test"
+   4  rewriter  sonnet 5.5         draft 2 with linter feedback
+   5  linter    python (no model)  approved, adherence 100%
+```
+
+✅ **Checkpoint 1.** Why must the graph drop "randomized controlled trial" before the rewriter sees it?
+
+**Step 2.** Read the cost table. The first rewrite writes the 902-token system prompt to the cache and the retry reads it: 4.46 dollars per 1,000 runs for this document.
+
+**Step 3.** Read the three documents: one approved after a retry, one approved at once, one sent to human review after three drafts.
+
+**Step 4.** Read the savings table for 10,000 documents a month:
+
+```text
+plan                                                     usd_per_doc  usd_per_month  model_seconds_per_doc  vs_this_graph
+-------------------------------------------------------  -----------  -------------  ---------------------  -------------
+this graph: Haiku triage, Sonnet rewrite, Python linter       0.0029           28.7                   3.10  100%
+same graph, prompt caching off                                0.0056           55.8                   3.20  194%
+Sonnet for triage too                                         0.0034           34.3                   3.60  119%
+Sonnet as an LLM judge instead of the Python linter           0.0068           68.0                   7.50  237%
+Sonnet everywhere, LLM judge, no caching                       0.013          127.7                   8.10  444%
+```
+
+✅ **Checkpoint 2.** Which choice saves the most: caching, the small triage model or the Python linter? Why?
+
+✅ **Checkpoint 3.** Run `--max-attempts 1` and `--max-attempts 5`. What does each extra draft buy, and what does it cost?
+
+**Variations.** `--engine langgraph` (after `pip install -r lab10/requirements.txt`), `--file my_text.txt`, `--docs 100000`, `--live` (Claude API, a few cents), `--triage local --local-model <name>` (a small model on your machine).
+
+**Exercise.** Write `split_sentences()`, `banned_forms()`, `missing_terms()`, `grounded_terms()`, `route_after_linter()` and `cache_saving_usd()` in `exercises/lab10.py`, then `python3 check.py lab10`.
+
+---
+
 ## Optional real path
 
 Put real numbers next to the simulator's.
@@ -383,4 +432,6 @@ Output tokens include thinking tokens, which the style rule does not shorten. Th
 | `check.py` says `TODO ... is not written yet` | Replace the `raise NotImplementedError` line in that function |
 | Real path: `Connection refused` | The local server is not running, or the URL or port is wrong |
 | Real path: `pip install anthropic` message | Install the SDK, then sign in with `ant auth login` or set `ANTHROPIC_API_KEY` |
+| Lab 10: `LangGraph is not installed` | `pip install -r lab10/requirements.txt`, or leave out `--engine` to use the built-in graph engine |
+| Lab 10: `--triage local needs --local-model` | Give the model name your local server uses, or set `LOCAL_SLM_MODEL` in `lab10/.env` |
 

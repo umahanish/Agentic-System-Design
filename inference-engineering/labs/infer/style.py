@@ -93,6 +93,10 @@ _JOINERS = re.compile(r";|,\s*(?:and|but|so|which|while|because|since|whereas)\b
 
 _LIST_ITEM = re.compile(r"^\s*(?:\d+[.)]|[-*•])\s+")
 _SPLIT = re.compile(r"(?<=[.!?])\s+(?=[\"'(A-Z0-9])")
+# Abbreviations whose full stop does not end a sentence. "Dr. Patel" is one sentence, not two.
+ABBREVIATIONS = ("e.g.", "i.e.", "vs.", "approx.", "dr.", "mr.", "mrs.", "ms.", "prof.", "fig.")
+_ABBREV = re.compile(r"(?<![\w.])(?:" + "|".join(re.escape(a) for a in ABBREVIATIONS) + r")(?=\s)", re.I)
+_HELD_DOT = "\u2024"  # stands in for the dot of an abbreviation while the line is split
 _CODE = re.compile(r"```.*?```", re.S)
 _INLINE_CODE = re.compile(r"`[^`]*`")
 
@@ -154,7 +158,10 @@ def _kind(text: str) -> str:
 
 
 def split_sentences(text: str) -> list[Sentence]:
-    """Split Markdown or plain text into sentences. Each list item counts as its own sentence (or more)."""
+    """Split Markdown or plain text into sentences. Each list item counts as its own sentence (or more).
+
+    A full stop ends a sentence only when a space and a capital letter, digit or quote follow it, so
+    "2.5 mg" stays whole. The dots in ABBREVIATIONS ("e.g.", "Dr.") never end a sentence."""
     text = _CODE.sub(" ", text)
     out = []
     for line in text.splitlines():
@@ -163,8 +170,9 @@ def split_sentences(text: str) -> list[Sentence]:
             continue
         is_item = bool(_LIST_ITEM.match(line))
         line = _LIST_ITEM.sub("", line)
+        line = _ABBREV.sub(lambda m: m.group(0).replace(".", _HELD_DOT), line)
         for part in _SPLIT.split(line):
-            part = part.strip()
+            part = part.replace(_HELD_DOT, ".").strip()
             if count_words(part):
                 out.append(Sentence(part, _kind(part), count_words(part), is_item))
     return out

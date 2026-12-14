@@ -34,6 +34,10 @@ For a trainer teaching IT professionals who build with LLMs. No GPUs or API keys
 
 Day 1: lessons 1 to 4. Day 2: lessons 5 to 9 and the capstone presentations (allow 10 minutes per team).
 
+### Lab 10: the clinical STE agent (45 minutes)
+
+Lab 10 builds one agent from lessons 7 to 9. In the one-day course, run it instead of the quiz block or as homework. In two half days, run it on day 2 after lab 9. It needs no installs; if the room has internet and Python packages, show `--engine langgraph` too. Say at the start that the clinical texts are sample teaching text, not for real patient or regulatory use.
+
 ## Five-minute live demo
 
 Goal: in five minutes, show that the first token and the rest of the answer are different problems, and that batching and caching change everything.
@@ -56,6 +60,7 @@ If you have a local server or the Claude API ready, replace minute 4 with `pytho
 - **"Agents re-read everything."** Lab 7's 84% repeat share makes the case for caching and short tool results.
 - **"Output tokens are the expensive ones."** Lab 8: the STE answer keeps all six facts in 65% fewer tokens, and the replica serves twice the requests inside the SLO. Then show the "too short" answer: cheaper still, and wrong. Ask the room to lint one of their own prompts' answers with `--file`.
 - **"The same product loses money or makes 76%."** Lab 9: only the supply plan changes, and the margin goes from −7% to 76%. Then show the power users at −81%: a flat seat price hides them. Ask each team which of their use cases has the lowest value per million tokens.
+- **"Put the cheap check where the loop turns."** Lab 10: the Python linter costs zero tokens and under a millisecond, and replacing it with an LLM judge more than doubles the cost and time per document. Then show the consent notice going to a person after three drafts: a loop needs a way out that is not "approve anyway".
 
 ## Common questions
 
@@ -70,6 +75,31 @@ If you have a local server or the Claude API ready, replace minute 4 with `pytho
 | Why not just lower `max_tokens`? | It cuts answers in the middle. A style rule makes the model plan a shorter answer; `max_tokens` is only a safety limit. |
 | Where do the values per task in lab 9 come from? | They are example inputs. Use your own: minutes saved × loaded cost, a ticket deflected, revenue per order. Success rates come from your evals. |
 | Is token cost the whole cost of an AI product? | No. Lab 9's margin is after tokens only. Add hosting, support, evals, people and sales before you set a price. |
+| Why does lab 10 use two Claude models? | Triage only lists terms: Haiku 5.5 does it for a fraction of the price. The rewrite must keep the meaning: pay for Sonnet 5.5 there only. Step 4 prices both choices. |
+| Why does the linter not ask a model whether the rewrite is right? | For rules a program can check (terms kept, numbers kept, banned words, sentence length), Python is free, fast and the same every time. A model or a person still has to judge meaning: that is what human review is for. |
+| Can we use lab 10 on real patient leaflets? | No. The word lists, prompts and samples are teaching material. Real clinical text needs a qualified reviewer and your own regulatory process. |
+
+## Lab 10 teaching moments
+
+Lab 10 started as a LangGraph script that a learner got from a chat assistant. It looked finished and ran, but it had the bugs below. Show one or two in class and ask the room to find them before you show the fix: it teaches students to review AI-written agent code, not only to run it.
+
+| In the original script | What goes wrong | The fix in lab 10 | Ask the room |
+|---|---|---|---|
+| `retry_count` is raised, then checked with `>= 2`, under the comment "Max 2 retries" | It allows one retry, not two | Count drafts in `attempts`, with `MAX_ATTEMPTS = 3` | Trace the counter by hand for three bad drafts |
+| `return "__end__"`, and a `"failed"` status no route names | Magic strings break when the library changes; a status nobody routes on is a dead end | Import `END`; four statuses in a `Literal` | What happens to a document in state `"failed"`? |
+| `re.split(r"[.!?]+", text)` | "2.5 mg", "e.g." and "Dr. Patel" each end a "sentence": 7 pieces instead of 3 | Lab 8's splitter, which now skips decimals and common abbreviations | Run step 3 and compare the counts |
+| The linter checks style only | A draft that drops "vaccine" or "Phase III" is approved | The linter blocks a missing protected term or number | Which is worse: a long sentence or a lost drug name? |
+| Triage terms are trusted as they come | A term the model made up becomes "protected" and forces the rewriter to add it | `grounded_terms()` keeps only terms found in the source | Why is this a hallucination you can catch for free? |
+| `\butilize\b` matches one form | "administered", "assessed" and "evaluating" pass | Match every form of each banned word | |
+| "efficacy" must become "effectiveness" | In trials these mean different things (ideal conditions vs real use) | Removed; the addendum says to keep the word | Why must a style rule never change meaning? |
+| The prompt asks for 80% adherence, the linter demands 100% | The model is retried for sentences the prompt allowed: wasted tokens | One threshold, 80%, in both | What does a mismatch cost per 10,000 documents? |
+| `return {**state, ...}` in every node | With a list reducer, the whole list is added again on each step | Nodes return only the keys they change | |
+| The retry gets the errors but not the previous draft | It starts from scratch and can make new mistakes | The user prompt carries the previous draft and the errors | |
+| Clients are created at import time | Importing the file needs a server and a key; tests cannot run | Clients are made only for `--live` | |
+| `temperature=0.1` on the newest model | Claude Sonnet 5.5 and Haiku 5.5 reject sampling settings with an error | Use `effort` and the linter | |
+| "Placed first for caching" on a 150-token prompt | Below the 512-token minimum, nothing is cached | A stable 900-token system prompt with `cache_control` | Run step 2: where is `cache_read`? |
+| The local model is asked for JSON with no fallback | Many local servers reject `response_format` or wrap JSON in code fences | Retry without JSON mode and read the first JSON object | |
+| gpt-4o and Claude 3.7 Sonnet | Older models at older prices | Current Claude models; prices in `infer/costs.py` with the date checked | |
 
 ## Quiz answers
 

@@ -1,0 +1,9 @@
+# Lab 10 runs offline with the Python standard library only (Python 3.10 or newer).
+# Install these only for the optional parts of the lab:
+#
+#   langgraph   runs the same graph on LangGraph instead of the built-in MiniGraph
+#   anthropic   the live path on the Claude API (--live); needs credentials
+#
+# The local small-model path (--triage local) needs no package: it uses urllib.
+langgraph>=1.0
+anthropic>=2.20

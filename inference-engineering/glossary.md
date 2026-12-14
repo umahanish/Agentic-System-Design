@@ -21,9 +21,13 @@
 | **Goodput** | Requests per second that met both the TTFT and the TPOT target. Plan capacity on it. |
 | **GQA (grouped-query attention)** | Several query heads share one key/value head, shrinking the KV cache. |
 | **Gross margin** | (revenue − cost) ÷ revenue. Lesson 9 uses it after token cost only. |
+| **Grounding (of extracted terms)** | Keeping only the items a model extracted that really appear in the source text. Lab 10 drops a term the triage model made up. |
+| **Human in the loop** | A step where a person decides, used when automatic checks still fail or a model refuses. Lab 10 sends a document to human review after three drafts. |
 | **ITL (inter-token latency)** | Each gap between two streamed tokens. Spikes are felt as stutter. |
 | **Knee** | The load above which latency percentiles break the SLO. |
 | **KV cache** | Stored key and value vectors of earlier tokens, so attention does not recompute them. |
+| **LangGraph** | A Python library for agents built as a state graph: nodes are functions, edges and conditional edges decide which node runs next. Lab 10 runs on it, or on a small standard-library engine with the same calls. |
+| **LLM judge** | A model call that grades another model's output. It costs tokens and time on every check; use code for rules a program can check. |
 | **Memory-bound** | Limited by how fast the GPU reads memory. Decode is memory-bound. |
 | **MBU, MFU** | Model bandwidth utilisation and model FLOPs utilisation: the share of peak bandwidth or maths a step actually uses. |
 | **MLA (multi-head latent attention)** | An attention design that stores a compressed latent instead of full K and V, shrinking the KV cache. |
@@ -38,12 +42,14 @@
 | **Prompt caching** | The Claude API's prefix cache: cached reads cost a fraction of the input price, writes cost a little more. |
 | **Quantization** | Storing numbers in fewer bits to save memory and bandwidth, at some risk to quality. |
 | **RadixAttention** | SGLang's prefix cache, organised as a radix tree shared by all requests. |
+| **Reducer (graph state)** | A rule for merging a node's update into a state key, such as adding to a list instead of replacing it. |
 | **Ridge point** | Peak FLOPs ÷ memory bandwidth. Work below it is memory-bound, above it compute-bound. |
 | **Roofline** | A chart of attainable performance against arithmetic intensity, capped by bandwidth and by peak maths. |
 | **Session affinity** | Sending all calls of one conversation or agent task to the same replica so its prefix cache stays warm. |
 | **SLO** | Service level objective: a target such as "p99 TTFT under 1 second". |
 | **Simplified Technical English (STE)** | ASD-STE100, a writing standard from aerospace manuals: short sentences, one idea each, active voice, simple words. Used in lesson 8 as a style rule for shorter output. |
 | **Speculative decoding** | A draft proposes several tokens and the target model verifies them in one pass, keeping the agreed run. |
+| **State graph** | An agent design where shared state moves through nodes, and a routing function on each edge reads the state to pick the next node. |
 | **Style rule** | An instruction in the system prompt that sets how the model writes, such as the STE rule. It costs input tokens on every call, so keep it in the cached prefix. |
 | **Tensor parallelism** | Splitting each layer's weights across GPUs so a model that does not fit on one GPU can run, and run faster. |
 | **Token demand** | How many tokens a product needs a day and per second at the peak, from users, sessions, tasks and tokens per task. |
