@@ -347,47 +347,56 @@ power    3%                         7.69                  18.1        10.0  -81%
 
 Lessons: [Inference for agents](../lessons/07-inference-for-agents.md), [Concise output](../lessons/08-concise-output.md) and [Token economics](../lessons/09-token-economics.md). Time: 45 minutes. The full guide, with setup for Windows and macOS, the live Claude path and a local model, is in [`lab10/README.md`](lab10/README.md).
 
-A four-node graph rewrites clinical text in STE: a small model lists the terms to keep, a larger model rewrites, a Python linter checks the draft and sends errors back, and a person takes what still fails after three drafts. The lab measures what each node costs.
+A four-node graph rewrites clinical text in STE: a small model lists the terms to keep, a larger model rewrites, a Python linter checks the draft and sends errors back, a reasoning model audits the meaning of a draft that passed, and a person takes what still fails after three drafts or fails the audit. The lab measures what each node costs, with its TTFT and TPOT.
 
-**Step 1.** Run `python3 lab10_clinical_ste_agent.py`. It needs no installs and no key: scripted models play the two model nodes.
+The demo follows six steps: 1 model configuration (TTFT and TPOT), 2 graph state and structured schemas, 3 graph nodes, 4 routing edges (the circuit breaker: at most 2 retries), 5 compile the graph, 6 test run. For a class, run it with `--pause` to stop before each step; the [classroom demo](lab10/README.md#classroom-demo-10-minutes) says what to show at each one.
 
-Expected output (excerpt):
+**Steps 1 to 5.** Run `python3 lab10_clinical_ste_agent.py` (or `--pause`). It needs no installs and no key: scripted models play the three model nodes. Read the model table (Step 1), the state and schemas (Step 2), the nodes (Step 3), the edges with the circuit breaker (Step 4) and the compiled graph (Step 5).
+
+**Step 6a.** One document through the graph. Expected output (excerpt):
 
 ```text
-step  node      model              result
-----  --------  -----------------  -----------------------------------------------------------------------------------------------
-   1  triage    haiku 5.5          4 terms kept, dropped (not in source): randomized controlled trial
-   2  rewriter  sonnet 5.5         draft 1
-   3  linter    python (no model)  2 errors: missing protected term "vaccine": copy it exactly; banned word "evaluate": use "test"
-   4  rewriter  sonnet 5.5         draft 2 with linter feedback
-   5  linter    python (no model)  approved, adherence 100%
+step  node      model              ttft_ms  tpot_ms  total_ms  next      result
+----  --------  -----------------  -------  -------  --------  --------  --------------------------------------------------------------------------------
+   1  triage    haiku 5.5          203      5.6      381       rewriter  4 terms kept, 1 to replace, dropped (not in source): randomized controlled trial
+   2  rewriter  sonnet 5.5         500      14.3     1,500     linter    draft 1
+   3  linter    python (no model)  -        -        1.5       rewriter  2 errors: missing protected term "vaccine": copy it exactly; banned word "eva...
+   4  rewriter  sonnet 5.5         461      14.3     1,575     linter    draft 2 (retry 1 of 2) with linter feedback
+   5  linter    python (no model)  -        -        1.2       audit     passed, adherence 100%
+   6  audit     opus 5.5           7,544    22.2     7,722     END       passed: the rewrite means the same as the source
 ```
+
+The linter's milliseconds are measured on your machine, so they differ a little.
 
 ✅ **Checkpoint 1.** Why must the graph drop "randomized controlled trial" before the rewriter sees it?
 
-**Step 2.** Read the cost table. The first rewrite writes the 902-token system prompt to the cache and the retry reads it: 4.46 dollars per 1,000 runs for this document.
+**Step 6b.** Read the cost table. The first rewrite writes the 902-token system prompt to the cache and the retry reads it. The audit is most of the cost: 10.8 of the 15.3 dollars per 1,000 runs for this document.
 
-**Step 3.** Read the three documents: one approved after a retry, one approved at once, one sent to human review after three drafts.
+**Step 6c.** Read the four documents: one approved after a retry, one approved at once, one sent to human review after three drafts (the circuit breaker), and one that passes the linter but fails the audit because "before the blood draw" became "after".
 
-**Step 4.** Read the savings table for 10,000 documents a month:
+**Step 6d.** Read the savings table for 10,000 documents a month:
 
 ```text
-plan                                                     usd_per_doc  usd_per_month  model_seconds_per_doc  vs_this_graph
--------------------------------------------------------  -----------  -------------  ---------------------  -------------
-this graph: Haiku triage, Sonnet rewrite, Python linter       0.0029           28.7                   3.10  100%
-same graph, prompt caching off                                0.0056           55.8                   3.20  194%
-Sonnet for triage too                                         0.0034           34.3                   3.60  119%
-Sonnet as an LLM judge instead of the Python linter           0.0068           68.0                   7.50  237%
-Sonnet everywhere, LLM judge, no caching                       0.013          127.7                   8.10  444%
+plan                                                                 usd_per_doc  usd_per_month  model_seconds_per_doc  vs_this_graph
+-------------------------------------------------------------------  -----------  -------------  ---------------------  -------------
+this graph: Haiku triage, Sonnet rewrite, Python linter, Opus audit       0.0087           86.9                   8.70  100%
+same graph, prompt caching off                                             0.012          124.9                   8.80  144%
+Sonnet for triage too                                                     0.0092           92.1                   9.20  106%
+Sonnet as an LLM judge instead of the Python linter                        0.012          120.0                   12.6  138%
+Sonnet everywhere, LLM judge, no caching                                   0.019          187.7                   13.2  216%
+Opus 5.5 everywhere, LLM judge, no caching                                 0.030          298.5                   17.6  343%
+no audit node (the graph before the audit was added)                      0.0023           23.4                   2.70  27%
 ```
 
 ✅ **Checkpoint 2.** Which choice saves the most: caching, the small triage model or the Python linter? Why?
 
 ✅ **Checkpoint 3.** Run `--max-attempts 1` and `--max-attempts 5`. What does each extra draft buy, and what does it cost?
 
-**Variations.** `--engine langgraph` (after `pip install -r lab10/requirements.txt`), `--file my_text.txt`, `--docs 100000`, `--live` (Claude API, a few cents), `--triage local --local-model <name>` (a small model on your machine).
+✅ **Checkpoint 4.** Run `--no-audit`. Which document is now approved that should not be, and why does the audit run after the linter rather than before it?
 
-**Exercise.** Write `split_sentences()`, `banned_forms()`, `missing_terms()`, `grounded_terms()`, `route_after_linter()` and `cache_saving_usd()` in `exercises/lab10.py`, then `python3 check.py lab10`.
+**Variations.** `--pause` (classroom demo), `--no-audit` (the graph before the audit was added), `--engine langgraph` (after `pip install -r lab10/requirements.txt`), `--file my_text.txt`, `--docs 100000`, `--live` (Claude API, a few cents), `--triage local --local-model <name>` (a small model on your machine), `--grammar local` (the same small model also checks for passive verbs).
+
+**Exercise.** Write `split_sentences()`, `banned_forms()`, `missing_terms()`, `grounded_terms()`, `route_after_linter()` and `cache_saving_usd()` in `exercises/lab10.py`, then `python3 check.py lab10`. `route_after_linter()` is the circuit breaker, and it also sends a draft that passed to the audit.
 
 ---
 

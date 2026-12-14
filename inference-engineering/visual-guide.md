@@ -88,6 +88,12 @@ The four pillars as one loop: utility, demand, supply and monetization, and one 
 
 Lab 10's graph: a small model for triage, a larger model with a cached prompt for the rewrite, a zero-token Python linter that sends errors back, and human review. The bars show the monthly cost of five designs for 10,000 documents. *Computed from lab 10's offline run and Claude API list prices, December 14, 2026.* Lab [10](labs/lab10/README.md).
 
+### Lab 10 in six steps
+
+![Lab 10 in six steps: four nodes with TTFT and TPOT, the circuit breaker, and the cost of each node](assets/clinical-ste-six-steps.svg)
+
+The same agent with the audit node, as the lab's six steps teach it: triage, rewriter, linter and audit, each with its TTFT and TPOT, the retry loop with its circuit breaker after 2 retries, and how the bill splits by node (the audit is about three quarters of it). *Computed from lab 10's offline run and Claude API list prices, December 14, 2026; times are simulated.* Lab [10](labs/lab10/README.md).
+
 ### Inside an inference server
 
 ![Inside an inference server](assets/serving-stack.svg)

@@ -1,5 +1,5 @@
 {
-  "_about": "Scripted answers for the offline models in infer/ste_agent.py (ScriptedModels). Each sample's drafts show one path of the graph: retry then approve, approve first time, and human review. Edit a sample and the offline models fall back to simple rules; use the live path for real rewrites.",
+  "_about": "Scripted answers for the offline models in infer/ste_agent.py (ScriptedModels). Each sample's drafts show one path of the graph: retry then approve, approve first time, human review when the retries run out (the circuit breaker), and an audit that catches a change in meaning that the linter cannot see. A sample with no \"audit\" entry passes the audit. Edit a sample and the offline models fall back to simple rules; use the live path for real rewrites.",
   "trial-overview.txt": {
     "triage": [
       "clinical trials",
@@ -37,5 +37,22 @@
       "You choose to take part in this study. You can withdraw your consent at any time. You do not lose a benefit and you do not pay a penalty. Section 7 of the informed consent form gives the details. The study keeps the data that it got before you leave, as the federal rules require.",
       "You choose to take part in this study. You can withdraw your consent at any time, and you will not get a penalty or lose any benefit that you would otherwise be entitled to under Section 7 of the informed consent form. The study keeps the data that it got before you leave, as 21 CFR 312.62 requires."
     ]
+  },
+  "fasting-note.txt": {
+    "triage": [
+      "blood draw",
+      "Day 1",
+      "vaccine",
+      "participant"
+    ],
+    "drafts": [
+      "Do not eat for 8 hours after the blood draw on Day 1. Do not give the vaccine to a participant who has a fever on that day."
+    ],
+    "audit": {
+      "passed": false,
+      "findings": [
+        "Item 3 (timing and order): the source says \"fast for 8 hours prior to the blood draw\", the rewrite says \"Do not eat for 8 hours after the blood draw\". The fast comes before the blood draw in the source and after it in the rewrite."
+      ]
+    }
   }
 }

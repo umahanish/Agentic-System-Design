@@ -1,4 +1,5 @@
-"""Exercise for lab 10: a clinical STE rewriter agent. The zero-token checks, the retry router and the prompt-cache saving."""
+"""Exercise for lab 10: a clinical STE rewriter agent. The zero-token checks, the retry router (circuit breaker) and the
+prompt-cache saving."""
 
 import re
 
@@ -35,9 +36,10 @@ def grounded_terms(terms: list[str], source: str) -> list[str]:
 
 
 def route_after_linter(state: dict, max_attempts: int = 3) -> str:
-    """Where the graph goes after the linter. state has "status" and "attempts" (drafts written so far).
-    Approved -> END (the string "__end__"), even on the last draft. Not approved: "rewriter" while
-    attempts < max_attempts, else "human_review"."""
+    """Where the graph goes after the linter: the circuit breaker. state has "status" and "attempts" (drafts
+    written so far). "approved" -> END (the string "__end__"), even on the last draft. "passed_linter" -> "audit"
+    (the graph with an audit node), even on the last draft. Not passed: "rewriter" while attempts < max_attempts
+    (retries left), else "human_review" (the breaker opens)."""
     raise NotImplementedError("TODO: write route_after_linter()")
 
 

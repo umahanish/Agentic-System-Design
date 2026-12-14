@@ -58,6 +58,8 @@
 | Margin too low | Caching, routing, Batch and shorter output first; then a fair-use limit or a price per heavy task |
 | A few users cost more than their seat | Compute break-even tasks per seat; add a usage limit or a usage price |
 | An agent loop retries too often or costs too much | Check rules with code (zero tokens), give the retry its previous draft and the exact errors, keep one threshold in prompt and checker, cap the drafts and hand the rest to a person (lab 10) |
+| Slow first token from a reasoning model | Hidden thinking counts toward TTFT: run that model once, at the end, after cheap checks; lower `effort` if quality holds |
+| An agent loop could run for ever | A circuit breaker: count the retries (lab 10 allows 2), then hand the work to a person |
 | Unsure which model to use for a use case | Compare value minus token cost, with success rates from your evals |
 
 ## API or self-hosted
