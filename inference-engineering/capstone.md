@@ -12,6 +12,8 @@ Write a two-page inference plan and a 10-minute presentation that answers:
 4. **Speed-ups.** Which of quantization, speculative decoding and prefix caching would you turn on, and what would you measure to prove each one helps? (Lab 4.)
 5. **Recommendation.** API, self-hosted or a mix (for example: API for the hard steps, a small self-hosted model for classification). Include the risks and how you would load-test before launch. (Lesson 5.)
 
+6. **Stretch (not graded): token economics.** Give each kind of task a value, forecast demand for the next six months, and say what seat or usage price keeps a 70% gross margin after tokens, including for the heaviest users. (Lab 9.)
+
 Every number must come with the command that produced it, for example `python3 lab07_agent_capacity.py --prefix 8000 --turns 10 --tool-result 1500 --output 300 --requests-per-day 50000 --peak 4`.
 
 ## Deliverables

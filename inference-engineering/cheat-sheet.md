@@ -20,6 +20,14 @@
 | Replicas | ceil(peak output tok/s ÷ (replica tok/s at SLO × headroom)) |
 | Agent re-read saved by shorter output | tokens saved per turn × turns × (turns − 1) ÷ 2 |
 | Style rule break-even | rule tokens × input (or cache read) price ÷ output price = output tokens it must save per call |
+| Value per task (utility) | success rate × value of one successful task |
+| Value per million tokens | value per task ÷ tokens per task × 1,000,000 |
+| Tokens a day (demand) | users × sessions per user × tasks per session × tokens per task × (1 + retry rate) |
+| Peak tokens per second | tokens a day ÷ 86,400 × peak-to-average ratio |
+| Blended $ per million tokens (supply) | supply cost a month ÷ tokens a month × 1,000,000 |
+| Gross margin (monetization) | (revenue − token cost) ÷ revenue |
+| Price for a target margin | cost per task ÷ (1 − target margin) |
+| Break-even tasks per seat | seat price ÷ cost per task, rounded down |
 
 ## Numbers to remember (checked December 13, 2026)
 
@@ -47,6 +55,9 @@
 | Answers too long or output cost too high | An STE style rule in the cached system prompt; check facts kept on an eval set; `effort` for thinking tokens |
 | Agent cost too high | Prompt caching on every call, shorter tool results, route easy steps to a smaller model, batch offline work |
 | Prefix cache hit rate low | Remove timestamps or IDs from the top of prompts; session affinity across replicas |
+| Margin too low | Caching, routing, Batch and shorter output first; then a fair-use limit or a price per heavy task |
+| A few users cost more than their seat | Compute break-even tasks per seat; add a usage limit or a usage price |
+| Unsure which model to use for a use case | Compare value minus token cost, with success rates from your evals |
 
 ## API or self-hosted
 

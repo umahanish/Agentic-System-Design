@@ -68,7 +68,7 @@ replicas = ceil(output tokens per second at peak ÷ (replica output tokens per s
 
 Lab 7 runs the simulator with agent-shaped requests to find the replica's throughput inside the SLO, then sizes the fleet. With the defaults (100,000 tasks a day, peak 3× average), it suggests about 13 H100 replicas of Llama 3.1 8B before headroom. Long agent contexts cut a replica's goodput to a fraction of what short chat traffic gets.
 
-For the API side of the same question (requests a day, rate limits, cost per scenario), use the repository's [capacity calculator](../../tools/capacity_calculator.py) and [Scaling to 1 million requests a day](../../00-reference-architecture/04-scaling-to-1m-requests.md).
+To forecast demand from users and sessions, and to turn the cost into a price and a margin, see [lesson 9](09-token-economics.md). For the API side of the same question (requests a day, rate limits, cost per scenario), use the repository's [capacity calculator](../../tools/capacity_calculator.py) and [Scaling to 1 million requests a day](../../00-reference-architecture/04-scaling-to-1m-requests.md).
 
 ## The serving stack behind an agent platform
 

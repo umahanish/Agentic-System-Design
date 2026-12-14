@@ -7,11 +7,11 @@ For a trainer teaching IT professionals who build with LLMs. No GPUs or API keys
 1. Run the pre-flight from the repository root: `python3 inference-engineering/run_all_checks.py`. Every line should say `PASS`.
 2. Open the [visual guide](visual-guide.md) in a browser. The pictures animate on GitHub and in any browser.
 3. Optional: for the real-path demo, start a local server (Ollama or llama.cpp on a laptop is enough), or sign in to the Claude API with `ant auth login` (the demo costs a few cents).
-4. Check the prices in [sources.md](sources.md) are still current if the date is well past December 13, 2026.
+4. Check the prices in [sources.md](sources.md) are still current if the date is well past December 14, 2026.
 
 ## Timings
 
-### One day (about 7 hours of teaching)
+### One day (about 8 hours of teaching)
 
 | Time | Block | Lesson | Lab | Notes |
 |---|---|---|---|---|
@@ -26,12 +26,13 @@ For a trainer teaching IT professionals who build with LLMs. No GPUs or API keys
 | 5:15 | Serving choices and cost | 6 | Lab 6 (25 min) | Ask for a real GPU quote from the room |
 | 6:00 | Break | | | |
 | 6:15 | Agents at scale | 7 | Lab 7 (30 min) | |
-| 7:15 | Concise output | 8 | Lab 8 (20 min) | Read the verbose sample aloud, then the STE one. The capstone briefing at the end |
-| 7:55 | Quiz and wrap-up | | | 15 questions from [quiz.md](quiz.md) |
+| 7:15 | Concise output | 8 | Lab 8 (20 min) | Read the verbose sample aloud, then the STE one |
+| 7:55 | Token economics | 9 | Lab 9 (25 min) | Draw the four pillars as a loop on the board. The capstone briefing at the end |
+| 8:45 | Quiz and wrap-up | | | 15 questions from [quiz.md](quiz.md) |
 
 ### Two half days
 
-Day 1: lessons 1 to 4. Day 2: lessons 5 to 8 and the capstone presentations (allow 10 minutes per team).
+Day 1: lessons 1 to 4. Day 2: lessons 5 to 9 and the capstone presentations (allow 10 minutes per team).
 
 ## Five-minute live demo
 
@@ -54,6 +55,7 @@ If you have a local server or the Claude API ready, replace minute 4 with `pytho
 - **"Plan on goodput, not tokens per second."** Show lab 5: the highest throughput row is the one where three in four users miss the target.
 - **"Agents re-read everything."** Lab 7's 84% repeat share makes the case for caching and short tool results.
 - **"Output tokens are the expensive ones."** Lab 8: the STE answer keeps all six facts in 65% fewer tokens, and the replica serves twice the requests inside the SLO. Then show the "too short" answer: cheaper still, and wrong. Ask the room to lint one of their own prompts' answers with `--file`.
+- **"The same product loses money or makes 76%."** Lab 9: only the supply plan changes, and the margin goes from −7% to 76%. Then show the power users at −81%: a flat seat price hides them. Ask each team which of their use cases has the lowest value per million tokens.
 
 ## Common questions
 
@@ -66,6 +68,8 @@ If you have a local server or the Claude API ready, replace minute 4 with `pytho
 | What is the one change with the biggest payoff for agents? | Make the prompt prefix stable and cache every call. |
 | Does a style rule like STE hurt quality? | It can drop detail. Measure fact coverage or task success on an eval set before and after. Keep it for prose; code, JSON and tool calls keep their format. |
 | Why not just lower `max_tokens`? | It cuts answers in the middle. A style rule makes the model plan a shorter answer; `max_tokens` is only a safety limit. |
+| Where do the values per task in lab 9 come from? | They are example inputs. Use your own: minutes saved × loaded cost, a ticket deflected, revenue per order. Success rates come from your evals. |
+| Is token cost the whole cost of an AI product? | No. Lab 9's margin is after tokens only. Add hosting, support, evals, people and sales before you set a price. |
 
 ## Quiz answers
 

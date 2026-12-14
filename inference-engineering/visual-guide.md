@@ -76,6 +76,12 @@ An agent re-reads its history every turn; most input is a repeat. *Computed.* Le
 
 Three answers to one question: verbose, STE and too short. Output tokens, time to write, output cost and facts kept. *Computed from lab 8's samples and Claude API list prices, December 14, 2026.* Lesson [8](lessons/08-concise-output.md).
 
+### Token economics
+
+![Token economics](assets/token-economics.svg)
+
+The four pillars as one loop: utility, demand, supply and monetization, and one agent task's cost, price and value on a log scale. *Computed from lab 9's example inputs and Claude API list prices, December 14, 2026.* Lesson [9](lessons/09-token-economics.md).
+
 ### Inside an inference server
 
 ![Inside an inference server](assets/serving-stack.svg)
@@ -156,6 +162,16 @@ flowchart LR
     O --> C[Lower output cost]
     O --> K[KV slot free sooner:<br/>more req/s in the SLO]
     O --> A[Less re-read input<br/>on later agent turns]
+```
+
+### Token economics as a loop
+
+```mermaid
+flowchart LR
+    U[Users] -- "4 Monetization:<br/>revenue and margin" --> P[Your AI product]
+    P -- "1 Utility:<br/>value per task" --> U
+    P -- "2 Demand:<br/>tokens a day, peak rate" --> S[Token supply]
+    S -- "3 Supply:<br/>availability and cost" --> P
 ```
 
 ## Regenerate the pictures
