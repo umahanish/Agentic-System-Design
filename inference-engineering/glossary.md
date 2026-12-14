@@ -9,6 +9,7 @@
 | **Block (KV block)** | A fixed-size chunk of KV cache, 16 tokens by default in vLLM. The unit paged attention hands out. |
 | **Block table** | The map from a sequence to the physical KV blocks that hold it. |
 | **Chargeback** | Billing internal teams for the tokens their use cases use, from the same numbers as a price. |
+| **Circuit breaker (agent loop)** | A rule that stops a retry loop after a set number of tries and hands the work to a person or a fallback, so a model that keeps failing cannot loop and spend. Lab 10 allows 2 retries (3 drafts), then sends the text to human review. |
 | **Chunked prefill** | Splitting a long prefill into pieces that are mixed into decode steps, so streams keep flowing. |
 | **Compute-bound** | Limited by how fast the GPU does maths. Prefill is usually compute-bound. |
 | **Continuous batching** | Re-forming the batch at every step: finished sequences leave, waiting ones join. Also called iteration-level or in-flight batching. |
@@ -22,6 +23,7 @@
 | **GQA (grouped-query attention)** | Several query heads share one key/value head, shrinking the KV cache. |
 | **Gross margin** | (revenue − cost) ÷ revenue. Lesson 9 uses it after token cost only. |
 | **Grounding (of extracted terms)** | Keeping only the items a model extracted that really appear in the source text. Lab 10 drops a term the triage model made up. |
+| **Hidden thinking** | Reasoning a model does before it answers, billed as output tokens but not shown. It happens before the first visible token, so it adds to TTFT. Lab 10's Opus 5.5 audit thinks first, so its TTFT is seconds while its TPOT is close to the rewriter's. |
 | **Human in the loop** | A step where a person decides, used when automatic checks still fail or a model refuses. Lab 10 sends a document to human review after three drafts. |
 | **ITL (inter-token latency)** | Each gap between two streamed tokens. Spikes are felt as stutter. |
 | **Knee** | The load above which latency percentiles break the SLO. |

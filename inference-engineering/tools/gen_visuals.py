@@ -709,11 +709,21 @@ def glow(x, y, w, h, color, a, b, dur):
 
 def clinical_ste_agent():
     w, h, dur = 1100, 610, 14
-    from lab10_clinical_ste_agent import DOCS, PLANS, SAMPLES  # noqa: E402
+    from lab10_clinical_ste_agent import DOCS, SAMPLES  # noqa: E402
     from infer import ste_agent as sa  # noqa: E402
+    # This picture shows the first version of the graph (no audit node) and its three samples and five plans.
+    # clinical_ste_six_steps() below draws the full graph with the audit node.
+    plans = [
+        ("this graph: Haiku triage, Sonnet rewrite, Python linter", {}),
+        ("same graph, prompt caching off", {"cache": False}),
+        ("Sonnet for triage too", {"triage_model": sa.REWRITE_MODEL}),
+        ("Sonnet as an LLM judge instead of the Python linter", {"judge_model": sa.REWRITE_MODEL}),
+        ("Sonnet everywhere, LLM judge, no caching", {"cache": False, "triage_model": sa.REWRITE_MODEL,
+                                                     "judge_model": sa.REWRITE_MODEL}),
+    ]
     scripted = sa.ScriptedModels()
     app = sa.build_graph(sa.Models(scripted, scripted), "mini")
-    runs = {d: sa.run(app, d, (SAMPLES / d).read_text(encoding="utf-8")) for d in DOCS}
+    runs = {d: sa.run(app, d, (SAMPLES / d).read_text(encoding="utf-8")) for d in DOCS[:3]}
     calls = [c for st in runs.values() for c in st["calls"]]
     body = header(w, "A clinical rewriter agent as a graph",
                   "Small model to triage, large model to rewrite, Python to check, a person for the rest. Lab 10 sample run.")
@@ -752,7 +762,7 @@ def clinical_ste_agent():
     by0 = 380
     body.append(t(w / 2, by0, "Cost of 10,000 documents like the three samples (USD, Claude API prices checked Dec 14, 2026)",
                   14, "bold", INK))
-    rows = [(label, sa.what_if(calls, **kw)["usd"] / len(runs) * 10_000) for label, kw in PLANS]
+    rows = [(label, sa.what_if(calls, **kw)["usd"] / len(runs) * 10_000) for label, kw in plans]
     top = max(v for _, v in rows)
     px0, pw = 430, 520
     cols = [C["ok"], KV, C["router"], C["tool"], C["bad"]]
@@ -764,6 +774,94 @@ def clinical_ste_agent():
         body.append(fade_group(t(px0 + usd / top * pw + 8, y + 21, f"${usd:,.0f}", 13, "bold", cols[i], "start"), a + 0.04, dur))
     body.append(t(w / 2, h - 14, "Sample text only: not for real clinical or regulatory use.", 11, "normal", MUTED))
     return svg_doc(w, h, "\n".join(body), "Clinical STE rewriter agent")
+
+
+def clinical_ste_six_steps():
+    """Lab 10's full graph, as in the architecture diagram: five nodes, per-node TTFT and TPOT from the
+    offline run, the circuit breaker, the audit, and the six steps of the lab."""
+    w, h, dur = 1100, 660, 14
+    from lab10_clinical_ste_agent import DOCS, SAMPLES  # noqa: E402
+    from infer import ste_agent as sa  # noqa: E402
+    scripted = sa.ScriptedModels()
+    app = sa.build_graph(sa.Models(scripted, scripted, scripted), "mini")
+    runs = {d: sa.run(app, d, (SAMPLES / d).read_text(encoding="utf-8")) for d in DOCS}
+    calls = [c for st in runs.values() for c in st["calls"]]
+
+    def timing(node):
+        cs = [c for c in calls if c["node"] == node and c.get("ttft_s")]
+        ttft = sum(c["ttft_s"] for c in cs) / len(cs)
+        return f"TTFT {ttft * 1000:,.0f} ms, TPOT {cs[0]['tpot_s'] * 1000:.0f} ms"
+
+    lint_ms = max(c["latency_s"] for c in calls if c["node"] == "linter") * 1000
+    body = header(w, "Lab 10 in six steps: the clinical STE rewriter graph",
+                  "Each node has the model its job needs. Times are from the offline run (simulated), not measured.")
+    y0, bh, bw = 96, 112, 222
+    xs = [30, 300, 570, 840]
+    body.append(box(xs[0], y0, bw, bh, "1 Triage", f"Claude Haiku 5.5, no thinking\nterms to keep + words to replace\n{timing('triage')}",
+                    C["router"], highlight=(dur, 0.0, 0.08)))
+    body.append(box(xs[1], y0, bw, bh, "2 Rewriter", f"Claude Sonnet 5.5\nSTE prompt cached\n{timing('rewriter')}",
+                    C["agent"], highlight=(dur, 0.12, 0.19)))
+    body.append(glow(xs[1], y0, bw, bh, C["agent"], 0.37, 0.46, dur))
+    body.append(box(xs[2], y0, bw, bh, "3 Linter", f"Python, 0 tokens\nterms, numbers, words,\nlength, active voice: <{max(1, round(lint_ms))} ms",
+                    C["ok"], highlight=(dur, 0.24, 0.31)))
+    body.append(glow(xs[2], y0, bw, bh, C["ok"], 0.52, 0.59, dur))
+    body.append(box(xs[3], y0, bw, bh, "4 Audit", f"Claude Opus 5.5, thinking on\nsame meaning as the source?\n{timing('audit')}",
+                    C["tool"], highlight=(dur, 0.64, 0.74)))
+    body.append(box(xs[2], 300, bw, 70, "Human review", "breaker open, meaning changed,\nor a refusal", C["human"]))
+    body.append(chip(xs[3] + 36, 312, 150, 40, "END: approved", C["ok"], 14))
+    mid = y0 + bh / 2
+    body += [line(xs[0] + bw + 6, mid, xs[1] - 6, mid), line(xs[1] + bw + 6, mid - 18, xs[2] - 6, mid - 18),
+             line(xs[2] - 6, mid + 24, xs[1] + bw + 6, mid + 24, dashed=True, color=C["bad"]),
+             line(xs[2] + bw + 6, mid, xs[3] - 6, mid),
+             line(xs[3] + bw / 2, y0 + bh + 6, xs[3] + bw / 2, 306),
+             line(xs[2] + bw / 2, y0 + bh + 6, xs[2] + bw / 2, 294),
+             line(xs[3] - 6, y0 + bh - 6, xs[2] + bw + 6, 320, dashed=True, color=C["human"])]
+    body.append(t((xs[1] + bw + xs[2]) / 2, y0 + bh + 18, "fails a rule", 11, "bold", C["bad"]))
+    body.append(t((xs[1] + bw + xs[2]) / 2, y0 + bh + 32, f"max {sa.MAX_RETRIES} retries", 11, "normal", MUTED))
+    body.append(t(xs[2] + bw / 2 - 8, 262, "breaker open", 11, "bold", C["bad"], "end"))
+    body.append(t(xs[2] + bw / 2 - 8, 276, f"after {sa.MAX_ATTEMPTS} drafts", 11, "normal", MUTED, "end"))
+    body.append(t(xs[2] + bw / 2 + 10, y0 + bh + 18, "passes", 11, "bold", C["ok"], "start"))
+    body.append(t(xs[3] + bw / 2 + 8, 262, "same meaning", 11, "normal", MUTED, "start"))
+    segs = [((xs[0] + bw, mid), (xs[1], mid), 0.05, 0.12, C["router"]),
+            ((xs[1] + bw, mid - 18), (xs[2], mid - 18), 0.18, 0.24, C["agent"]),
+            ((xs[2], mid + 24), (xs[1] + bw, mid + 24), 0.31, 0.37, C["bad"]),
+            ((xs[1] + bw, mid - 18), (xs[2], mid - 18), 0.46, 0.52, C["agent"]),
+            ((xs[2] + bw, mid), (xs[3], mid), 0.59, 0.64, C["ok"]),
+            ((xs[3] + bw / 2, y0 + bh), (xs[3] + bw / 2, 312), 0.74, 0.80, C["ok"])]
+    for (x1, y1), (x2, y2), a, b, col in segs:
+        body.append(packet(x1, y1, x2, y2, a, b, dur, col))
+    body.append(fade_group(t(40, 290, "trial-overview.txt: draft 1 fails, draft 2 passes,", 13, "bold", INK, "start")
+                           + t(40, 308, "the audit passes: approved", 13, "normal", INK, "start"), 0.62, dur))
+    body.append(fade_group(t(40, 336, "fasting-note.txt: the linter passes, the audit sees", 13, "bold", C["human"], "start")
+                           + t(40, 354, "\"before\" became \"after\": a person reviews it", 13, "normal", INK, "start"),
+                           0.80, dur))
+
+    by0 = 404
+    per_node = {}
+    for c in calls:
+        per_node[c["node"]] = per_node.get(c["node"], 0.0) + c["usd"]
+    total = sum(per_node.values()) or 1.0
+    body.append(t(w / 2, by0, f"Where the money goes: the {len(runs)} samples (Claude API prices checked Dec 14, 2026)", 14, "bold", INK))
+    px0, pw = 300, 600
+    names = [("triage", "Triage (Haiku 5.5)", C["router"]), ("rewriter", "Rewriter (Sonnet 5.5)", C["agent"]),
+             ("linter", "Linter (Python)", C["ok"]), ("audit", "Audit (Opus 5.5)", C["tool"])]
+    for i, (node, label, col) in enumerate(names):
+        y = by0 + 14 + i * 32
+        share = per_node.get(node, 0.0) / total
+        a = 0.82 + i * 0.02
+        body.append(t(px0 - 12, y + 18, label, 12, "normal", INK, "end"))
+        body.append(hbar(px0, y + 4, max(4, share * pw), 20, col, a, a + 0.03, dur))
+        body.append(fade_group(t(px0 + share * pw + 8, y + 19, ("$0" if share == 0 else "<1%" if share < 0.01 else f"{share:.0%}"), 13, "bold", col, "start"), a + 0.03, dur))
+
+    sy = 556
+    steps = ["1 Model config", "2 State + schemas", "3 Nodes", "4 Routing edges", "5 Compile", "6 Test run"]
+    sw = (w - 60 - 5 * 12) / 6
+    for i, label in enumerate(steps):
+        body.append(chip(30 + i * (sw + 12), sy, sw, 34, label, [C["router"], C["agent"], C["ok"], C["bad"], C["edge"], C["tool"]][i], 13))
+    body.append(t(w / 2, sy + 62, "python3 lab10_clinical_ste_agent.py --pause   prints these six steps, one at a time", 12, "normal", MUTED))
+    body.append(t(w / 2, h - 14, "Sample text only: not for real clinical or regulatory use. The audit checklist is not an FDA or EMA SOP.",
+                  11, "normal", MUTED))
+    return svg_doc(w, h, "\n".join(body), "Lab 10 in six steps: the clinical STE rewriter graph")
 
 
 PICTURES = {
@@ -782,6 +880,7 @@ PICTURES = {
     "concise-output.svg": concise_output,
     "token-economics.svg": token_economics,
     "clinical-ste-agent.svg": clinical_ste_agent,
+    "clinical-ste-six-steps.svg": clinical_ste_six_steps,
 }
 
 

@@ -127,6 +127,8 @@ CASES = {
         ("route_after_linter", ({"status": "needs_revision", "attempts": 3},), "human_review",
          "3 drafts written with max_attempts 3: no drafts left (use >=, not >)."),
         ("route_after_linter", ({"status": "needs_revision", "attempts": 2}, 2), "human_review", "Use the max_attempts argument, not a fixed 3."),
+        ("route_after_linter", ({"status": "passed_linter", "attempts": 3},), "audit",
+         "A draft that passed the linter goes on to the audit node, even on the last draft: check it before attempts."),
         ("cache_saving_usd", (902, 3, 2.0, 2.5, 0.10), 0.0029766,
          "Uncached: calls x prefix x input price. Cached: one write plus (calls - 1) reads. Subtract, divide by 1e6."),
         ("cache_saving_usd", (300, 3, 2.0, 2.5, 0.10), 0.0, "A prefix below min_cacheable is never cached: return 0.0."),

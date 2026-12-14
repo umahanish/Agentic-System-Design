@@ -1,6 +1,6 @@
 # Quiz
 
-Thirty questions across the nine lessons and lab 10. Answers are folded under each question.
+Thirty-two questions across the nine lessons and lab 10. Answers are folded under each question.
 
 ### Lesson 1: How a token is made
 
@@ -109,5 +109,11 @@ Thirty questions across the nine lessons and lab 10. Answers are folded under ea
 **29.** Why does the graph check that each "protected term" from the triage model appears in the source text before the rewriter sees it?
 <details><summary>Answer</summary>A model can list a term that is not there (in the lab, "randomized controlled trial"). If the graph trusted it, the rewriter would be told to keep a term the source never had, and could add a false fact. A plain string check catches this for free.</details>
 
-**30.** Replacing the Python linter with an LLM judge more than doubles the cost and time per document. When is a model or a person still needed?
+**30.** Replacing the Python linter with an LLM judge more than doubles the cost and time per document (in lab 10 without the audit node). When is a model or a person still needed?
 <details><summary>Answer</summary>Use code for rules a program can check: terms and numbers kept, banned words, sentence length. A model or a person is still needed to judge meaning, for example whether a rewrite changed what a dose instruction says. That is why the graph ends in human review, not in "approve anyway".</details>
+
+**31.** Lab 10's linter allows 2 retries. What does the circuit breaker do after the third failed draft, and why not let the rewriter keep trying?
+<details><summary>Answer</summary>It stops the loop and sends the text to a person (human review). Each retry costs a rewriter call, and a model that keeps making the same mistake may never pass. Without a limit, one bad document could loop and spend without end. A fixed number of retries makes the worst-case cost per document known.</details>
+
+**32.** In lab 10, the Opus 5.5 audit has a TTFT of about 7.5 seconds but a TPOT close to the rewriter's. Why, and why does the audit run after the linter rather than before it?
+<details><summary>Answer</summary>Opus 5.5 always thinks before it answers, and that hidden thinking happens before the first visible token, so it adds to TTFT; once it writes, each token comes at a normal speed. The audit is the slowest and dearest node (about three quarters of the bill), so it runs once, only on a draft the free Python linter has already passed. Auditing drafts the linter would reject wastes the dearest call.</details>

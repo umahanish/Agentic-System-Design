@@ -38,6 +38,8 @@ Day 1: lessons 1 to 4. Day 2: lessons 5 to 9 and the capstone presentations (all
 
 Lab 10 builds one agent from lessons 7 to 9. In the one-day course, run it instead of the quiz block or as homework. In two half days, run it on day 2 after lab 9. It needs no installs; if the room has internet and Python packages, show `--engine langgraph` too. Say at the start that the clinical texts are sample teaching text, not for real patient or regulatory use.
 
+**Classroom demo (10 minutes).** Run `python3 lab10_clinical_ste_agent.py --pause` from `inference-engineering/labs` (Windows: `py -3 lab10_clinical_ste_agent.py --pause`). It prints the lab's six steps and waits for Enter before each one: 1 model configuration (TTFT and TPOT), 2 graph state and structured schemas, 3 graph nodes, 4 routing edges (the circuit breaker), 5 compile the graph, 6 test run. It needs no key and no network, and every number is the same on every run except the linter's milliseconds. The [lab guide's demo table](labs/lab10/README.md#classroom-demo-10-minutes) says what the class sees and what to say at each step. Rehearse it once: Step 6 prints the most, so scroll back to 6a and 6c while you talk.
+
 ## Five-minute live demo
 
 Goal: in five minutes, show that the first token and the rest of the answer are different problems, and that batching and caching change everything.
@@ -60,7 +62,8 @@ If you have a local server or the Claude API ready, replace minute 4 with `pytho
 - **"Agents re-read everything."** Lab 7's 84% repeat share makes the case for caching and short tool results.
 - **"Output tokens are the expensive ones."** Lab 8: the STE answer keeps all six facts in 65% fewer tokens, and the replica serves twice the requests inside the SLO. Then show the "too short" answer: cheaper still, and wrong. Ask the room to lint one of their own prompts' answers with `--file`.
 - **"The same product loses money or makes 76%."** Lab 9: only the supply plan changes, and the margin goes from −7% to 76%. Then show the power users at −81%: a flat seat price hides them. Ask each team which of their use cases has the lowest value per million tokens.
-- **"Put the cheap check where the loop turns."** Lab 10: the Python linter costs zero tokens and under a millisecond, and replacing it with an LLM judge more than doubles the cost and time per document. Then show the consent notice going to a person after three drafts: a loop needs a way out that is not "approve anyway".
+- **"Put the cheap check where the loop turns."** Lab 10: the Python linter costs zero tokens and under a millisecond, and replacing it with an LLM judge more than doubles the cost and time per document in the graph without the audit (`--no-audit`). Then show the consent notice going to a person after three drafts: a loop needs a way out that is not "approve anyway".
+- **"The dear check goes last."** Lab 10: the Opus 5.5 audit is about three quarters of the bill and has a TTFT of seconds, because it thinks first. It runs once per document, only after the free linter has passed the draft. Then show the fasting note: every linter rule passes, but "prior to the blood draw" became "after", and only the audit catches it.
 
 ## Common questions
 
@@ -100,6 +103,11 @@ Lab 10 started as a LangGraph script that a learner got from a chat assistant. I
 | "Placed first for caching" on a 150-token prompt | Below the 512-token minimum, nothing is cached | A stable 900-token system prompt with `cache_control` | Run step 2: where is `cache_read`? |
 | The local model is asked for JSON with no fallback | Many local servers reject `response_format` or wrap JSON in code fences | Retry without JSON mode and read the first JSON object | |
 | gpt-4o and Claude 3.7 Sonnet | Older models at older prices | Current Claude models; prices in `infer/costs.py` with the date checked | |
+| The architecture diagram names Claude 3.5, Claude 3.7 and GPT models | Older models, some retired | Haiku 5.5 for triage, Sonnet 5.5 to rewrite, Opus 5.5 to audit | Which node needs the largest model, and why only that one? |
+| The diagram says "Max 2 retries", but nothing in the code stops the loop | A failing model loops and spends | `MAX_RETRIES = 2` and a circuit breaker in `route_after_linter()` | Run `--max-attempts 1`: what changes in Step 4's edge table? |
+| The diagram's triage TTFT goal (about 60 ms on a local 8B model) is never checked | A goal nobody measures is a guess | Step 1 prints lab 2's roofline floor (8.15 ms TTFT on one H100); live calls stream and measure TTFT and TPOT per node | Why is the real 60 ms so much more than the 8 ms floor? (Queueing, the server, the network.) |
+| A "regulatory audit" node that asks "is it compliant?" | A vague question gets a vague answer | A numbered checklist of meaning checks, cached, with a pass or fail answer and findings | Which checklist item catches the fasting note? |
+| The audit runs on every draft | The dearest model is paid for drafts the free linter would reject | The audit runs only after the linter passes | What would auditing every draft cost per 10,000 documents? |
 
 ## Quiz answers
 
