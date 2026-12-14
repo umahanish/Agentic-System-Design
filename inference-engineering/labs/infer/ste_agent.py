@@ -422,7 +422,8 @@ class ClaudeModels:
 # ---------------------------------------------------------------- a small model on your own machine
 
 def _first_json_object(text: str) -> dict:
-    text = re.sub(r"(?:^```(?:json)?)|(?:```$)", "", text.strip(), flags=re.M).strip()
+    text = re.sub(r"^```(?:json)?", "", text.strip(), flags=re.M)    # an opening code fence
+    text = re.sub(r"```$", "", text, flags=re.M).strip()               # a closing code fence
     start, end = text.find("{"), text.rfind("}")
     if start < 0 or end < start:
         raise ValueError(f"no JSON object in the model's answer: {text[:80]!r}")
