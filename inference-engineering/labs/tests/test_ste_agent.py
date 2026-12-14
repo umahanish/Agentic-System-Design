@@ -82,8 +82,9 @@ class Prompts(unittest.TestCase):
         for word, simple in sa.CLINICAL_SIMPLE_WORDS.items():
             self.assertIn(f"{word} -> {simple}", addendum)
 
-    def test_system_prompt_is_byte_stable(self):
-        self.assertEqual(sa.system_prompt(), sa.system_prompt())
+    def test_system_prompt_is_fixed_text(self):
+        ste = (sa.PROMPTS / "ste-system-prompt.txt").read_text(encoding="utf-8").strip()
+        self.assertTrue(sa.system_prompt().startswith(ste))      # lab 8's rule, unchanged, comes first
         self.assertNotIn("SOURCE TEXT:", sa.system_prompt())   # the changing part goes in the user turn
 
 
@@ -125,8 +126,9 @@ class Graph(unittest.TestCase):
         g.add_node("loop", lambda s: {"calls": [{}]})
         g.add_edge(sa.START, "loop")
         g.add_edge("loop", "loop")
+        app = g.compile()
         with self.assertRaises(RecursionError):
-            g.compile().invoke({"calls": []}, {"recursion_limit": 5})
+            app.invoke({"calls": []}, {"recursion_limit": 5})
 
     @unittest.skipUnless(sa.langgraph_available(), "langgraph is not installed")
     def test_langgraph_and_minigraph_agree(self):
@@ -177,7 +179,7 @@ class Claude(unittest.TestCase):
         self.assertAlmostEqual(rec["usd"], costs.api_cost("claude-haiku-5-5", 120, 20))
 
     def test_rewrite_request_caches_the_system_prompt(self):
-        draft, rec = self.models.rewrite("src", ["study drug"], "", [], 0)
+        draft, rec = self.models.rewrite("src", ["study drug"], "", [])
         sent = self.rewrite.sent[0]
         self.assertEqual(draft, "Give 2.5 mg of the study drug.")
         self.assertEqual(sent["system"][0]["cache_control"], {"type": "ephemeral"})
@@ -190,10 +192,10 @@ class Claude(unittest.TestCase):
     def test_refusal_is_raised(self):
         self.rewrite.reply.stop_reason = "refusal"
         with self.assertRaises(sa.Refused):
-            self.models.rewrite("src", [], "", [], 0)
+            self.models.rewrite("src", [], "", [])
 
     def test_feedback_carries_the_previous_draft(self):
-        self.models.rewrite("src", ["study drug"], "Old draft.", ['banned word "assess": use "check"'], 1)
+        self.models.rewrite("src", ["study drug"], "Old draft.", ['banned word "assess": use "check"'])
         prompt = self.rewrite.sent[0]["messages"][0]["content"]
         self.assertIn("PREVIOUS DRAFT:\nOld draft.", prompt)
         self.assertIn("LINTER FEEDBACK", prompt)

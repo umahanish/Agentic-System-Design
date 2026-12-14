@@ -750,7 +750,7 @@ def clinical_ste_agent():
     body.append(fade_group(t(70, 334, "Draft 2: approved, adherence 100%", 13, "bold", C["ok"], "start"), 0.55, dur))
 
     by0 = 380
-    body.append(t(w / 2, by0, f"Cost of 10,000 documents like the three samples (USD, Claude API prices checked Dec 14, 2026)",
+    body.append(t(w / 2, by0, "Cost of 10,000 documents like the three samples (USD, Claude API prices checked Dec 14, 2026)",
                   14, "bold", INK))
     rows = [(label, sa.what_if(calls, **kw)["usd"] / len(runs) * 10_000) for label, kw in PLANS]
     top = max(v for _, v in rows)

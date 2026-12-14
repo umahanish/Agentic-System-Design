@@ -24,7 +24,8 @@ from lab08_concise_output import text_file
 
 HERE = Path(__file__).resolve().parent
 SAMPLES = HERE / "lab10" / "samples"
-DOCS = ["trial-overview.txt", "dosing-note.txt", "consent-notice.txt"]
+DOSING = "dosing-note.txt"   # the sample with decimals and abbreviations
+DOCS = ["trial-overview.txt", DOSING, "consent-notice.txt"]
 ENV_KEYS = {"ANTHROPIC_API_KEY", "LOCAL_SLM_URL", "LOCAL_SLM_MODEL"}
 
 PLANS = [
@@ -87,7 +88,7 @@ def meter(calls: list[dict]) -> None:
     print("usd_per_1000 is the cost of 1,000 runs like this one, in US dollars.")
 
 
-def main(argv=None):
+def parse_args(argv):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--file", help="rewrite this .md or .txt file instead of the three samples")
     p.add_argument("--live", action="store_true", help="use the Claude API (needs anthropic and credentials)")
@@ -109,27 +110,17 @@ def main(argv=None):
         p.error("--max-attempts must be 1 or more")
     if a.engine == "langgraph" and not sa.langgraph_available():
         p.error("LangGraph is not installed: pip install -r lab10/requirements.txt, or use --engine mini")
-
     if a.file:
         try:
-            docs = {Path(a.file).name: text_file(a.file).read_text(encoding="utf-8")}
+            a.texts = {Path(a.file).name: text_file(a.file).read_text(encoding="utf-8")}
         except ValueError as e:
             p.error(str(e))
     else:
-        docs = {name: (SAMPLES / name).read_text(encoding="utf-8") for name in DOCS}
+        a.texts = {name: (SAMPLES / name).read_text(encoding="utf-8") for name in DOCS}
+    return a
 
-    models = make_models(a)
-    app = sa.build_graph(models, a.engine, a.max_attempts)
-    print("SAMPLE TEXT ONLY: these rewrites are for teaching, not for real clinical or regulatory use.")
-    print(f"Graph engine: {app.engine}. Models: {models.label}.")
 
-    results = {name: sa.run(app, name, text) for name, text in docs.items()}
-    first, state = next(iter(results.items()))
-
-    title(f"Step 1: one document through the graph ({first})")
-    print(f"source:\n  {docs[first].strip()}\n")
-    trace(state)
-
+def step2(state: dict) -> None:
     title("Step 2: what each node cost")
     meter(state["calls"])
     system = sa.system_prompt()
@@ -137,6 +128,8 @@ def main(argv=None):
           f"Triage prompt: about {style.estimate_tokens(sa.TRIAGE_PROMPT)} tokens, too short to cache.")
     print("The linter is plain Python: zero tokens and no model call.")
 
+
+def step3(results: dict, docs: dict) -> None:
     title("Step 3: every document")
     rows = []
     for name, st in results.items():
@@ -150,28 +143,48 @@ def main(argv=None):
             print(f"{name} goes to a person: {st['review_reason']}. Errors on the last draft:")
             for e in st.get("errors", []):
                 print(f"  - {e}")
-    if "dosing-note.txt" in docs:
-        text = docs["dosing-note.txt"]
-        print(f"\nSentence split of dosing-note.txt: the original code finds {len(sa.naive_split(text))} pieces "
+    if DOSING in docs:
+        text = docs[DOSING]
+        print(f"\nSentence split of {DOSING}: the original code finds {len(sa.naive_split(text))} pieces "
               f"(it breaks \"2.5 mg\", \"e.g.\" and \"Dr. Patel\"); lab 8's splitter finds "
               f"{len(style.split_sentences(text))} sentences.")
 
-    title(f"Step 4: what the design saves, per document and per {a.docs:,} documents a month")
+
+def step4(results: dict, docs_a_month: int) -> None:
+    title(f"Step 4: what the design saves, per document and per {docs_a_month:,} documents a month")
     calls = [c for st in results.values() for c in st["calls"]]
     n = len(results)
     base = sa.what_if(calls)
     rows = []
     for label, kwargs in PLANS:
         r = sa.what_if(calls, **kwargs)
-        rows.append({"plan": label, "usd_per_doc": r["usd"] / n, "usd_per_month": r["usd"] / n * a.docs,
+        rows.append({"plan": label, "usd_per_doc": r["usd"] / n, "usd_per_month": r["usd"] / n * docs_a_month,
                      "model_seconds_per_doc": round(r["seconds"] / n, 1),
                      "vs_this_graph": f"{r['usd'] / base['usd']:.0%}" if base["usd"] else "n/a"})
     table(rows, ["plan", "usd_per_doc", "usd_per_month", "model_seconds_per_doc", "vs_this_graph"])
     hit = sa.what_if(calls, cache=False)["usd"] - base["usd"]
-    print(f"Prompt caching saves ${hit / n * a.docs:,.2f} a month here. Prices: Claude API list prices "
+    print(f"Prompt caching saves ${hit / n * docs_a_month:,.2f} a month here. Prices: Claude API list prices "
           f"(Sonnet 5.5 ${costs.API_PRICES[sa.REWRITE_MODEL]['in']:.2f} in, "
           f"${costs.API_PRICES[sa.REWRITE_MODEL]['out']:.2f} out per million tokens).")
     print("Seconds are simulated in every plan, from example timings in infer/ste_agent.py, not measured.")
+
+
+def main(argv=None):
+    a = parse_args(argv)
+    models = make_models(a)
+    app = sa.build_graph(models, a.engine, a.max_attempts)
+    print("SAMPLE TEXT ONLY: these rewrites are for teaching, not for real clinical or regulatory use.")
+    print(f"Graph engine: {app.engine}. Models: {models.label}.")
+
+    results = {name: sa.run(app, name, text) for name, text in a.texts.items()}
+    first, state = next(iter(results.items()))
+
+    title(f"Step 1: one document through the graph ({first})")
+    print(f"source:\n  {a.texts[first].strip()}\n")
+    trace(state)
+    step2(state)
+    step3(results, a.texts)
+    step4(results, a.docs)
 
 
 if __name__ == "__main__":

@@ -347,10 +347,12 @@ class ScriptedModels:
         usage = self.cache.usage(TRIAGE_MODEL, TRIAGE_PROMPT, raw_text, answer)
         return terms, call_record("triage", TRIAGE_MODEL, usage, simulated_latency(TRIAGE_MODEL, usage))
 
-    def rewrite(self, raw_text: str, terms: list[str], previous: str, errors: list[str], attempt: int) -> tuple[str, dict]:
+    def rewrite(self, raw_text: str, terms: list[str], previous: str, errors: list[str]) -> tuple[str, dict]:
         script = self._script(raw_text)
         if script:
             drafts = script["drafts"]
+            # The next scripted draft after the one the graph sent back (the first one on the first call).
+            attempt = drafts.index(previous) + 1 if previous in drafts else 0
             draft = drafts[min(attempt, len(drafts) - 1)]
             if draft == "REFUSE":
                 raise Refused("scripted refusal")
@@ -402,7 +404,7 @@ class ClaudeModels:
         terms = json.loads(_text(msg))["preserved_terms"]
         return terms, call_record("triage", msg.model or self.triage_model, _usage(msg), time.perf_counter() - t0)
 
-    def rewrite(self, raw_text: str, terms: list[str], previous: str, errors: list[str], attempt: int) -> tuple[str, dict]:
+    def rewrite(self, raw_text: str, terms: list[str], previous: str, errors: list[str]) -> tuple[str, dict]:
         t0 = time.perf_counter()
         msg = self.client.beta.messages.create(
             model=self.rewrite_model, max_tokens=2000,
@@ -420,7 +422,7 @@ class ClaudeModels:
 # ---------------------------------------------------------------- a small model on your own machine
 
 def _first_json_object(text: str) -> dict:
-    text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
+    text = re.sub(r"(?:^```(?:json)?)|(?:```$)", "", text.strip(), flags=re.M).strip()
     start, end = text.find("{"), text.rfind("}")
     if start < 0 or end < start:
         raise ValueError(f"no JSON object in the model's answer: {text[:80]!r}")
@@ -475,7 +477,7 @@ class Models:
 
 # ---------------------------------------------------------------- the nodes
 
-def make_nodes(models: Models, max_attempts: int = MAX_ATTEMPTS) -> dict[str, Callable[[dict], dict]]:
+def make_nodes(models: Models) -> dict[str, Callable[[dict], dict]]:
     """Each node returns only the keys it changes. The graph merges them, and appends to `calls`."""
 
     def triage(state: dict) -> dict:
@@ -493,7 +495,7 @@ def make_nodes(models: Models, max_attempts: int = MAX_ATTEMPTS) -> dict[str, Ca
         attempt = state.get("attempts", 0)
         try:
             draft, rec = models.rewriter_model.rewrite(state["raw_text"], state.get("clinical_terms", []),
-                                                       state.get("draft", ""), state.get("errors", []), attempt)
+                                                       state.get("draft", ""), state.get("errors", []))
         except Refused as e:
             return {"status": "needs_human_review", "review_reason": str(e), "attempts": attempt + 1,
                     "calls": [call_record("rewriter", REWRITE_MODEL, Usage(), 0.0, "refused")]}
@@ -584,7 +586,7 @@ def build_graph(models: Models, engine: str = "auto", max_attempts: int = MAX_AT
         graph = StateGraph(State)
     else:
         graph = MiniGraph(State)
-    for name, fn in make_nodes(models, max_attempts).items():
+    for name, fn in make_nodes(models).items():
         graph.add_node(name, fn)
     graph.add_edge(START, "triage")
     graph.add_conditional_edges("triage", route_after_triage, {"rewriter": "rewriter", "human_review": "human_review"})
@@ -619,19 +621,19 @@ def what_if(calls: list[dict], cache: bool = True, triage_model: str = TRIAGE_MO
     """Price the same token counts under another plan. Seconds use the simulated PROFILES.
     judge_model: replace the Python linter with a model that reads the rewriter's system prompt."""
     prefix = style.estimate_tokens(system_prompt())
+    models = {"triage": triage_model, "rewriter": rewrite_model, "linter": judge_model}
     usd = seconds = 0.0
     judge_written = False
     for c in calls:
-        if c["node"] == "linter" and judge_model:
+        model = models.get(c["node"])
+        if not model or c["note"] == "refused":
+            continue                                  # the Python linter, human review or a refused call
+        if c["node"] == "linter":                     # an LLM judge reads the cached prompt, then the draft
             write = 0 if judge_written else prefix
             u = Usage(c["judge_tokens"], write, prefix - write, JUDGE_OUTPUT)
             judge_written = True
-            model = judge_model
-        elif c["node"] in ("triage", "rewriter") and c["note"] != "refused":
-            u = Usage(c["input"], c["cache_write"], c["cache_read"], c["output"])
-            model = triage_model if c["node"] == "triage" else rewrite_model
         else:
-            continue
+            u = Usage(c["input"], c["cache_write"], c["cache_read"], c["output"])
         if not cache or u.cache_write + u.cache_read < MIN_CACHEABLE:
             u = Usage(u.input + u.cache_write + u.cache_read, 0, 0, u.output)
         usd += costs.api_cost(model, u.input, u.output, u.cache_read, u.cache_write)
