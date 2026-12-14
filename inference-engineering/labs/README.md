@@ -1,6 +1,6 @@
 # Inference engineering labs
 
-Seven labs, one per lesson. Each runs on a laptop in under two seconds, with **no GPU, no API key and no installs** beyond Python 3.10 or newer. The labs use a small simulator and calculator in [`infer/`](infer/) that model a GPU serving engine from first principles (memory bandwidth, FLOPs, KV cache, continuous batching). An [optional real path](#optional-real-path) times a live server or the Claude API with the same metrics.
+Eight labs, one per lesson. Each runs on a laptop in under three seconds, with **no GPU, no API key and no installs** beyond Python 3.10 or newer. The labs use a small simulator and calculator in [`infer/`](infer/) that model a GPU serving engine from first principles (memory bandwidth, FLOPs, KV cache, continuous batching). An [optional real path](#optional-real-path) times a live server or the Claude API with the same metrics.
 
 ```bash
 cd inference-engineering/labs
@@ -19,7 +19,8 @@ python3 ../run_all_checks.py           # pre-flight before teaching
 
 | Folder or file | What is in it |
 |---|---|
-| `labNN_*.py` | The seven lab demos |
+| `labNN_*.py` | The eight lab demos |
+| `samples/` | Three sample answers to one question, for lab 8 |
 | `exercises/` | Your exercise files, with signatures, docstrings and TODOs |
 | `solutions/` | Reference answers (try first, then compare) |
 | `check.py` | Checks an exercise and names the fix |
@@ -254,6 +255,42 @@ claude-haiku-5-5            0.010            0.0036               360.1
 
 ---
 
+## Lab 8: Concise output
+
+Lesson: [Concise output with a style rule](../lessons/08-concise-output.md). Time: 30 minutes.
+
+**Step 1.** Run `python3 lab08_concise_output.py`. It lints three answers to the same question against the STE rules in [`../prompts/ste-system-prompt.txt`](../prompts/ste-system-prompt.txt) and counts the six facts a good answer must give.
+
+```text
+answer     words  est_tokens  sentences  adherence  long  passive  ing  words_rule  filler  facts
+verbose      313         439          8  0%            6        4   17           3      15  6/6
+ste          115         154         13  100%          0        0    0           0       0  6/6
+too_short      7          10          2  100%          0        0    0           0       0  1/6
+Checkpoint: the STE answer keeps all 6 facts in 65% fewer tokens.
+```
+
+**Step 2.** What each answer costs to write:
+
+```text
+answer     output_tokens  e2e_s_alone  e2e_s_batch  opus_usd_per_1000  sonnet_usd_per_1000  haiku_usd_per_1000
+verbose              439         2.74         4.21               8.78                 4.39               0.220
+ste                  154        0.999         1.48               3.08                 1.54               0.077
+```
+
+**Step 3.** The rule is about 307 input tokens per call. On Claude Sonnet 5.5 it pays for itself after 61 saved output tokens uncached, or 3 when the system prompt is cached.
+
+**Step 4.** An 8-turn agent (60% of each turn's output is prose): output 3,200 → 1,952 tokens, decode 64.0 s → 37.1 s per task, and 4,368 fewer re-read input tokens.
+
+**Step 5.** The simulator finds the request rate inside the SLO: 6 req/s without the rule, 12 req/s with it.
+
+✅ **Checkpoint.** Why is the "too short" answer not the winner, even though it passes the linter? Run `--turns 15 --prose-share 0.9` and `--prose-share 0.2`. When is the rule worth the least?
+
+**Your own text.** Lint any `.md` or `.txt` file in this folder or the one you run from: `python3 lab08_concise_output.py --file samples/verbose.md --show 12`. The linter is a heuristic for teaching, not an ASD-STE100 checker. It flags the banned words inside the rule file itself, which shows why you check its findings by eye.
+
+**Exercise.** Write `words()`, `too_long()`, `adherence()`, `reread_tokens()` and `net_saving_usd()` in `exercises/lab08.py`, then `python3 check.py lab08`.
+
+---
+
 ## Optional real path
 
 Put real numbers next to the simulator's.
@@ -277,6 +314,14 @@ python3 -m infer.realpath claude --model claude-haiku-5-5 --runs 3
 ```
 
 Run 1 writes the prompt cache; runs 2 and 3 should show `cache read` tokens and a shorter TTFT. If Claude Code warns that its own `/login` is expiring, run `/login` first.
+
+**Lab 8 on the Claude API (costs a few cents).** Gets exact token counts for the three samples with the free `count_tokens` endpoint, then asks the sample question with and without the STE rule and prints output tokens, TTFT, end-to-end time and the linter's adherence for each answer:
+
+```bash
+python3 -m infer.realpath style --model claude-haiku-5-5 --runs 2
+```
+
+Output tokens include thinking tokens, which the style rule does not shorten. This path is not covered by the module's tests: it needs a network and credentials.
 
 ## Troubleshooting
 

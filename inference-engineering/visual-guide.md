@@ -70,6 +70,12 @@ Caching, batching and routing stack. *Computed from Claude API list prices, Dece
 
 An agent re-reads its history every turn; most input is a repeat. *Computed.* Lesson [7](lessons/07-inference-for-agents.md).
 
+### Concise output
+
+![Concise output](assets/concise-output.svg)
+
+Three answers to one question: verbose, STE and too short. Output tokens, time to write, output cost and facts kept. *Computed from lab 8's samples and Claude API list prices, December 14, 2026.* Lesson [8](lessons/08-concise-output.md).
+
 ### Inside an inference server
 
 ![Inside an inference server](assets/serving-stack.svg)
@@ -139,6 +145,17 @@ flowchart LR
     SM --> OBS[(TTFT, TPOT, cache hits, goodput)]
     LG --> OBS
     BT --> OBS
+```
+
+### Where a shorter answer saves
+
+```mermaid
+flowchart LR
+    R[Style rule in the<br/>cached system prompt] --> O[Fewer output tokens]
+    O --> D[Less decode time]
+    O --> C[Lower output cost]
+    O --> K[KV slot free sooner:<br/>more req/s in the SLO]
+    O --> A[Less re-read input<br/>on later agent turns]
 ```
 
 ## Regenerate the pictures

@@ -31,7 +31,7 @@ from gen_visuals import C, arrow_defs, line, story_flow, svg_doc, t  # noqa: E40
 from gen_course_visuals import GREY, INK, MUTED, appear, chip, fade_group, grow_bar  # noqa: E402
 
 from infer import agent_load, costs, hardware, models, quantization, roofline  # noqa: E402
-from infer import simulator as sim, speculative  # noqa: E402
+from infer import simulator as sim, speculative, style  # noqa: E402
 
 PREFILL = C["router"]   # violet: compute-heavy prefill
 DECODE = C["agent"]     # blue: one-token-at-a-time decode
@@ -549,6 +549,52 @@ def cost_levers():
     return svg_doc(w, h, "\n".join(body), "Cost levers")
 
 
+# ---------------------------------------------------------------------------
+# 13. Concise output (computed from lab 8's samples)
+# ---------------------------------------------------------------------------
+
+def concise_output():
+    w, h, dur = 1000, 470, 12
+    samples = os.path.join(MODULE, "labs", "samples")
+    from lab08_concise_output import ANSWERS, FACTS  # noqa: E402
+    m, g, batch, prompt = models.get("llama-3.1-8b"), hardware.get("H100-SXM"), 32, 2_000
+    names = {"verbose": "Verbose answer", "ste": "STE answer", "too_short": "Too short"}
+    rows = []
+    for key, fname in ANSWERS.items():
+        with open(os.path.join(samples, fname), encoding="utf-8") as f:
+            text = f.read()
+        n = style.estimate_tokens(text)
+        one = roofline.single_request(m, g, prompt, n)
+        busy = roofline.decode(m, g, batch, prompt + n // 2)
+        rows.append((names[key], n, one["ttft_s"] + (n - 1) * busy["seconds"],
+                     costs.api_cost("claude-sonnet-5-5", 0, n) * 1000, sum(style.coverage(text, FACTS).values())))
+    body = header(w, "Fewer output tokens: faster and cheaper, if the facts stay",
+                  "Three answers to the same question. Decode writes one token per step, so each token costs time and money.")
+    px0, pw = 200, 520
+    top = rows[0][1]
+    cols = [C["bad"], KV, WASTE]
+    for i, (label, n, secs, usd, facts) in enumerate(rows):
+        y = 110 + i * 82
+        a = 0.04 + i * 0.16
+        bw = max(6, n / top * pw)
+        body.append(t(px0 - 14, y + 26, label, 15, "bold", INK, "end"))
+        body.append(hbar(px0, y + 6, bw, 32, cols[i], a, a + 0.08, dur))
+        body.append(fade_group(t(px0 + bw + 10, y + 28, f"{n} tokens", 14, "bold", INK, "start"), a + 0.08, dur))
+        body.append(fade_group(t(px0, y + 62, f"{secs:.1f} s to write at batch {batch} on one H100 (Llama 3.1 8B)  |  "
+                                              f"${usd:.2f} output per 1,000 answers on Sonnet 5.5", 12, "normal", MUTED, "start"),
+                               a + 0.1, dur))
+        ok = facts == len(FACTS)
+        body.append(fade_group(chip(860, y + 8, 110, 28, f"{facts}/{len(FACTS)} facts", C["ok"] if ok else C["bad"], 13),
+                               a + 0.12, dur))
+    body.append(t(w / 2, 400, "The STE rule cuts output tokens and keeps every fact. Too short is cheaper still, but loses the answer.",
+                  13, "bold", INK))
+    body.append(t(w / 2, 426, "In an agent, each turn's output is read again on every later turn, so the saving grows with the turns.",
+                  12, "normal", MUTED))
+    body.append(t(w / 2, 448, "Token counts are 4-characters-per-token estimates. Prices: Claude pricing page, Dec 14, 2026.",
+                  11, "normal", MUTED))
+    return svg_doc(w, h, "\n".join(body), "Concise output")
+
+
 PICTURES = {
     "token-generation.svg": token_generation,
     "kv-cache.svg": kv_cache,
@@ -562,6 +608,7 @@ PICTURES = {
     "serving-stack.svg": serving_stack,
     "agent-inference.svg": agent_inference,
     "cost-levers.svg": cost_levers,
+    "concise-output.svg": concise_output,
 }
 
 

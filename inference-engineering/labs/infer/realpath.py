@@ -14,6 +14,10 @@ Two paths:
 Both print TTFT, mean time per output token and output tokens per second,
 the same metrics the simulator reports, so you can put real numbers next to
 the model's predictions.
+
+3. Lab 8 on the Claude API: exact token counts for the sample answers, then the
+   same question asked with and without the STE style rule. Costs a few cents.
+       python3 -m infer.realpath style --model claude-haiku-5-5
 """
 
 from __future__ import annotations
@@ -134,6 +138,52 @@ def run_claude(model: str, runs: int) -> list[dict]:  # pragma: no cover - needs
     return results
 
 
+def run_style(model: str, runs: int) -> list[dict]:  # pragma: no cover - needs network and credentials
+    """Lab 8 live: exact token counts, then answers with and without the STE system prompt."""
+    try:
+        import anthropic
+    except ImportError:
+        raise SystemExit("pip install anthropic   (then: ant auth login   # or set ANTHROPIC_API_KEY)")
+    from pathlib import Path
+    from . import style
+
+    labs = Path(__file__).resolve().parent.parent
+    question = (labs / "samples" / "question.md").read_text(encoding="utf-8").strip()
+    rule = (labs.parent / "prompts" / "ste-system-prompt.txt").read_text(encoding="utf-8").strip()
+    client = anthropic.Anthropic()
+
+    print("Exact input tokens (count_tokens, free) next to the 4-characters-per-token estimate:")
+    for name in ("verbose.md", "ste.md", "too-short.md"):
+        text = (labs / "samples" / name).read_text(encoding="utf-8")
+        exact = client.messages.count_tokens(model=model, messages=[{"role": "user", "content": text}]).input_tokens
+        print(f"  {name:13} exact {exact:5d}   estimate {style.estimate_tokens(text):5d}")
+
+    results = []
+    for label, system in (("no rule", None), ("STE rule", rule)):
+        for i in range(runs):
+            kwargs = {"model": model, "max_tokens": 2000, "output_config": {"effort": "low"},
+                      "messages": [{"role": "user", "content": question}]}
+            if system:
+                kwargs["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+            start = time.perf_counter()
+            first = None
+            with client.messages.stream(**kwargs) as stream:
+                for text in stream.text_stream:
+                    if text and first is None:
+                        first = time.perf_counter()
+                msg = stream.get_final_message()
+            end = time.perf_counter()
+            if msg.stop_reason == "refusal":
+                print("The model declined this request; try a different prompt.")
+                return results
+            answer = "".join(b.text for b in msg.content if b.type == "text")
+            rep = style.lint(answer)
+            extra = (f"| words {style.count_words(answer)} | lint adherence {rep.adherence:.0%} "
+                     f"| input {msg.usage.input_tokens} (output tokens include thinking)")
+            results.append(_report(f"{label} run {i+1}", start, first, end, msg.usage.output_tokens, extra))
+    return results
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -144,8 +194,13 @@ def main(argv=None) -> None:
     cp = sub.add_parser("claude", help="the Claude API (costs a few cents)")
     cp.add_argument("--model", default="claude-haiku-5-5")
     cp.add_argument("--runs", type=int, default=3)
+    sp = sub.add_parser("style", help="lab 8: answers with and without the STE rule on the Claude API (costs a few cents)")
+    sp.add_argument("--model", default="claude-haiku-5-5")
+    sp.add_argument("--runs", type=int, default=2)
     a = p.parse_args(argv)
-    if a.cmd == "local":
+    if a.cmd == "style":
+        run_style(a.model, a.runs)
+    elif a.cmd == "local":
         try:
             local_endpoint(a.url)
         except ValueError as e:

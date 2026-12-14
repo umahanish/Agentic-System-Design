@@ -54,7 +54,7 @@ Task latency ≈ Σ over turns (TTFT + output tokens × TPOT + tool time). Short
 
 1. **Keep the prefix byte-stable.** Tools, system prompt and earlier turns must not change between calls: no timestamps at the top, a fixed tool order, no reformatting of history. Append, never edit.
 2. **Cache every call.** On the Claude API, put a cache breakpoint at the end of the conversation (or use automatic caching). On vLLM or SGLang, keep prefix caching on and route all calls of one task to the **same replica** (session affinity), or the cache on another replica is cold.
-3. **Keep tool results short.** Every token a tool returns is read again on every later turn. Return the 20 lines that matter, not the 2,000-line log.
+3. **Keep tool results short.** Every token a tool returns is read again on every later turn. Return the 20 lines that matter, not the 2,000-line log. The same is true of the model's own output: see [lesson 8](08-concise-output.md).
 4. **Route by step.** Easy steps (classify, extract, check a guardrail) can go to a small model; hard reasoning goes to a big one. Each model has its own cache, so route by *task type*, not turn by turn within one task.
 5. **Watch the context ceiling.** On self-hosted GPUs, KV memory per user grows every turn (lesson 2). Compact or summarise old turns before the context hurts capacity.
 6. **Size on goodput.** Plan replicas from load tests with agent-shaped traffic (long, shared prefixes), at your SLO, with headroom for failover.

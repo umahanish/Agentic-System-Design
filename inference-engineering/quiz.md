@@ -1,6 +1,6 @@
 # Quiz
 
-Twenty questions across the seven lessons. Answers are folded under each question.
+Twenty-four questions across the eight lessons. Answers are folded under each question.
 
 ### Lesson 1: How a token is made
 
@@ -75,3 +75,17 @@ Twenty questions across the seven lessons. Answers are folded under each questio
 
 **20.** Calls of one agent task are spread across many self-hosted replicas. What breaks, and what fixes it?
 <details><summary>Answer</summary>Prefix-cache hits fall because each replica sees only part of the task. Session affinity: route a task's calls to one replica.</details>
+
+### Lesson 8: Concise output
+
+**21.** A style rule halves the output tokens of your answers. Which of TTFT and TPOT changes, and what happens to end-to-end time?
+<details><summary>Answer</summary>Neither changes much per token. TTFT depends on the prompt and TPOT on the model and batch. End-to-end time drops by about half of the decode part, because there are half as many decode steps.</details>
+
+**22.** Your STE rule is 300 tokens. On Claude Sonnet 5.5 ($2 input, $0.10 cache read, $10 output per million tokens), how many output tokens must it save per call, uncached and cached?
+<details><summary>Answer</summary>Uncached: 300 × 2 ÷ 10 = 60. Cached: 300 × 0.10 ÷ 10 = 3. Keep the rule in the cached system prompt.</details>
+
+**23.** An 8-turn agent saves 150 output tokens per turn with the rule. How many re-read input tokens does that remove?
+<details><summary>Answer</summary>150 × 8 × 7 ÷ 2 = 4,200, in addition to the 1,200 output tokens saved.</details>
+
+**24.** A one-line answer passes every STE check and costs almost nothing. Why can it still be the wrong answer?
+<details><summary>Answer</summary>It can drop the facts the user needs. Concise means fewer words per fact, not fewer facts. Check fact coverage or task quality on an eval set, not only token counts.</details>

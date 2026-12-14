@@ -12,6 +12,9 @@ Everything below was checked on **December 13, 2026**. Re-check before you use a
 | SGLang and RadixAttention | [SGLang repository](https://github.com/sgl-project/sglang) |
 | H100 SXM and H200 memory and bandwidth | NVIDIA product pages (they quote sparse TFLOPS, which are 2× the dense figures used here) |
 | Dense TFLOPS for H100, H200, B200 and MI300X; B200 and MI300X memory and bandwidth | SemiAnalysis chip comparison table, cross-checked with the vendor pages |
+| Claude API prices re-checked for lesson 8 on **December 14, 2026** (unchanged from December 13) | [Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) |
+| Exact Claude token counts with the `count_tokens` endpoint; newer Claude tokenizers give different counts, so other vendors' tokenizers do not apply | Claude API documentation on token counting |
+| The STE style rule in `prompts/ste-system-prompt.txt` | Supplied by the repository owner, based on the ASD-STE100 Simplified Technical English standard. The lab's linter is a teaching heuristic, not an ASD-STE100 checker |
 | Llama 3.1 8B and Llama 3.3 70B layers, heads, KV heads and head size | Each model's `config.json` on Hugging Face |
 
 ## What is modelled, not measured

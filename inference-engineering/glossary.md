@@ -25,6 +25,7 @@
 | **MBU, MFU** | Model bandwidth utilisation and model FLOPs utilisation: the share of peak bandwidth or maths a step actually uses. |
 | **MLA (multi-head latent attention)** | An attention design that stores a compressed latent instead of full K and V, shrinking the KV cache. |
 | **OpenAI-compatible endpoint** | The `/v1/chat/completions` HTTP API that vLLM, SGLang, llama.cpp and Ollama all offer. |
+| **Output tokens** | The tokens the model writes. Each one is a decode step, and on current Claude models they cost 5× input. Thinking tokens count as output. |
 | **p50, p99** | The median and the 99th percentile of a metric across requests. |
 | **Paged attention** | Storing the KV cache in non-contiguous blocks handed out on demand, like virtual memory. |
 | **Preemption** | Pausing a running sequence and freeing its KV blocks when memory runs out; it is recomputed or swapped back later. |
@@ -37,7 +38,9 @@
 | **Roofline** | A chart of attainable performance against arithmetic intensity, capped by bandwidth and by peak maths. |
 | **Session affinity** | Sending all calls of one conversation or agent task to the same replica so its prefix cache stays warm. |
 | **SLO** | Service level objective: a target such as "p99 TTFT under 1 second". |
+| **Simplified Technical English (STE)** | ASD-STE100, a writing standard from aerospace manuals: short sentences, one idea each, active voice, simple words. Used in lesson 8 as a style rule for shorter output. |
 | **Speculative decoding** | A draft proposes several tokens and the target model verifies them in one pass, keeping the agreed run. |
+| **Style rule** | An instruction in the system prompt that sets how the model writes, such as the STE rule. It costs input tokens on every call, so keep it in the cached prefix. |
 | **Tensor parallelism** | Splitting each layer's weights across GPUs so a model that does not fit on one GPU can run, and run faster. |
 | **TPOT** | Time per output token after the first: (last − first) ÷ (tokens − 1). |
 | **TTFT** | Time to first token: queue wait plus prefill. |
