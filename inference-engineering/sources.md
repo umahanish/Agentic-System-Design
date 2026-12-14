@@ -15,10 +15,14 @@ Everything below was checked on **December 13, 2026**. Re-check before you use a
 | Claude API prices re-checked for lesson 8 on **December 14, 2026** (unchanged from December 13) | [Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) |
 | Exact Claude token counts with the `count_tokens` endpoint; newer Claude tokenizers give different counts, so other vendors' tokenizers do not apply | Claude API documentation on token counting |
 | The STE style rule in `prompts/ste-system-prompt.txt` | Supplied by the repository owner, based on the ASD-STE100 Simplified Technical English standard. The lab's linter is a teaching heuristic, not an ASD-STE100 checker |
+| Claude API prices re-checked for lesson 9 on **December 14, 2026** (unchanged) | [Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) |
+| The four-pillar framing of token economics (utility, demand, supply, monetization) | The introduction of an NVIDIA training course, shared by the repository owner. Lesson 9's text, numbers, diagrams and lab are this module's own |
 | Llama 3.1 8B and Llama 3.3 70B layers, heads, KV heads and head size | Each model's `config.json` on Hugging Face |
 
 ## What is modelled, not measured
 
 The lab numbers (TTFT, TPOT, throughput, goodput, replicas) come from the roofline model and simulator in `labs/infer/`. They use 80% of peak bandwidth and 50% of peak FLOPs as realistic efficiency defaults (`DEFAULT_MBU` and `DEFAULT_MFU` in `labs/infer/roofline.py`). Treat them as teaching estimates and load-test a real server before you size a deployment.
+
+Lesson 9's use cases, values per task, success rates, usage, growth and seat prices are **example inputs** for teaching, set in `labs/infer/economics.py`. They are not market data. Replace them with your own.
 
 GPU hourly prices are deliberately **not** in this module. They vary by cloud, region and commitment, so the cost lab takes them as an input.

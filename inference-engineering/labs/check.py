@@ -93,6 +93,19 @@ CASES = {
          "Saved output x output price minus instruction x instruction price, all divided by 1e6."),
         ("net_saving_usd", (10, 300, 10.0, 2.0), -0.0005, "Uncached, a 300-token rule that saves 10 tokens loses money: keep the sign."),
     ],
+    "lab09": [
+        ("value_per_task", (0.6, 12.0), 7.2, "Multiply the success rate by the value of one successful task."),
+        ("value_per_task", (0.0, 12.0), 0.0, "A task that never succeeds is worth nothing, whatever a success is worth."),
+        ("value_per_mtok", (7.2, 93_000), 77.41935483870968, "Divide the value by the tokens, then multiply by 1e6 for a million tokens."),
+        ("value_per_mtok", (1.7, 2_650), 641.5094339622641, "Same formula: value / tokens x 1e6. Fewer tokens per task means more value per token."),
+        ("daily_tokens", (5_000, 2, 3, 2_650), 79_500_000, "Multiply all four: users x sessions x tasks per session x tokens per task."),
+        ("peak_tokens_per_s", (86_400_000, 3), 3000.0, "Divide by 86,400 seconds for the average per second, then multiply by the peak ratio."),
+        ("gross_margin", (50_000, 11_868), 0.76264, "(revenue - cost) / revenue, as a fraction, not a percentage."),
+        ("gross_margin", (50_000, 53_281), -0.06562, "When cost is above revenue the margin is negative: keep the sign."),
+        ("max_cost_per_task", (0.25, 0.7), 0.075, "A 70% margin leaves 30% of the price for cost: price x (1 - target_margin)."),
+        ("break_even_tasks", (10.0, 0.0125), 800, "Divide the seat price by the cost per task."),
+        ("break_even_tasks", (10.0, 0.03), 333, "Round down with math.floor: task 334 would already cost more than the seat."),
+    ],
 }
 
 
@@ -128,7 +141,7 @@ def check(lab: str, solution: bool = False) -> bool:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Check lab exercises.")
-    p.add_argument("lab", help="lab01 ... lab08, or all")
+    p.add_argument("lab", help="lab01 ... lab09, or all")
     p.add_argument("--solution", action="store_true", help="check the reference solution instead")
     a = p.parse_args(argv)
     labs = sorted(CASES) if a.lab == "all" else [a.lab]

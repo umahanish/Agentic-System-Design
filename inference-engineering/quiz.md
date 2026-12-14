@@ -1,6 +1,6 @@
 # Quiz
 
-Twenty-four questions across the eight lessons. Answers are folded under each question.
+Twenty-seven questions across the nine lessons. Answers are folded under each question.
 
 ### Lesson 1: How a token is made
 
@@ -89,3 +89,14 @@ Twenty-four questions across the eight lessons. Answers are folded under each qu
 
 **24.** A one-line answer passes every STE check and costs almost nothing. Why can it still be the wrong answer?
 <details><summary>Answer</summary>It can drop the facts the user needs. Concise means fewer words per fact, not fewer facts. Check fact coverage or task quality on an eval set, not only token counts.</details>
+
+### Lesson 9: Token economics
+
+**25.** Name the four pillars of token economics and the question each one answers.
+<details><summary>Answer</summary>Utility: what is a task worth to the user? Demand: how many tokens a day, and how many per second at the peak? Supply: what does a token cost to make, and is there capacity at the peak? Monetization: what do users pay, and what margin is left after the tokens?</details>
+
+**26.** 3,000 users, 2 sessions a day, 4 tasks a session, 6,000 tokens per task, peak 3× average. How many tokens a day, and how many tokens per second at the peak?
+<details><summary>Answer</summary>3,000 × 2 × 4 × 6,000 = 144 million tokens a day. 144,000,000 ÷ 86,400 × 3 = 5,000 tokens per second at the peak.</details>
+
+**27.** A seat costs $10 a month and an average task costs $0.0125 in tokens. Why can the product still lose money on some users at a 76% average margin?
+<details><summary>Answer</summary>A seat breaks even at 800 tasks a month, and usage is uneven. Power users who run many times the average number of tasks cost more than their seat. Use a fair-use limit, a price per heavy task, or a price per outcome.</details>

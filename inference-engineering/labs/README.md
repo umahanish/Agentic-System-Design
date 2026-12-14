@@ -1,6 +1,6 @@
 # Inference engineering labs
 
-Eight labs, one per lesson. Each runs on a laptop in under three seconds, with **no GPU, no API key and no installs** beyond Python 3.10 or newer. The labs use a small simulator and calculator in [`infer/`](infer/) that model a GPU serving engine from first principles (memory bandwidth, FLOPs, KV cache, continuous batching). An [optional real path](#optional-real-path) times a live server or the Claude API with the same metrics.
+Nine labs, one per lesson. Each runs on a laptop in under three seconds, with **no GPU, no API key and no installs** beyond Python 3.10 or newer. The labs use a small simulator and calculator in [`infer/`](infer/) that model a GPU serving engine from first principles (memory bandwidth, FLOPs, KV cache, continuous batching). An [optional real path](#optional-real-path) times a live server or the Claude API with the same metrics.
 
 ```bash
 cd inference-engineering/labs
@@ -19,7 +19,7 @@ python3 ../run_all_checks.py           # pre-flight before teaching
 
 | Folder or file | What is in it |
 |---|---|
-| `labNN_*.py` | The eight lab demos |
+| `labNN_*.py` | The nine lab demos |
 | `samples/` | Three sample answers to one question, for lab 8 |
 | `exercises/` | Your exercise files, with signatures, docstrings and TODOs |
 | `solutions/` | Reference answers (try first, then compare) |
@@ -288,6 +288,57 @@ ste                  154        0.999         1.48               3.08           
 **Your own text.** Lint any `.md` or `.txt` file in this folder or the one you run from: `python3 lab08_concise_output.py --file samples/verbose.md --show 12`. The linter is a heuristic for teaching, not an ASD-STE100 checker. It flags the banned words inside the rule file itself, which shows why you check its findings by eye.
 
 **Exercise.** Write `words()`, `too_long()`, `adherence()`, `reread_tokens()` and `net_saving_usd()` in `exercises/lab08.py`, then `python3 check.py lab08`.
+
+---
+
+## Lab 9: Token economics
+
+Lesson: [Token economics](../lessons/09-token-economics.md). Time: 30 minutes.
+
+The product is an IT service desk assistant sold per seat, with four use cases. Every value, usage and seat-price number is an **example input** in [`infer/economics.py`](infer/economics.py): change them to your own.
+
+**Step 1 (utility).** Run `python3 lab09_token_economics.py`.
+
+```text
+use_case               tokens_per_task  value_per_task  value_per_mtok  model       cost_per_task  net_value  alt_model   alt_net_value  keep
+FAQ answer                       2,650            1.70           641.5  haiku 5.5          0.0002       1.70  sonnet 5.5           1.70  haiku 5.5
+Ticket triage                    3,680           0.712           193.6  haiku 5.5          0.0001      0.712  sonnet 5.5          0.710  haiku 5.5
+Troubleshooting agent           93,000            7.20            77.4  sonnet 5.5          0.049       7.15  haiku 5.5            3.00  sonnet 5.5
+Nightly report                  23,500            23.8           1,011  sonnet 5.5          0.055       23.7  haiku 5.5            17.5  sonnet 5.5
+```
+
+✅ **Checkpoint 1.** Why does the agent keep Sonnet 5.5 although Haiku 5.5 is 17 times cheaper per task?
+
+**Step 2 (demand).** 5,000 users, 2 sessions a day, 3 tasks a session, 5% retries: 31,605 tasks and 807 million tokens a day. The peak hour needs about 1.6 million input and 42,000 output tokens per minute. The forecast table grows the users 15% a month.
+
+**Step 3 (supply).** The same demand on four API plans, and the easy use cases on your own GPUs:
+
+```text
+plan                                             usd_per_month  usd_per_task  usd_per_mtok  vs_first_plan
+Sonnet 5.5 for everything, no caching                   53,281         0.056          2.20  100%
+Sonnet 5.5 for everything, caching on                   13,980         0.015         0.577  26%
+cheapest passing model per use case, caching on         11,955         0.013         0.494  22%
+routed, plus Batch API for the nightly report           11,868         0.013         0.490  22%
+
+replica_tok_s_in_SLO  peak_tok_s_needed  replicas_with_spare  utilization  self_hosted_usd_month  api_usd_month
+               2,617              149.3                    2  1.0%                         4,320          115.5
+```
+
+**Step 4 (monetization).** $10 a seat a month gives $50,000 a month. Gross margin after tokens: −7% on the first plan, 76% on the last. By user segment on the last plan:
+
+```text
+segment  share_of_users  usage_x_average  token_cost_per_month  seat_price  margin
+light    50%                       0.288                 0.697        10.0  93%
+typical  35%                       0.962                  2.28        10.0  77%
+heavy    12%                        2.40                  5.68        10.0  43%
+power    3%                         7.69                  18.1        10.0  -81%
+```
+
+✅ **Checkpoint 2.** Run `--users 500000`, then add `--peak 1.5 --gpu-hour 1.50`. When does self-hosting the easy use cases start to pay, and what does the table still leave out?
+
+✅ **Checkpoint 3.** Run `--tasks-per-session 6` and `--seat-price 8`. Which price model from the lesson keeps the power users above a 70% margin?
+
+**Exercise.** Write `value_per_task()`, `value_per_mtok()`, `daily_tokens()`, `peak_tokens_per_s()`, `gross_margin()`, `max_cost_per_task()` and `break_even_tasks()` in `exercises/lab09.py`, then `python3 check.py lab09`.
 
 ---
 

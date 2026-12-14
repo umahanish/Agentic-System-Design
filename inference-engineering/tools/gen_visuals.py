@@ -27,10 +27,10 @@ OUT_DIR = os.path.join(MODULE, "assets")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(MODULE, "labs"))
 
-from gen_visuals import C, arrow_defs, line, story_flow, svg_doc, t  # noqa: E402
+from gen_visuals import C, arrow_defs, box, line, pulse_values, story_flow, svg_doc, t  # noqa: E402
 from gen_course_visuals import GREY, INK, MUTED, appear, chip, fade_group, grow_bar  # noqa: E402
 
-from infer import agent_load, costs, hardware, models, quantization, roofline  # noqa: E402
+from infer import agent_load, costs, economics, hardware, models, quantization, roofline  # noqa: E402
 from infer import simulator as sim, speculative, style  # noqa: E402
 
 PREFILL = C["router"]   # violet: compute-heavy prefill
@@ -595,6 +595,106 @@ def concise_output():
     return svg_doc(w, h, "\n".join(body), "Concise output")
 
 
+# ---------------------------------------------------------------------------
+# 14. Token economics: utility, demand, supply, monetization (computed from lab 9's defaults)
+# ---------------------------------------------------------------------------
+
+def packet(x1, y1, x2, y2, a, b, dur, color):
+    """A dot that travels from (x1, y1) to (x2, y2) between fractions a and b of the cycle, hidden otherwise."""
+    vals, kt = pulse_values(0, a, b)
+    return (f'<circle r="8" fill="{color}" stroke="#ffffff" stroke-width="2" opacity="0">'
+            f'<animate attributeName="opacity" values="{vals}" keyTimes="{kt}" dur="{dur}s" repeatCount="indefinite"/>'
+            f'<animateMotion dur="{dur}s" repeatCount="indefinite" calcMode="linear" '
+            f'values="{x1},{y1};{x1},{y1};{x2},{y2};{x2},{y2}" keyTimes="0;{a:.3f};{b:.3f};1"/></circle>')
+
+
+def token_economics():
+    w, h, dur = 1100, 580, 16
+    cases = economics.service_desk_use_cases()
+    by = {uc.name: uc for uc in cases}
+    d, p = economics.Demand(), economics.Pricing()
+    dm = economics.demand(cases, d)
+    single = sum(economics.plan_cost(cases, d, "single").values()) * economics.DAYS_PER_MONTH
+    batched = sum(economics.plan_cost(cases, d, "batched").values()) * economics.DAYS_PER_MONTH
+    tokens_month = (dm["input_per_day"] + dm["output_per_day"]) * economics.DAYS_PER_MONTH
+    revenue = d.users * p.seat_usd_per_month
+    vmt = [economics.value_per_mtok(uc) for uc in cases]
+    agent = by["Troubleshooting agent"]
+    a_cost = economics.cost_per_task(agent)
+    a_price = economics.cost_plus_price(a_cost, p.target_margin)
+    a_value = economics.value_per_task(agent)
+
+    body = header(w, "Token economics: from a user's task to your margin",
+                  "Four questions for every AI product. Numbers: lab 9 defaults (example values), Claude API prices checked Dec 14, 2026.")
+    bx, by_, bw, bh = (50, 450, 850), 100, 200, 92
+    users = box(bx[0], by_, bw, bh, "Users", "people or teams\nwho pay for results", C["channel"])
+    prod = box(bx[1], by_, bw, bh, "Your AI product", "agents, prompts,\npricing", C["agent"])
+    supply = box(bx[2], by_, bw, bh, "Token supply", "Claude API or\nyour own GPUs", KV)
+    body += [users, prod, supply]
+    top, low = by_ + 30, by_ + 64
+    l1, l2, r1, r2 = bx[0] + bw + 8, bx[1] - 8, bx[1] + bw + 8, bx[2] - 8
+    body += [line(l2, low, l1, low), line(l1, top, l2, top), line(r1, top, r2, top), line(r2, low, r1, low)]
+    body.append(t((l1 + l2) / 2, top - 10, "4  revenue", 12, "bold", C["human"]))
+    body.append(t((l1 + l2) / 2, low + 22, "1  value delivered", 12, "bold", C["ok"]))
+    body.append(t((r1 + r2) / 2, top - 10, "2  tokens needed", 12, "bold", C["router"]))
+    body.append(t((r1 + r2) / 2, low + 22, "3  tokens served", 12, "bold", KV))
+
+    phases = [(0.03, 0.18), (0.23, 0.38), (0.43, 0.58), (0.63, 0.78)]
+    body.append(packet(l2, low, l1, low, *phases[0], dur, C["ok"]))
+    body.append(packet(r1, top, r2, top, *phases[1], dur, C["router"]))
+    body.append(packet(r2, low, r1, low, *phases[2], dur, KV))
+    body.append(packet(l1, top, l2, top, *phases[3], dur, C["human"]))
+
+    cards = [
+        ("1 Utility", "What is a task worth?", C["ok"],
+         f"${a_value:.2f} per agent task", f"${min(vmt):,.0f} to ${max(vmt):,.0f} value per 1M tokens"),
+        ("2 Demand", "How many tokens, how fast?", C["router"],
+         f"{(dm['input_per_day'] + dm['output_per_day']) / 1e6:,.0f}M tokens a day",
+         f"{dm['peak_output_per_s']:,.0f} output tokens/s at the peak"),
+        ("3 Supply", "What does a token cost?", KV,
+         f"${batched / tokens_month * 1e6:.2f} per 1M tokens, blended",
+         f"${single / tokens_month * 1e6:.2f} with no caching or routing"),
+        ("4 Monetization", "What margin is left?", C["human"],
+         f"${revenue:,.0f} a month in seats",
+         f"{economics.gross_margin(revenue, batched):.0%} gross margin after tokens"),
+    ]
+    cw, cg, cx0, cy = 245, 13, 39, 232
+    for i, (name, q, col, n1, n2) in enumerate(cards):
+        x = cx0 + i * (cw + cg)
+        card = (rect(x, cy, cw, 110, col, 0.08, col, 10)
+                + t(x + 14, cy + 26, name, 15, "bold", col, "start")
+                + t(x + 14, cy + 46, q, 12, "normal", MUTED, "start")
+                + t(x + 14, cy + 72, n1, 12, "bold", INK, "start")
+                + t(x + 14, cy + 92, n2, 11, "normal", INK, "start"))
+        body.append(fade_group(card, phases[i][0] + 0.04, dur))
+
+    # Unit economics of one agent task on a log scale: cost is the floor, value is the ceiling.
+    ly, lx0, lx1 = 450, 140, 960
+    lo, hi = -2, 1                      # $0.01 to $10
+
+    def lx(usd):
+        return lx0 + (math.log10(usd) - lo) / (hi - lo) * (lx1 - lx0)
+    body.append(t(w / 2, 388, "One troubleshooting agent task: price lives between token cost and value", 14, "bold", INK))
+    body.append(f'<line x1="{lx0}" y1="{ly}" x2="{lx1}" y2="{ly}" stroke="{GREY}" stroke-width="2"/>')
+    for k in range(lo, hi + 1):
+        x = lx(10 ** k)
+        body.append(f'<line x1="{x:.1f}" y1="{ly - 6}" x2="{x:.1f}" y2="{ly + 6}" stroke="{GREY}" stroke-width="2"/>')
+        body.append(t(x, ly + 24, f"${10 ** k:g}", 11, "normal", MUTED))
+    marks = [(a_cost, "token cost", C["bad"], 0.66, -18),
+             (a_price, f"price for a {p.target_margin:.0%} margin", C["human"], 0.72, 46),
+             (a_value, "value to the user", C["ok"], 0.78, -18)]
+    for usd, label, col, a, dy in marks:
+        x = lx(usd)
+        m = (f'<circle cx="{x:.1f}" cy="{ly}" r="9" fill="{col}" stroke="#ffffff" stroke-width="2"/>'
+             + t(x, ly + dy, f"${usd:.3f} {label}" if usd < 1 else f"${usd:.2f} {label}", 12, "bold", col))
+        body.append(fade_group(m, a, dur))
+    body.append(t(w / 2, 530, "Lower the floor with caching, routing, Batch and shorter output. Check the ceiling with evals and users.",
+                  12, "normal", INK))
+    body.append(t(w / 2, 554, "Four-pillar framing after NVIDIA's course; picture, numbers and wording are this module's own.",
+                  11, "normal", MUTED))
+    return svg_doc(w, h, "\n".join(body), "Token economics")
+
+
 PICTURES = {
     "token-generation.svg": token_generation,
     "kv-cache.svg": kv_cache,
@@ -609,6 +709,7 @@ PICTURES = {
     "agent-inference.svg": agent_inference,
     "cost-levers.svg": cost_levers,
     "concise-output.svg": concise_output,
+    "token-economics.svg": token_economics,
 }
 
 

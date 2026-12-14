@@ -73,7 +73,7 @@ GPU hourly prices vary a lot by cloud, region and commitment, so the lab takes t
 | Data residency, air-gapped sites | Check the provider's regions and cloud options | Full control |
 | People | None for serving | Engineers for upgrades, scaling, incidents |
 
-Compare cost **only between options that pass your evals**. An 8B open model that fails half your tasks is not cheaper than Claude Haiku 5.5 that passes them.
+Compare cost **only between options that pass your evals**. An 8B open model that fails half your tasks is not cheaper than Claude Haiku 5.5 that passes them. [Lesson 9](09-token-economics.md) turns this into numbers: value per task, then value minus token cost.
 
 ## In the lab
 

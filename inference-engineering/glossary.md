@@ -5,8 +5,10 @@
 | **Arithmetic intensity** | FLOPs done per byte read from memory. Low means memory-bound, high means compute-bound. |
 | **AWQ, GPTQ** | Popular int4 weight-quantization methods that use per-group scales and calibration data. |
 | **Batch API** | An API mode that processes requests asynchronously (within 24 hours on the Claude API) at half price. |
+| **Blended cost per million tokens** | A product's whole supply cost divided by all the tokens it uses, across use cases and models. |
 | **Block (KV block)** | A fixed-size chunk of KV cache, 16 tokens by default in vLLM. The unit paged attention hands out. |
 | **Block table** | The map from a sequence to the physical KV blocks that hold it. |
+| **Chargeback** | Billing internal teams for the tokens their use cases use, from the same numbers as a price. |
 | **Chunked prefill** | Splitting a long prefill into pieces that are mixed into decode steps, so streams keep flowing. |
 | **Compute-bound** | Limited by how fast the GPU does maths. Prefill is usually compute-bound. |
 | **Continuous batching** | Re-forming the batch at every step: finished sequences leave, waiting ones join. Also called iteration-level or in-flight batching. |
@@ -18,6 +20,7 @@
 | **fp8, int8, int4, NVFP4** | Number formats with fewer bits than bf16, used for weights, activations or the KV cache. |
 | **Goodput** | Requests per second that met both the TTFT and the TPOT target. Plan capacity on it. |
 | **GQA (grouped-query attention)** | Several query heads share one key/value head, shrinking the KV cache. |
+| **Gross margin** | (revenue − cost) ÷ revenue. Lesson 9 uses it after token cost only. |
 | **ITL (inter-token latency)** | Each gap between two streamed tokens. Spikes are felt as stutter. |
 | **Knee** | The load above which latency percentiles break the SLO. |
 | **KV cache** | Stored key and value vectors of earlier tokens, so attention does not recompute them. |
@@ -28,6 +31,7 @@
 | **Output tokens** | The tokens the model writes. Each one is a decode step, and on current Claude models they cost 5× input. Thinking tokens count as output. |
 | **p50, p99** | The median and the 99th percentile of a metric across requests. |
 | **Paged attention** | Storing the KV cache in non-contiguous blocks handed out on demand, like virtual memory. |
+| **Peak-to-average ratio** | Traffic in the busiest hour divided by the daily average. Size supply for the peak. |
 | **Preemption** | Pausing a running sequence and freeing its KV blocks when memory runs out; it is recomputed or swapped back later. |
 | **Prefill** | The phase that reads the whole prompt in one parallel pass and produces the first token. |
 | **Prefix caching** | Reusing the KV cache of a prompt prefix that earlier requests already computed. On the Claude API: prompt caching. |
@@ -42,7 +46,13 @@
 | **Speculative decoding** | A draft proposes several tokens and the target model verifies them in one pass, keeping the agreed run. |
 | **Style rule** | An instruction in the system prompt that sets how the model writes, such as the STE rule. It costs input tokens on every call, so keep it in the cached prefix. |
 | **Tensor parallelism** | Splitting each layer's weights across GPUs so a model that does not fit on one GPU can run, and run faster. |
+| **Token demand** | How many tokens a product needs a day and per second at the peak, from users, sessions, tasks and tokens per task. |
+| **Token economics** | Lesson 9's four pillars: utility, demand, supply and monetization. |
+| **Token monetization** | Turning tokens into revenue and margin: seat prices, usage prices, prices per outcome or chargeback. |
+| **Token supply** | Making tokens available at the peak at the lowest cost: API plans or your own GPUs, with the levers of lessons 1 to 8. |
+| **Token utility** | What tokens are worth, measured as value per successful task by use case. |
 | **TPOT** | Time per output token after the first: (last − first) ÷ (tokens − 1). |
 | **TTFT** | Time to first token: queue wait plus prefill. |
 | **Utilization** | The share of paid GPU hours that serve real traffic. Drives self-hosted cost. |
+| **Value per million tokens** | Value per task ÷ tokens per task × 1,000,000: the most a use case could pay for its tokens. |
 | **Watermark** | Free KV memory a scheduler keeps before admitting new requests, to avoid preemption. |
