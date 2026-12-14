@@ -776,6 +776,15 @@ def clinical_ste_agent():
     return svg_doc(w, h, "\n".join(body), "Clinical STE rewriter agent")
 
 
+def share_label(share: float) -> str:
+    """A node's share of the bill, as the six-steps picture prints it."""
+    if share == 0:
+        return "$0"
+    if share < 0.01:
+        return "<1%"
+    return f"{share:.0%}"
+
+
 def clinical_ste_six_steps():
     """Lab 10's full graph, as in the architecture diagram: five nodes, per-node TTFT and TPOT from the
     offline run, the circuit breaker, the audit, and the six steps of the lab."""
@@ -851,7 +860,7 @@ def clinical_ste_six_steps():
         a = 0.82 + i * 0.02
         body.append(t(px0 - 12, y + 18, label, 12, "normal", INK, "end"))
         body.append(hbar(px0, y + 4, max(4, share * pw), 20, col, a, a + 0.03, dur))
-        body.append(fade_group(t(px0 + share * pw + 8, y + 19, ("$0" if share == 0 else "<1%" if share < 0.01 else f"{share:.0%}"), 13, "bold", col, "start"), a + 0.03, dur))
+        body.append(fade_group(t(px0 + share * pw + 8, y + 19, share_label(share), 13, "bold", col, "start"), a + 0.03, dur))
 
     sy = 556
     steps = ["1 Model config", "2 State + schemas", "3 Nodes", "4 Routing edges", "5 Compile", "6 Test run"]

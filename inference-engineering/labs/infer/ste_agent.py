@@ -730,83 +730,106 @@ class Models:
 
 # 3e. The node functions
 
+def _triage_node(models: Models, state: dict) -> dict:
+    try:
+        terms, rec = models.triage_model.triage(state["raw_text"])
+    except Refused as e:
+        return {"status": "needs_human_review", "review_reason": str(e), "clinical_terms": [], "attempts": 0,
+                "calls": [call_record("triage", TRIAGE_MODEL, Usage(), 0.0, "refused")]}
+    kept = grounded_terms(terms, state["raw_text"])
+    dropped = [t for t in terms if t.strip() not in kept]
+    flagged = flag_words(state["raw_text"], kept)
+    rec["note"] = f"{len(kept)} terms kept" + (f", {len(flagged)} to replace" if flagged else "") \
+        + (f", dropped (not in source): {'; '.join(dropped)}" if dropped else "")
+    return {"clinical_terms": kept, "dropped_terms": dropped, "flagged_words": flagged, "attempts": 0,
+            "status": "pending", "calls": [rec]}
+
+
+def _rewriter_node(models: Models, state: dict) -> dict:
+    attempt = state.get("attempts", 0)
+    try:
+        draft, rec = models.rewriter_model.rewrite(state["raw_text"], state.get("clinical_terms", []),
+                                                   state.get("draft", ""), state.get("errors", []),
+                                                   state.get("flagged_words", []))
+    except Refused as e:
+        return {"status": "needs_human_review", "review_reason": str(e), "attempts": attempt + 1,
+                "calls": [call_record("rewriter", REWRITE_MODEL, Usage(), 0.0, "refused")]}
+    rec["note"] = f"draft {attempt + 1}" + (f" (retry {attempt} of {MAX_RETRIES}) with linter feedback"
+                                            if state.get("errors") else "")
+    rec["attempt"] = attempt + 1
+    return {"draft": draft, "attempts": attempt + 1, "status": "pending", "calls": [rec]}
+
+
+def _grammar_errors(models: Models, draft: str, errors: list[str]) -> tuple[list[str], list[dict]]:
+    """The optional small model, for active voice only. Returns the errors it adds and its meter record."""
+    if models.grammar is None:
+        return [], []
+    passive, grammar_rec = models.grammar.check(draft)
+    grammar_rec["note"] = f"grammar model: {len(passive)} passive sentence(s)"
+    known = " ".join(errors)
+    added = [f'passive voice: "{s[:60]}": write it in the active voice' for s in passive if f'"{s[:60]}"' not in known]
+    return added, [grammar_rec]
+
+
+def _linter_node(models: Models, audit: bool, state: dict) -> dict:
+    t0 = time.perf_counter()
+    draft = state.get("draft", "")
+    result = lint_draft(draft, state["raw_text"], state.get("clinical_terms", []))
+    added, calls = _grammar_errors(models, draft, result.errors)
+    result.errors += added
+    passed = "passed_linter" if audit else "approved"
+    status = passed if result.approved else "needs_revision"
+    note = f"passed, adherence {result.adherence:.0%}" if result.approved else \
+        f"{len(result.errors)} errors: " + "; ".join(result.errors)
+    rec = call_record("linter", LINTER, Usage(), time.perf_counter() - t0, note)
+    # What an LLM judge would read besides its instructions: the draft, the source and the terms.
+    rec["judge_tokens"] = style.estimate_tokens(draft + state["raw_text"] + "; ".join(state.get("clinical_terms", [])))
+    return {"errors": result.errors, "adherence": result.adherence, "status": status, "calls": [rec] + calls}
+
+
+def _audit_node(models: Models, state: dict) -> dict:
+    try:
+        passed, findings, rec = models.auditor.audit(state["raw_text"], state.get("draft", ""))
+    except Refused as e:
+        return {"status": "needs_human_review", "review_reason": str(e), "audit_passed": False,
+                "calls": [call_record("audit", AUDIT_MODEL, Usage(), 0.0, "refused")]}
+    rec["note"] = "passed: the rewrite means the same as the source" if passed else \
+        f"{len(findings)} finding(s): " + "; ".join(findings)
+    out = {"audit_passed": passed, "audit_findings": findings, "calls": [rec],
+           "status": "approved" if passed else "needs_human_review"}
+    if not passed:
+        out["review_reason"] = f"the audit found {len(findings)} change(s) in meaning"
+    return out
+
+
+def _human_review_node(state: dict) -> dict:
+    n, e = state.get("attempts", 0), len(state.get("errors", []))
+    reason = state.get("review_reason") or \
+        f"{n} draft{'s' * (n != 1)}, still {e} error{'s' * (e != 1)}"
+    rec = call_record("human_review", "a person", Usage(), 0.0, reason)
+    return {"status": "needs_human_review", "review_reason": reason, "calls": [rec]}
+
+
 def make_nodes(models: Models, audit: bool = False) -> dict[str, Callable[[dict], dict]]:
     """Each node returns only the keys it changes. The graph merges them, and appends to `calls`.
     audit=True: a draft that passes the linter is "passed_linter" and goes on to the audit node."""
 
     def triage(state: dict) -> dict:
-        try:
-            terms, rec = models.triage_model.triage(state["raw_text"])
-        except Refused as e:
-            return {"status": "needs_human_review", "review_reason": str(e), "clinical_terms": [], "attempts": 0,
-                    "calls": [call_record("triage", TRIAGE_MODEL, Usage(), 0.0, "refused")]}
-        kept = grounded_terms(terms, state["raw_text"])
-        dropped = [t for t in terms if t.strip() not in kept]
-        flagged = flag_words(state["raw_text"], kept)
-        rec["note"] = f"{len(kept)} terms kept" + (f", {len(flagged)} to replace" if flagged else "") \
-            + (f", dropped (not in source): {'; '.join(dropped)}" if dropped else "")
-        return {"clinical_terms": kept, "dropped_terms": dropped, "flagged_words": flagged, "attempts": 0,
-                "status": "pending", "calls": [rec]}
+        return _triage_node(models, state)
 
     def rewriter(state: dict) -> dict:
-        attempt = state.get("attempts", 0)
-        try:
-            draft, rec = models.rewriter_model.rewrite(state["raw_text"], state.get("clinical_terms", []),
-                                                       state.get("draft", ""), state.get("errors", []),
-                                                       state.get("flagged_words", []))
-        except Refused as e:
-            return {"status": "needs_human_review", "review_reason": str(e), "attempts": attempt + 1,
-                    "calls": [call_record("rewriter", REWRITE_MODEL, Usage(), 0.0, "refused")]}
-        rec["note"] = f"draft {attempt + 1}" + (f" (retry {attempt} of {MAX_RETRIES}) with linter feedback"
-                                                if state.get("errors") else "")
-        rec["attempt"] = attempt + 1
-        return {"draft": draft, "attempts": attempt + 1, "status": "pending", "calls": [rec]}
+        return _rewriter_node(models, state)
 
     def linter(state: dict) -> dict:
-        t0 = time.perf_counter()
-        draft = state.get("draft", "")
-        result = lint_draft(draft, state["raw_text"], state.get("clinical_terms", []))
-        calls = []
-        if models.grammar is not None:               # the optional small model: active voice only
-            passive, grammar_rec = models.grammar.check(draft)
-            grammar_rec["note"] = f"grammar model: {len(passive)} passive sentence(s)"
-            calls.append(grammar_rec)
-            result.errors += [f'passive voice: "{s[:60]}": write it in the active voice' for s in passive
-                              if f'"{s[:60]}"' not in " ".join(result.errors)]
-        passed = "passed_linter" if audit else "approved"
-        status = passed if result.approved else "needs_revision"
-        note = f"passed, adherence {result.adherence:.0%}" if result.approved else \
-            f"{len(result.errors)} errors: " + "; ".join(result.errors)
-        rec = call_record("linter", LINTER, Usage(), time.perf_counter() - t0, note)
-        # What an LLM judge would read besides its instructions: the draft, the source and the terms.
-        rec["judge_tokens"] = style.estimate_tokens(draft + state["raw_text"] + "; ".join(state.get("clinical_terms", [])))
-        return {"errors": result.errors, "adherence": result.adherence, "status": status, "calls": [rec] + calls}
+        return _linter_node(models, audit, state)
 
     def audit_node(state: dict) -> dict:
-        try:
-            passed, findings, rec = models.auditor.audit(state["raw_text"], state.get("draft", ""))
-        except Refused as e:
-            return {"status": "needs_human_review", "review_reason": str(e), "audit_passed": False,
-                    "calls": [call_record("audit", AUDIT_MODEL, Usage(), 0.0, "refused")]}
-        rec["note"] = "passed: the rewrite means the same as the source" if passed else \
-            f"{len(findings)} finding(s): " + "; ".join(findings)
-        out = {"audit_passed": passed, "audit_findings": findings, "calls": [rec],
-               "status": "approved" if passed else "needs_human_review"}
-        if not passed:
-            out["review_reason"] = f"the audit found {len(findings)} change(s) in meaning"
-        return out
-
-    def human_review(state: dict) -> dict:
-        n, e = state.get("attempts", 0), len(state.get("errors", []))
-        reason = state.get("review_reason") or \
-            f"{n} draft{'s' * (n != 1)}, still {e} error{'s' * (e != 1)}"
-        rec = call_record("human_review", "a person", Usage(), 0.0, reason)
-        return {"status": "needs_human_review", "review_reason": reason, "calls": [rec]}
+        return _audit_node(models, state)
 
     nodes = {"triage": triage, "rewriter": rewriter, "linter": linter}
     if audit:
         nodes["audit"] = audit_node
-    nodes["human_review"] = human_review
+    nodes["human_review"] = _human_review_node
     return nodes
 
 
@@ -965,6 +988,18 @@ def naive_split(text: str) -> list[str]:
 JUDGE_OUTPUT = 120   # output tokens for a pass/fail verdict with reasons, if a model did the linter's job
 
 
+def _plan_usage(c: dict, prefix: int, judge_written: bool, cache: bool) -> Usage:
+    """One call's tokens under a plan. An LLM judge in the linter's place reads the cached prompt, then the draft."""
+    if c["node"] == "linter":
+        write = 0 if judge_written else prefix
+        u = Usage(c["judge_tokens"], write, prefix - write, JUDGE_OUTPUT)
+    else:
+        u = Usage(c["input"], c["cache_write"], c["cache_read"], c["output"])
+    if not cache or u.cache_write + u.cache_read < MIN_CACHEABLE:
+        u = Usage(u.input + u.cache_write + u.cache_read, 0, 0, u.output)
+    return u
+
+
 def what_if(calls: list[dict], cache: bool = True, triage_model: str = TRIAGE_MODEL,
             rewrite_model: str = REWRITE_MODEL, judge_model: str | None = None,
             audit_model: str | None = AUDIT_MODEL) -> dict:
@@ -979,14 +1014,8 @@ def what_if(calls: list[dict], cache: bool = True, triage_model: str = TRIAGE_MO
         model = models.get(c["node"])
         if not model or c["note"] == "refused" or (c["node"] == "linter" and c["model"] != LINTER):
             continue                                  # the Python linter, human review, a refused call, a local model
-        if c["node"] == "linter":                     # an LLM judge reads the cached prompt, then the draft
-            write = 0 if judge_written else prefix
-            u = Usage(c["judge_tokens"], write, prefix - write, JUDGE_OUTPUT)
-            judge_written = True
-        else:
-            u = Usage(c["input"], c["cache_write"], c["cache_read"], c["output"])
-        if not cache or u.cache_write + u.cache_read < MIN_CACHEABLE:
-            u = Usage(u.input + u.cache_write + u.cache_read, 0, 0, u.output)
+        u = _plan_usage(c, prefix, judge_written, cache)
+        judge_written = judge_written or c["node"] == "linter"
         usd += costs.api_cost(model, u.input, u.output, u.cache_read, u.cache_write)
         seconds += simulated_latency(model, u) if model in PROFILES else 0.0
     return {"usd": usd, "seconds": seconds}
