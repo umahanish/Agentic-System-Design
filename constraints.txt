@@ -1,0 +1,5 @@
+# Versions the repository checks were last run with (December 14, 2026, Python 3.13).
+# Use as a constraints file so every cohort installs the same behaviour:
+#   python -m pip install -r implementations/requirements.txt -c constraints.txt
+anthropic==2.20.0
+pyyaml==6.0.4
