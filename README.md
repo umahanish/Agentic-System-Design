@@ -34,6 +34,18 @@ Each scenario folder has the same four files, so you can compare them side by si
 7. Build it: run the **[starter code](implementations/README.md)** for any domain with no API key, then extend it with Claude Code.
 8. Ship it: read **[production readiness](00-reference-architecture/05-production-readiness.md)** and deploy with the files in **[`deploy/`](deploy/README.md)** (Docker, Kubernetes, gateway, autoscaling).
 
+## Running it as a training programme
+
+This repository holds four courses: Beyond Prompt Engineering, Agent Harness Engineering, Inference
+Engineering and Agentic System Design. The **[programme guide](programme/README.md)** puts them on one
+learning path with hours, levels, prerequisites, measurable [learning objectives](programme/learning-objectives.md),
+delivery formats, completion criteria, a [pre-course diagnostic](programme/assessments/pre-course-diagnostic.md),
+an [architecture assessment](programme/assessments/architecture-assessment.md) and an evaluation plan.
+It links to [My-Anthropic-Training](https://github.com/umahanish/My-Anthropic-Training) as the
+foundation track. See also [Accessibility](ACCESSIBILITY.md).
+
+Check everything offline, with no API key: `python run_all_checks.py`
+
 ## Course: Beyond Prompt Engineering
 
 New to agentic AI at work? Start with the **[Beyond Prompt Engineering course](beyond-prompt-engineering/README.md)**: five stages for IT professionals (context engineering, workflow automation, agent development, responsible AI and evaluation, AI business problem solving), each with a lesson, a live demo script, a lab with solutions and a cert prep page, plus a trainer guide and a capstone. All demos run offline with no API key.
