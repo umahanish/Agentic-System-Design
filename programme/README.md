@@ -24,6 +24,11 @@ build it.
 | [Inference Engineering](../inference-engineering/README.md) | Advanced | 8 (one day) or two half days, capstone extra | Engineers, platform teams, architects who budget or serve models | Python; API basics (Module 4) | [trainer-guide.md](../inference-engineering/trainer-guide.md) | Lab checks, 32-question [quiz](../inference-engineering/quiz.md), capstone rubric |
 | [Agentic System Design](../00-reference-architecture/README.md) | Advanced | 9 (six 90-minute sessions), plus up to 6 for the hands-on labs | Architects, senior engineers, technical leads | REST, databases, queues, cloud basics; an agent built once | [teaching-guide.md](../docs/teaching-guide.md) | [Architecture assessment](assessments/architecture-assessment.md), capstone rubric in the teaching guide |
 
+A short bridge lesson, [From LLM to graph](../llm-to-graph/README.md) (about 3 hours with its lab,
+practitioner to advanced), teaches when to use a prompt, an agent, a loop or a graph and what each costs.
+It fits after Beyond Prompt Engineering stage 3 or before Agentic System Design, and has its own
+[trainer guide](../llm-to-graph/trainer-guide.md) and 12-question [quiz](../llm-to-graph/quiz.md).
+
 The five [domain scenarios](../README.md#repository-map), the [agent demos](../agent-demos) and the
 [starter code](../implementations/README.md) support the System Design track and can be used as
 case studies in the others.

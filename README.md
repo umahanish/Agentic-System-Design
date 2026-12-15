@@ -54,6 +54,8 @@ Want to know what happens after an agent calls the model? The **[Inference Engin
 
 Want to know what runs around the model? The **[Agent Harness Engineering module](agent-harness-engineering/README.md)** opens up the harness behind agents like Claude Code and the Claude Agent SDK (the agent loop, tools, permission rules and modes, hooks, compaction, subagents, tracing and the eval harness), with animated diagrams and nine labs that build a working harness offline with no API key.
 
+Heard that AI engineering is "LLM, prompt, agent, loop, graph"? The short **[From LLM to graph lesson](llm-to-graph/README.md)** teaches that ladder honestly: what each step adds, what it costs in money, latency, reliability and human time, and when not to climb. It checks the framing against Andrej Karpathy's real Stanford talk, and its offline lab solves one helpdesk task five ways and picks the cheapest design that meets your bar.
+
 | | |
 |---|---|
 | ![The five stages](beyond-prompt-engineering/assets/roadmap.svg) | ![The helpdesk agent loop](beyond-prompt-engineering/assets/agent-loop-approval.svg) |
@@ -187,6 +189,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 ├── assets/                            19 animated SVG diagrams
 ├── agent-demos/                       one Node.js demo per domain, built in 14 steps with a picture per step
 ├── beyond-prompt-engineering/         five-stage course: lessons, demo scripts, labs, cert prep, trainer guide, capstone
+├── llm-to-graph/                      short lesson: LLM, prompt, agent, loop, graph, with tradeoffs and an offline lab
 ├── implementations/                   runnable starter code (see its README)
 │   ├── agentcore/                     shared core: guardrails, cache, router, agent loop, tool gateway, policy
 │   ├── domains/                       healthcare, banking, airline, ecommerce, insurance

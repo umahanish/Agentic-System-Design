@@ -8,6 +8,7 @@ Runs, with no API key and no cost:
   3. The starter code's unit tests and the mock evals for all five domains
   4. tools/check_deploy.py (every Kubernetes and Compose YAML file parses)
   5. Relative links in README.md, ACCESSIBILITY.md and programme/
+  6. The LLM-to-graph lesson's own run_all_checks.py
 
 A check whose Python packages are missing is reported as SKIP with the install
 command. Set REQUIRE_ALL=1 (as CI does) to count a skip as a failure.
@@ -68,6 +69,7 @@ def main() -> int:
     print(f"Python {sys.version.split()[0]} at {py}\n")
     run("Inference Engineering checks", [py, "run_all_checks.py"], ROOT / "inference-engineering")
     run("Agent Harness Engineering checks", [py, "run_all_checks.py"], ROOT / "agent-harness-engineering")
+    run("LLM-to-graph lesson checks", [py, "-m", "run_all_checks"], ROOT / "llm-to-graph")
     run("Beyond Prompt Engineering unit tests", [py, "-m", "unittest", "discover", "-s", "tests"],
         ROOT / "beyond-prompt-engineering" / "code")
     run("Starter code unit tests", [py, "-m", "unittest", "discover", "tests"], ROOT / "implementations")
