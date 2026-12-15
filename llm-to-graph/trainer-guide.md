@@ -53,6 +53,7 @@ from the quiz.
 | "The percentages show how capable each level is" | They are a teaching device with no measurement behind them. The lab's own numbers come from a mock model with stated assumptions |
 | "Higher is always better" | Step 3 of the lab: for triage alone, a good prompt is 93% correct at a quarter of the agent's cost |
 | "A graph replaces agents" | A graph can have an agent or a loop inside one node. They combine |
+| "Graph means multi-agent with memory" | That is how the viral summaries define it. Agents, evaluators and memory can all be nodes in a graph, but memory across sessions brings its own costs: stale or poisoned entries, privacy duties and runs that are harder to repeat |
 | "A better model fixes it" | `--better-model` halves every error. The prompt still can't read account data |
 
 ## Likely questions

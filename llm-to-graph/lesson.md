@@ -51,6 +51,23 @@ and edges (the allowed next steps) that you draw in code, as in LangGraph's `Sta
 | **4. Loop** | A checker, feedback and retries before acting | Quality: catches mistakes and repairs them | Worst-case calls multiply; slow p95; you must write the checker | A checker that misses things; endless retries without a stop rule |
 | **5. Graph** | Fixed nodes and edges in code; the model fills narrow nodes | Predictable path, enforced policy, auditable trace, parallel steps | Build and change effort; only handles the paths you drew | Rigid: anything without an edge goes to a person or fails |
 
+### How the viral summaries define each stage
+
+AI search answers that summarise the viral posts give each stage a one-line definition. They are not
+Karpathy's words (see section 1), but they are what learners will have read, so compare them with this
+lesson:
+
+| Stage | As the viral summaries put it | In this lesson |
+|---|---|---|
+| LLM | The base model as a raw, general-purpose computer reprogrammed at runtime | The same. This part does echo the CS25 talk |
+| Prompt | Natural language that conditions the model ("Software 3.0") | The same, plus your documents and examples in the context |
+| Agent | The model wrapped with goals, tools and working context, so predictions trigger real actions | The same: a goal, tools and a context that grows with each step |
+| Loop | Agents iterating on their own: modifying, testing and verifying outputs against a metric | A checker verifies each attempt; the metric is the checker's verdict (rules, tests, a score) |
+| Graph | Multiple agents, shared persistent memory and evaluators in a directed message-passing graph, so the system builds up knowledge across sessions instead of starting from scratch | Nodes and edges in code. Agents and evaluators can be nodes; persistent memory is a node or store the graph reads and writes. See "Graph with memory and evaluators" below |
+
+The summaries' graph is broader than a fixed workflow: it adds **memory that outlives a session**. That
+is a real design choice with its own tradeoffs, covered under rung 5.
+
 ## 3. The rungs one by one
 
 The [lab](labs/README.md) solves the same IT helpdesk task at every rung: 15 tickets, each needing the right
@@ -104,7 +121,11 @@ Give the model tools and let it choose each step: search, look up, act, escalate
 
 Wrap the agent in a feedback loop: it proposes, a checker verifies (rules in code first, then a judge model
 for what code can't see), and the agent retries with the checker's feedback. It acts only once the answer
-passes. The [Agent Harness module](../agent-harness-engineering/README.md) builds this loop, its stop rules
+passes. When the checker is a **metric** (tests that pass, an eval score above a threshold, a measured
+latency), the loop can run on its own: modify, test, verify, repeat. That is what the viral summaries mean
+by agents "verifying outputs against a metric". It works only for as long as the metric measures what you
+actually want: an agent that is rewarded for passing tests can learn to weaken the tests.
+The [Agent Harness module](../agent-harness-engineering/README.md) builds this loop, its stop rules
 and its eval harness.
 
 - **Gives you:** the highest quality in the lab (96% resolved, nothing unsafe), because the checker catches
@@ -139,6 +160,35 @@ Anthropic's terms this is a **workflow**: "LLMs and tools orchestrated through p
   graph that has grown so many branches that nobody can change it safely.
 - **Not always the answer:** if the steps are not known in advance, a graph forces you to guess them. Use an
   agent node for the open-ended branch, or stay at the loop.
+
+#### Graph with memory and evaluators
+
+The viral summaries describe the top stage as several agents, shared persistent memory and evaluators
+connected in a graph, so the system builds up knowledge across sessions. In graph terms:
+
+- **Agents as nodes.** An open-ended branch gets an agent node with its own tools and budget, and the graph
+  still decides when it runs and what happens to its result.
+- **Evaluators as nodes.** A loop (rung 4) becomes a node: an evaluator checks a node's output and the edge
+  sends it back or forward. The lab's validate node is a small one.
+- **Shared persistent memory.** A store the nodes read at the start and write at the end: resolved cases,
+  corrections from people, facts about users. The next session starts from what the last one learned.
+
+Memory is the one addition the lab only hints at. When the knowledge base gained a "software" article, the
+agent and the loop used it at once, but the graph did not, because no edge led to it. Memory helps only
+where the graph has a path that reads it. It also brings costs of its own:
+
+| Memory adds | It costs |
+|---|---|
+| Fewer repeated questions and lookups; answers that improve with use | Storage, plus a read and a write on every run (more tokens and latency) |
+| Corrections from people that stick | A wrong or outdated entry keeps causing errors until someone removes it |
+| Shared learning across agents | One poisoned entry (from a malicious ticket, say) reaches every agent that reads it |
+| Personal context | Privacy and retention duties: what may be kept, for how long, and who can delete it |
+| A system that changes over time | Runs are harder to repeat and audit, because the answer depends on what memory held that day |
+
+So treat memory writes like any other privileged action: decide what may be written, validate it before it
+is stored, keep a record of who wrote what, and give people a way to review and delete it. The
+[Agent Harness module](../agent-harness-engineering/README.md) covers context and compaction within a
+session; memory across sessions needs the same discipline.
 
 ![Every step up is a tradeoff](assets/tradeoffs.svg)
 
