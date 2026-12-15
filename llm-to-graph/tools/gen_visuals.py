@@ -102,11 +102,13 @@ def tradeoffs() -> str:
             bh = max(2, tall * v / top) if top else 2
             bx = x0 + 18 + i * (bw + 12)
             a = 0.04 + i * 0.16
-            body.append(grow_bar(bx, base, bw, bh, COLOR[s], a, dur))
-            body.append(f'<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" '
-                        f'keyTimes="0;{a + 0.08:.3f};{a + 0.1:.3f};0.94;1" dur="{dur}s" repeatCount="indefinite"/>'
-                        + t(bx + bw / 2, base - bh - 6, show(v), 11, "bold", INK) + '</g>')
-            body.append(t(bx + bw / 2, base + 18, NAMES[s], 11, "normal", GREY))
+            body.extend([
+                grow_bar(bx, base, bw, bh, COLOR[s], a, dur),
+                f'<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" '
+                f'keyTimes="0;{a + 0.08:.3f};{a + 0.1:.3f};0.94;1" dur="{dur}s" repeatCount="indefinite"/>'
+                + t(bx + bw / 2, base - bh - 6, show(v), 11, "bold", INK) + '</g>',
+                t(bx + bw / 2, base + 18, NAMES[s], 11, "normal", GREY),
+            ])
     notes = ["Prompt beats a bare LLM but can't read live data. The agent can, but varies and sometimes acts unsafely.",
              "The loop is the most correct and the slowest at p95. The graph is cheap and repeatable, but hands off what it has no path for."]
     for k, n in enumerate(notes):

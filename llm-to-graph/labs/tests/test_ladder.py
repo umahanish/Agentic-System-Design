@@ -7,6 +7,7 @@ import io
 import re
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 LABS = Path(__file__).resolve().parent.parent
@@ -129,12 +130,12 @@ class TestLab(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^--- ", out, re.M)), 5)
 
     def test_teaching_the_graph_fixes_the_software_ticket(self):
-        try:
+        # The flag changes the graph's module-level labels and edges; patch restores both afterwards.
+        with mock.patch.object(stages, "GRAPH_CATEGORIES", stages.GRAPH_CATEGORIES), \
+                mock.patch.dict(stages.ROUTES):
             self.run_lab("--step", "1", "--teach-graph-software")
             self.assertEqual(run_one("graph", BY_ID["T15"], 0).outcome, "correct")
-        finally:
-            stages.GRAPH_CATEGORIES = ("access", "hardware", "password", "printer", "vpn")
-            stages.ROUTES.pop("software", None)
+        self.assertNotIn("software", stages.GRAPH_CATEGORIES)
 
 
 if __name__ == "__main__":

@@ -2,37 +2,32 @@
 replace its body with a TODO. Run after you change a solution:
 
     python3 tools/make_exercises.py
+
+Uses the same `strip()` as Inference Engineering, so both modules' exercises look alike.
 """
 
-import ast
+import importlib.util
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent.parent / "labs"
+MODULE = Path(__file__).resolve().parent.parent
+HERE = MODULE / "labs"
+_SHARED = MODULE.parent / "inference-engineering" / "tools" / "make_exercises.py"
+_spec = importlib.util.spec_from_file_location("ie_make_exercises", _SHARED)
+_shared = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_shared)
 
 
-def strip(source: str) -> str:
-    tree = ast.parse(source)
-    lines = source.splitlines()
-    cuts = []
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef):
-            doc = node.body[0] if node.body and isinstance(node.body[0], ast.Expr) and isinstance(
-                getattr(node.body[0], "value", None), ast.Constant) else None
-            keep_to = doc.end_lineno if doc else node.body[0].lineno - 1
-            cuts.append((keep_to, node.end_lineno, node.col_offset + 4, node.name))
-    for keep_to, end, indent, name in reversed(cuts):
-        lines[keep_to:end] = [" " * indent + f'raise NotImplementedError("TODO: write {name}()")']
-    return "\n".join(lines) + "\n"
+def exercise_text(solution: Path) -> str:
+    """The exercise file for one solution file."""
+    return _shared.strip(solution.read_text().replace('"""Lab', '"""Exercise for lab', 1))
 
 
 def main() -> None:
     out = HERE / "exercises"
     out.mkdir(exist_ok=True)
     for src in sorted((HERE / "solutions").glob("lab*.py")):
-        text = src.read_text()
-        text = text.replace('"""Lab', '"""Exercise for lab', 1)
-        (out / src.name).write_text(strip(text))
-        print("wrote", (out / src.name).relative_to(HERE.parent))
+        (out / src.name).write_text(exercise_text(src))
+        print("wrote", (out / src.name).relative_to(MODULE))
 
 
 if __name__ == "__main__":

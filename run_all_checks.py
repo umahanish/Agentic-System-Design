@@ -69,7 +69,7 @@ def main() -> int:
     print(f"Python {sys.version.split()[0]} at {py}\n")
     run("Inference Engineering checks", [py, "run_all_checks.py"], ROOT / "inference-engineering")
     run("Agent Harness Engineering checks", [py, "run_all_checks.py"], ROOT / "agent-harness-engineering")
-    run("LLM-to-graph lesson checks", [py, "run_all_checks.py"], ROOT / "llm-to-graph")
+    run("LLM-to-graph lesson checks", [py, "-m", "run_all_checks"], ROOT / "llm-to-graph")
     run("Beyond Prompt Engineering unit tests", [py, "-m", "unittest", "discover", "-s", "tests"],
         ROOT / "beyond-prompt-engineering" / "code")
     run("Starter code unit tests", [py, "-m", "unittest", "discover", "tests"], ROOT / "implementations")

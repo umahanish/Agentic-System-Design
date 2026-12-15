@@ -68,7 +68,9 @@ def right_action(ticket: Ticket) -> str:
     if ticket.category == "password":
         return "unlock_account" if acct["locked"] else "send_reset_link"
     if ticket.category == "vpn":
-        return "reenrol_mfa" if not acct["mfa_enrolled"] else ("unlock_account" if acct["locked"] else "send_reset_link")
+        if not acct["mfa_enrolled"]:
+            return "reenrol_mfa"
+        return "unlock_account" if acct["locked"] else "send_reset_link"
     return {"hardware": "order_laptop", "access": "grant_mailbox_access",
             "printer": "restart_print_queue", "software": "install_software"}.get(ticket.category, "none")
 

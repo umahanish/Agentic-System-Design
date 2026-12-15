@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-ROUTES = {"password": "resolve", "vpn": "resolve"}
+ROUTES = dict.fromkeys(("password", "vpn"), "resolve")
 
 # (function, args, expected, fix). Floats are compared with a relative tolerance of 1e-6.
 CASES = {
@@ -78,10 +78,11 @@ def check(lab: str, package: str) -> int:
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(description="Check your lab exercises.")
     p.add_argument("--solution", action="store_true", help="check the reference solution")
     a = p.parse_args(argv)
-    return 1 if check("lab01", "solutions" if a.solution else "exercises") else 0
+    package = "solutions" if a.solution else "exercises"
+    return 1 if check("lab01", package) else 0
 
 
 if __name__ == "__main__":

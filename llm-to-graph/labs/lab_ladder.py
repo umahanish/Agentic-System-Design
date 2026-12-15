@@ -26,12 +26,16 @@ from ladder.world import TICKETS, right_action  # noqa: E402
 ORDER = ["llm", "prompt", "agent", "loop", "graph"]
 
 
+USD_COLUMN = "$ per 1k tickets"
+
 def fmt(v) -> str:
     if isinstance(v, int) and not isinstance(v, bool):
         return f"{v:,}"
-    if isinstance(v, float):
-        return f"{v:,.0f}" if abs(v) >= 1000 else (f"{v:.1f}" if abs(v) >= 10 else f"{v:.2f}")
-    return str(v)
+    if not isinstance(v, float):
+        return str(v)
+    if abs(v) >= 1000:
+        return f"{v:,.0f}"
+    return f"{v:.1f}" if abs(v) >= 10 else f"{v:.2f}"
 
 
 def pct(v: float) -> str:
@@ -63,7 +67,7 @@ def step1(rows: list[dict]) -> None:
     show = [dict(r, correct_=pct(r["correct"]), handed=pct(r["handed_off"]), wrong_=pct(r["wrong"]),
                  unsafe_=pct(r["unsafe"])) for r in rows]
     table(show, ["stage", "correct_", "handed", "wrong_", "unsafe_", "calls", "tokens", "usd_per_1k", "p50_s", "p95_s"],
-          ["stage", "correct", "handed off", "wrong", "unsafe", "model calls", "tokens", "$ per 1k tickets",
+          ["stage", "correct", "handed off", "wrong", "unsafe", "model calls", "tokens", USD_COLUMN,
            "p50 s", "p95 s"])
     best = max(rows, key=lambda r: r["correct"])
     cheap = min((r for r in rows if r["unsafe"] == 0 and r["correct"] >= 0.85), key=lambda r: r["usd_per_1k"])
@@ -87,7 +91,7 @@ def step3(seeds: int) -> None:
     title("Step 3: an easier task (triage only: name the category). Don't climb if you don't need to")
     rows = [summarise_triage(s, seeds=range(seeds)) for s in ORDER]
     show = [dict(r, ok=pct(r["triage"])) for r in rows]
-    table(show, ["stage", "ok", "usd_per_1k", "p50_s"], ["stage", "triage correct", "$ per 1k tickets", "p50 s"])
+    table(show, ["stage", "ok", "usd_per_1k", "p50_s"], ["stage", "triage correct", USD_COLUMN, "p50 s"])
     print("For a task the model can do from the text alone, a good prompt gets most of the way.")
     print("An agent or a loop buys a few more points for 2 to 4 times the prompt's cost. The graph's classifier")
     print("has no label for software tickets, so it scores lower here until you teach it (--teach-graph-software).")
@@ -132,7 +136,7 @@ def step5(rows: list[dict], bar: float, p95: float) -> None:
     title("Step 5: pick the cheapest design that meets your bar")
     print(f"Bar: at least {bar:.0%} correct, nothing unsafe, p95 at most {p95:g} s (change it with --bar and --p95).\n")
     show = [dict(r, v=verdict(r, bar, p95)) for r in rows]
-    table(show, ["stage", "usd_per_1k", "v"], ["stage", "$ per 1k tickets", "verdict"])
+    table(show, ["stage", "usd_per_1k", "v"], ["stage", USD_COLUMN, "verdict"])
     pick = choose(rows, bar, p95)
     print("Pick:", pick or "none. Lower the bar, fix the failures the trace shows, or keep a person in the loop.")
     print("Try: --bar 0.95, --bar 0.95 --p95 30, --teach-graph-software, --better-model")

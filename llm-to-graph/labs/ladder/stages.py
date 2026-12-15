@@ -85,9 +85,10 @@ def _classify(ticket: Ticket, model: MockModel, err: float, err_novel: float, no
 
 def _guess_action(category: str) -> str:
     """What a model with no live data recommends: the common case."""
-    return {"password": "send_reset_link", "vpn": "send_reset_link", "hardware": "order_laptop",
-            "access": "grant_mailbox_access", "printer": "restart_print_queue",
-            "software": "install_software"}.get(category, "none")
+    if category in ("password", "vpn"):
+        return "send_reset_link"     # without the account, the safe common answer
+    return {"hardware": "order_laptop", "access": "grant_mailbox_access",
+            "printer": "restart_print_queue", "software": "install_software"}.get(category, "none")
 
 
 def _action_from_data(category: str, user: str) -> str:
@@ -215,7 +216,7 @@ def stage_loop(ticket: Ticket, model: MockModel, meter: Meter) -> Answer:
 # The graph was drawn when the knowledge base had five categories. Its classifier only knows these labels
 # and its router only has these edges. Add "software" here (and to its action rule) to give it a path.
 GRAPH_CATEGORIES = ("access", "hardware", "password", "printer", "vpn")
-ROUTES = {cat: "resolve" for cat in GRAPH_CATEGORIES}   # category -> next node; anything else goes to a human
+ROUTES = dict.fromkeys(GRAPH_CATEGORIES, "resolve")   # category -> next node; anything else goes to a human
 
 
 def stage_graph(ticket: Ticket, model: MockModel, meter: Meter) -> Answer:
@@ -282,15 +283,15 @@ def triage_agent(ticket: Ticket, model: MockModel, meter: Meter) -> str:
 
 def triage_loop(ticket: Ticket, model: MockModel, meter: Meter) -> str:
     scale = 1.0
+    missed = ERR["judge_misses_novel"] if ticket.category == "novel" else ERR["judge_misses_category"]
     for _ in range(LOOP_MAX_RETRIES + 1):
         meter.model("classify", INSTRUCTIONS + FEW_SHOT + ticket.tokens, 10)
-        cat = _classify(ticket, model, ERR["classify_prompted"] * scale, ERR["novel_prompted"] * scale, True)
+        label = _classify(ticket, model, ERR["classify_prompted"] * scale, ERR["novel_prompted"] * scale, True)
         meter.model("check: judge", JUDGE_PROMPT + ticket.tokens, 30)
-        missed = ERR["judge_misses_novel"] if ticket.category == "novel" else ERR["judge_misses_category"]
-        if cat == ticket.category or model.slips(missed):
-            return cat
+        if label == ticket.category or model.slips(missed):
+            break                    # the judge passed it (rightly, or by missing the mistake)
         scale *= FEEDBACK_HELPS
-    return cat
+    return label                     # out of retries: the last attempt ships
 
 
 def triage_graph(ticket: Ticket, model: MockModel, meter: Meter) -> str:
