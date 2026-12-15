@@ -7,12 +7,16 @@
 from __future__ import annotations
 
 import argparse
-import importlib
 import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from exercises import lab01 as exercise_lab01  # noqa: E402
+from solutions import lab01 as solution_lab01  # noqa: E402
+
+PACKAGES = {"exercises": {"lab01": exercise_lab01}, "solutions": {"lab01": solution_lab01}}
 
 ROUTES = dict.fromkeys(("password", "vpn"), "resolve")
 
@@ -54,7 +58,7 @@ def same(a, b) -> bool:
 
 
 def check(lab: str, package: str) -> int:
-    mod = importlib.import_module(f"{package}.{lab}")
+    mod = PACKAGES[package][lab]
     failed = 0
     for name, args, expected, fix in CASES[lab]:
         try:
