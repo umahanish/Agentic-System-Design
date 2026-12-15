@@ -58,11 +58,11 @@ def same(a, b) -> bool:
 
 
 def check(lab: str, package: str) -> int:
-    mod = PACKAGES[package][lab]
+    functions = vars(PACKAGES[package][lab])
     failed = 0
     for name, args, expected, fix in CASES[lab]:
         try:
-            got = getattr(mod, name)(*args)
+            got = functions[name](*args)
         except NotImplementedError:
             print(f"TODO  {name}{args}: not written yet")
             failed += 1
