@@ -81,12 +81,12 @@ def check(lab: str, package: str) -> int:
     return failed
 
 
-def main(argv: list[str] | None = None) -> int:
+def main() -> int:
     p = argparse.ArgumentParser(description="Check your lab exercises.")
     p.add_argument("--solution", action="store_true", help="check the reference solution")
-    a = p.parse_args(sys.argv[1:] if argv is None else argv)
-    package = "solutions" if a.solution else "exercises"
-    return 1 if check("lab01", package) else 0
+    use_solution: bool = p.parse_args().solution
+    failed = check("lab01", "solutions" if use_solution else "exercises")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
