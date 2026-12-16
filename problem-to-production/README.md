@@ -8,6 +8,11 @@ fill in, and a gate you must pass before you move on.
 
 ![The eight stages, from problem to production](assets/stage-map.svg)
 
+**New: [the visual journey](visual-journey/README.md).** One picture per phase, from requirements to a
+canary in production, each with a student panel and a trainer panel. It also shows how the Docker images
+are built and promoted ([Docker flow](visual-journey/docker-flow.md)) and which cloud suits which situation
+([cloud guide](visual-journey/cloud-guide.md)).
+
 | | |
 |---|---|
 | **Level** | Advanced, with a practitioner on-ramp (stages 1 and 2 need no code) |
@@ -87,6 +92,7 @@ Deep dives for the topics that cut across stages:
 | [capstone.md](capstone.md) | The capstone brief and rubric |
 | [quiz.md](quiz.md) | 32-question assessment with answers and the stage each tests |
 | [trainer-guide.md](trainer-guide.md) | Timings, what to say, where learners get stuck, how to run the drills |
+| [visual-journey/](visual-journey/README.md) | One picture per phase in the bank demo style, with student and trainer panels; the Docker image flow; the cloud choice guide |
 | [visual-guide.md](visual-guide.md) | Every picture with a text or Mermaid equivalent |
 | [sources.md](sources.md) | Where every price, version and incident came from, with the date checked, and what was not tested |
 | [`run_all_checks.py`](run_all_checks.py) | Pre-flight: unit tests, every lab and demo, exercises in sync, pictures, links, compose file |
