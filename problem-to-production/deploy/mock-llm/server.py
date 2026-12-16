@@ -33,6 +33,8 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+SUCCESS = "vllm:request_success_total"
+
 ANSWERS = (
     ("balance", "Your current balance is shown in the Accounts tab. I can read it for you after you sign in."),
     ("transfer", "I can prepare that transfer. You will confirm it with a one-time code before it is sent."),
@@ -58,7 +60,7 @@ class State:
         self.slots = threading.Semaphore(self.max_concurrency) if self.max_concurrency > 0 else None
         self.rng = random.Random(seed)
         self.window: list[float] = []
-        self.counters = {"vllm:request_success_total": 0, "vllm:prompt_tokens_total": 0,
+        self.counters = {SUCCESS: 0, "vllm:prompt_tokens_total": 0,
                          "vllm:generation_tokens_total": 0, "mock:errors_total": 0, "mock:rate_limited_total": 0}
         self.running = 0
         self.ttft_count = 0
@@ -142,16 +144,30 @@ def complete(state: State, body: dict) -> dict:
     prompt = sum(words(str(m.get("content", ""))) for m in messages)
     generate(state, completion)
     with state.lock:
-        state.counters["vllm:request_success_total"] += 1
+        state.counters[SUCCESS] += 1
         state.counters["vllm:prompt_tokens_total"] += prompt
         state.counters["vllm:generation_tokens_total"] += completion
-        served = state.counters["vllm:request_success_total"]
+        served = state.counters[SUCCESS]
     return {
         "id": f"chatcmpl-mock-{served}",
         "object": "chat.completion", "created": int(time.time()), "model": state.model,
         "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": finish}],
         "usage": {"prompt_tokens": prompt, "completion_tokens": completion, "total_tokens": prompt + completion},
     }
+
+
+def refuse(state: State, body: dict, authorised: bool) -> tuple | None:
+    """The error response for a chat request, or None if it may run (it then holds a running slot)."""
+    if not authorised:
+        return 401, {"error": {"message": "missing or wrong API key", "type": "auth"}}
+    if body.get("model") != state.model:
+        return 404, {"error": {"message": f"model {body.get('model')!r} not served"}}
+    verdict = state.admit()
+    if verdict == "limited":
+        return 429, {"error": {"message": "rate limited", "type": "rate_limit"}}, "application/json", {"Retry-After": "1"}
+    if verdict == "error":
+        return 500, {"error": {"message": "injected fault", "type": "server_error"}}
+    return None
 
 
 def make_handler(state: State):
@@ -201,16 +217,9 @@ def make_handler(state: State):
                 return self.send(*admin_fault(state, body, self.client_address[0]))
             if self.path != "/v1/chat/completions":
                 return self.send(404, {"error": {"message": "not found"}})
-            if not self.authorised():
-                return self.send(401, {"error": {"message": "missing or wrong API key", "type": "auth"}})
-            if body.get("model") != state.model:
-                return self.send(404, {"error": {"message": f"model {body.get('model')!r} not served"}})
-            verdict = state.admit()
-            if verdict == "limited":
-                return self.send(429, {"error": {"message": "rate limited", "type": "rate_limit"}},
-                                 headers={"Retry-After": "1"})
-            if verdict == "error":
-                return self.send(500, {"error": {"message": "injected fault", "type": "server_error"}})
+            refusal = refuse(state, body, self.authorised())
+            if refusal:
+                return self.send(*refusal)
             try:
                 self.send(200, complete(state, body))
             finally:
