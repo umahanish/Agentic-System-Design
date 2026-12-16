@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REQUIRE_ALL = os.environ.get("REQUIRE_ALL") == "1"
+CHECKS = "run_all_checks.py"  # each module's own pre-flight script
 DOMAINS = ["healthcare", "banking", "airline", "ecommerce", "insurance"]
 results: list[str] = []
 
@@ -68,10 +69,10 @@ def check_links() -> None:
 def main() -> int:
     py = sys.executable
     print(f"Python {sys.version.split()[0]} at {py}\n")
-    run("Inference Engineering checks", [py, "run_all_checks.py"], ROOT / "inference-engineering")
-    run("Agent Harness Engineering checks", [py, "run_all_checks.py"], ROOT / "agent-harness-engineering")
+    run("Inference Engineering checks", [py, CHECKS], ROOT / "inference-engineering")
+    run("Agent Harness Engineering checks", [py, CHECKS], ROOT / "agent-harness-engineering")
     run("LLM-to-graph lesson checks", [py, "-m", "run_all_checks"], ROOT / "llm-to-graph")
-    run("Problem to Production playbook checks", [py, "run_all_checks.py"], ROOT / "problem-to-production")
+    run("Problem to Production playbook checks", [py, CHECKS], ROOT / "problem-to-production")
     run("Beyond Prompt Engineering unit tests", [py, "-m", "unittest", "discover", "-s", "tests"],
         ROOT / "beyond-prompt-engineering" / "code")
     run("Starter code unit tests", [py, "-m", "unittest", "discover", "tests"], ROOT / "implementations")
