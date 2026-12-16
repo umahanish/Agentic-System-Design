@@ -1,0 +1,10 @@
+# Voluntary disruptions (node upgrades) may take at most one model replica at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: vllm
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: model-server

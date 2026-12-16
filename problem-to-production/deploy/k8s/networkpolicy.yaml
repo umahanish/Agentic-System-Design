@@ -1,0 +1,51 @@
+# Zero trust on the network: deny everything, then allow only what this tier needs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+# Only the banking agent pods (namespace agent-banking, from ../../../deploy/k8s) and Prometheus may
+# call the model. Card numbers reach this tier, so nothing else may. The agent's own egress policy
+# (../../../deploy/k8s/base/networkpolicy.yaml) allows only port 443: add a rule there for port 8000
+# to namespace model-serving, or put TLS in front of vLLM on 443 (better: a service mesh with mTLS).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vllm-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: model-server
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: agent-banking}
+          podSelector:
+            matchLabels: {app.kubernetes.io/component: agent}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: monitoring}
+      ports: [{port: 8000}]
+---
+# The model server makes no outbound calls at all except DNS: weights are in the image, so it never
+# downloads anything at run time. A compromised server cannot send data out.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vllm-egress-dns-only
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: model-server
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels: {k8s-app: kube-dns}
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
