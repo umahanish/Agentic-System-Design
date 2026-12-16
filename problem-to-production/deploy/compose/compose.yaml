@@ -1,0 +1,74 @@
+# Brightly Bank sandbox: one model endpoint, the same OpenAI-compatible API whichever you pick.
+#
+#   docker compose up -d                          # mock model on :8000 (laptop, CI, no GPU)
+#   docker compose --profile vllm-cpu up -d       # real open-weight model in vLLM on CPU, on :8001
+#   docker compose --profile vllm-gpu up -d       # vLLM on an NVIDIA GPU, on :8002 (not tested here)
+#   docker compose --profile ollama up -d         # Ollama on :11434 (not tested here)
+#
+# Then, from ../../labs:  python3 -m p2p.smoke --base-url http://127.0.0.1:8001 --model bank-selfhosted
+# Image tags were checked against Docker Hub on 2026-12-16. Pin by digest before production.
+
+x-hardened: &hardened
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+
+services:
+  mock-llm:
+    <<: *hardened
+    build: ../mock-llm
+    image: brightly/mock-llm:dev
+    read_only: true
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      MOCK_MODEL: bank-selfhosted
+      MOCK_LATENCY_MS: "40"
+      MOCK_MAX_CONCURRENCY: "8"
+
+  vllm-cpu:
+    <<: *hardened
+    profiles: ["vllm-cpu"]
+    image: vllm/vllm-openai-cpu:v0.35.0
+    # The tiny model from ../tiny-model (python3 make_tiny_model.py --out ../tiny-model/out).
+    # Swap in any small open-weight model folder you are licensed to use.
+    volumes: ["../tiny-model/out:/models/bank:ro"]
+    ports: ["127.0.0.1:8001:8000"]
+    shm_size: 1g
+    environment:
+      VLLM_CPU_KVCACHE_SPACE: "1"   # GiB of KV cache; without it vLLM takes a large share of RAM
+    command: ["/models/bank", "--served-model-name", "bank-selfhosted", "--max-model-len", "1024",
+              "--dtype", "float32"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  vllm-gpu:
+    <<: *hardened
+    profiles: ["vllm-gpu"]
+    image: vllm/vllm-openai:v0.35.0
+    # Example open-weight model. Read its model card and licence before you use it, and pin a revision.
+    command: ["Qwen/Qwen3-0.6B", "--served-model-name", "bank-selfhosted", "--max-model-len", "8192",
+              "--gpu-memory-utilization", "0.90"]
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}       # only for gated models; never commit it
+    volumes: ["hf-cache:/root/.cache/huggingface"]
+    ports: ["127.0.0.1:8002:8000"]
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+
+  ollama:
+    <<: *hardened
+    profiles: ["ollama"]
+    image: ollama/ollama:0.40.22
+    volumes: ["ollama:/root/.ollama"]
+    ports: ["127.0.0.1:11434:11434"]
+
+volumes:
+  hf-cache: {}
+  ollama: {}

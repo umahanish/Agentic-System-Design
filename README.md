@@ -56,6 +56,8 @@ Want to know what runs around the model? The **[Agent Harness Engineering module
 
 Heard that AI engineering is "LLM, prompt, agent, loop, graph"? The short **[From LLM to graph lesson](llm-to-graph/README.md)** teaches that ladder honestly: what each step adds, what it costs in money, latency, reliability and human time, and when not to climb. It checks the framing against Andrej Karpathy's real Stanford talk, and its offline lab solves one helpdesk task five ways and picks the cheapest design that meets your bar.
 
+Ready to take an agent from an idea to millions of users? The **[Problem to Production playbook](problem-to-production/README.md)** walks the Brightly Bank agent through eight stages (requirements, planning, design, sandbox, development, preprod, production readiness and go-live), each opening with a real incident and ending with an exit gate. It adds what the other modules leave out: serving an open-weight model with vLLM in Docker, an enterprise model through a gateway, zero trust, SLOs and burn-rate alerts, load testing, canary rollout and rollback, with templates, a worked example, eight offline labs, a quiz and a capstone.
+
 | | |
 |---|---|
 | ![The five stages](beyond-prompt-engineering/assets/roadmap.svg) | ![The helpdesk agent loop](beyond-prompt-engineering/assets/agent-loop-approval.svg) |
@@ -190,6 +192,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 ├── agent-demos/                       one Node.js demo per domain, built in 14 steps with a picture per step
 ├── beyond-prompt-engineering/         five-stage course: lessons, demo scripts, labs, cert prep, trainer guide, capstone
 ├── llm-to-graph/                      short lesson: LLM, prompt, agent, loop, graph, with tradeoffs and an offline lab
+├── problem-to-production/             playbook: eight stages from problem statement to go-live, with labs, templates and Docker
 ├── implementations/                   runnable starter code (see its README)
 │   ├── agentcore/                     shared core: guardrails, cache, router, agent loop, tool gateway, policy
 │   ├── domains/                       healthcare, banking, airline, ecommerce, insurance

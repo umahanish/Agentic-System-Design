@@ -1,0 +1,14 @@
+# Self-hosted model tier for Brightly Bank: vLLM serving an open-weight model on GPU nodes.
+# The agent tier (Deployment, HPA, gateway) is in ../../../deploy/k8s; this adds the model it calls
+# for turns that hold card numbers. Checked here only as YAML (no cluster in the course sandbox):
+# run `kubectl apply -k . --dry-run=server` against your own cluster before you rely on it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: model-serving
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
