@@ -34,6 +34,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 SUCCESS = "vllm:request_success_total"
+JSON = "application/json"
 
 ANSWERS = (
     ("balance", "Your current balance is shown in the Accounts tab. I can read it for you after you sign in."),
@@ -156,18 +157,25 @@ def complete(state: State, body: dict) -> dict:
     }
 
 
-def refuse(state: State, body: dict, authorised: bool) -> tuple | None:
-    """The error response for a chat request, or None if it may run (it then holds a running slot)."""
+def refuse(state: State, body: dict, authorised: bool) -> tuple[int, dict, dict] | None:
+    """(status, body, headers) for a chat request that must fail, or None if it may run
+    (it then holds a running slot)."""
     if not authorised:
-        return 401, {"error": {"message": "missing or wrong API key", "type": "auth"}}
+        return 401, {"error": {"message": "missing or wrong API key", "type": "auth"}}, {}
     if body.get("model") != state.model:
-        return 404, {"error": {"message": f"model {body.get('model')!r} not served"}}
+        return 404, {"error": {"message": f"model {body.get('model')!r} not served"}}, {}
     verdict = state.admit()
     if verdict == "limited":
-        return 429, {"error": {"message": "rate limited", "type": "rate_limit"}}, "application/json", {"Retry-After": "1"}
+        return 429, {"error": {"message": "rate limited", "type": "rate_limit"}}, {"Retry-After": "1"}
     if verdict == "error":
-        return 500, {"error": {"message": "injected fault", "type": "server_error"}}
+        return 500, {"error": {"message": "injected fault", "type": "server_error"}}, {}
     return None
+
+
+def encode(body, ctype: str) -> bytes:
+    if isinstance(body, bytes):
+        return body
+    return json.dumps(body).encode() if ctype == JSON else str(body).encode()
 
 
 def make_handler(state: State):
@@ -177,13 +185,8 @@ def make_handler(state: State):
         def log_message(self, *_):  # keep lab output clean
             pass
 
-        def send(self, status: int, body, ctype: str = "application/json", headers: dict | None = None):
-            if isinstance(body, bytes):
-                data = body
-            elif ctype == "application/json":
-                data = json.dumps(body).encode()
-            else:
-                data = str(body).encode()
+        def send(self, status: int, body, ctype: str = JSON, headers: dict | None = None):
+            data = encode(body, ctype)
             self.send_response(status)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
@@ -219,7 +222,8 @@ def make_handler(state: State):
                 return self.send(404, {"error": {"message": "not found"}})
             refusal = refuse(state, body, self.authorised())
             if refusal:
-                return self.send(*refusal)
+                status, error, headers = refusal
+                return self.send(status, error, headers=headers)
             try:
                 self.send(200, complete(state, body))
             finally:
