@@ -18,6 +18,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import xml.dom.minidom
 from pathlib import Path
@@ -88,6 +89,31 @@ def svg_files() -> None:
     record("FAIL" if outdated else "PASS", "SVG pictures are up to date with tools/gen_visuals.py",
            f"Fix: run `python3 problem-to-production/tools/gen_visuals.py` (stale: {', '.join(outdated)})."
            if outdated else "")
+
+
+def journey_pictures() -> None:
+    """The visual journey: every picture is there and draws, and the cloud table matches the script."""
+    if importlib.util.find_spec("PIL") is None:
+        record("SKIP", "Visual journey pictures draw", "Install Pillow to check them (the labs do not need it).")
+        return
+    gen = load("p2p_gen_journey", MODULE / "tools" / "gen_journey.py")
+    images = MODULE / "visual-journey" / "images"
+    missing = [name for name in gen.PICTURES if not (images / name).exists()]
+    broken = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, draw in gen.PICTURES.items():
+            try:
+                draw().save(str(Path(tmp) / name))
+            except Exception as e:  # noqa: BLE001 - report any drawing error
+                broken.append(f"{name}: {e}")
+    problems = [f"missing {m}" for m in missing] + broken
+    record("FAIL" if problems else "PASS", f"{len(gen.PICTURES)} visual journey pictures exist and draw",
+           FIX + "run `python3 problem-to-production/tools/gen_journey.py` (" + "; ".join(problems) + ")."
+           if problems else "")
+    guide = (MODULE / "visual-journey" / "cloud-guide.md").read_text(encoding="utf-8")
+    stale = gen.cloud_table_markdown() not in guide
+    record("FAIL" if stale else "PASS", "The cloud table in cloud-guide.md matches tools/gen_journey.py",
+           FIX + "run `python3 problem-to-production/tools/gen_journey.py`." if stale else "")
 
 
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -172,6 +198,7 @@ def main() -> int:
     reference_solution()
     exercises_match()
     svg_files()
+    journey_pictures()
     shared.links()
     link_anchors()
     shared.mermaid()

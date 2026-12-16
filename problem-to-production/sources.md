@@ -13,6 +13,16 @@ teach, check the rows marked *moves fast* again and update the date.
 | SGLang 1.0.0, LiteLLM 1.113.5, Locust 2.48.0, opentelemetry-sdk 1.46.1, Ollama image 0.40.22. *Moves fast* | PyPI project pages and Docker Hub, read on the date above. Only the version numbers were checked; see [What we could not test](#what-we-could-not-test) |
 | Serving engines and their docs | [vLLM docs](https://docs.vllm.ai/), [SGLang docs](https://docs.sglang.ai/), [Ollama docs](https://github.com/ollama/ollama/tree/main/docs) |
 
+## Clouds and regions (checked 2026-12-16)
+
+Used in the [cloud guide](visual-journey/cloud-guide.md). Regions and model availability change: check again before a decision.
+
+- AWS has no region in Qatar; the nearest are Bahrain (`me-south-1`) and the UAE (`me-central-1`): [AWS regions and availability zones](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/)
+- Azure Qatar Central opened on 31 August 2022: [Microsoft news](https://news.microsoft.com/en-xm/2022/08/31/microsoft-opens-first-global-datacenter-region-in-qatar-bringing-new-opportunities-for-a-cloud-first-economy/)
+- Google Cloud's Doha region (`me-central1`, 3 zones) opened in 2023: [Google Cloud blog](https://cloud.google.com/blog/products/infrastructure/new-doha-google-cloud-region-is-now-open)
+- Claude regional deployment is listed for the US, the EU and Asia-Pacific on Amazon Bedrock and Google Vertex AI (Canada on Bedrock), and the US on Microsoft Foundry; no Middle East region: [Claude regional compliance](https://claude.com/regional-compliance)
+- The service names in the cloud table are from each provider's product pages and were not tested.
+
 ## Standards and methods
 
 | Fact | Where it came from |

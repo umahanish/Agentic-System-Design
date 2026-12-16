@@ -43,6 +43,10 @@ stage 8 students should feel they shipped it.
 | 2:35 | Exit gate | Each pair marks the gate for the bank: which lines have evidence? |
 | 2:50 | Check yourself | The stage's questions and the four quiz questions for it |
 
+For the 0:10 block, the [visual journey](visual-journey/README.md) has one picture per phase, each with a
+suggested way to reveal it, the questions to ask, where learners get stuck and how to assess. Show the
+previous phase's picture first, ask what is missing, then reveal the new one.
+
 ## Per stage: what to emphasise
 
 | Stage | The point to land | Drill | Watch for |

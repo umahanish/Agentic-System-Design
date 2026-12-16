@@ -4,6 +4,9 @@ Each animated picture has a text equivalent below it. The animations are optiona
 diagrams carry the same information (see [Accessibility](../ACCESSIBILITY.md)). Regenerate the pictures with
 `python3 problem-to-production/tools/gen_visuals.py` from the repository root.
 
+For one picture per phase, in the style of the bank agent demo, with student and trainer notes, see
+[the visual journey](visual-journey/README.md).
+
 ## The eight stages
 
 ![From problem to production](assets/stage-map.svg)
