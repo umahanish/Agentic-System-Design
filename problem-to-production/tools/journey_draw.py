@@ -135,10 +135,10 @@ class Picture:
     # ----- description API (logical pixels) -----
 
     def box(self, key, x, y, w, h, text, kind="green", new=False, size=16, weight="medium",
-            dashed=False, thick=False, badge=None, align="center"):
+            thick=False, badge=None):
         self.rects[key] = Rect(x, y, w, h)
         self.used_kinds.add(kind)
-        self._boxes.append(("box", key, text, kind, new, size, weight, dashed, thick, badge, align))
+        self._boxes.append(("box", key, text, kind, new, size, weight, False, thick, badge, "center"))
         return self.rects[key]
 
     def cylinder(self, key, x, y, w, h, text, kind="blue", new=False, size=16):

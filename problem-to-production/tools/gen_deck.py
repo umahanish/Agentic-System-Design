@@ -33,9 +33,11 @@ def trainer_notes(readme: str) -> dict[str, str]:
     notes = {}
     for section in readme.split("\n## ")[1:]:
         image = re.search(r"\(images/(\d\d-[\w-]+\.png)\)", section)
-        panel = re.search(r"For trainers</strong></summary>\s*(.*?)</details>", section, flags=re.S)
-        if image and panel:
-            text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", panel.group(1))   # keep link text only
+        start = section.find("For trainers</strong></summary>")
+        end = section.find("</details>", start)
+        if image and start >= 0 and end > start:
+            panel = section[start:end].split("</summary>", 1)[1]
+            text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", panel)   # keep link text only
             notes[image.group(1)] = re.sub(r"\*\*|`", "", text).strip()
     return notes
 

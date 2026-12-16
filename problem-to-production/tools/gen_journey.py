@@ -657,43 +657,48 @@ CLOUD_ROWS = [
 ]
 
 
+CLOUD_X0, CLOUD_Y0 = 40, 150
+CLOUD_WIDTHS = [250, 312, 312, 312, 334]
+CLOUD_ROW_H, CLOUD_HEAD_H = 62, 54
+CLOUD_HEAD_KINDS = ["white", "llm", "blue", "green", "grey"]
+
+
+def _cell(d, x, y, w, h, text, style):
+    """One table cell: style is (fill, border, border width, font size, weight, vertically centred)."""
+    fill, border, line, size, weight, centred = style
+    d.rectangle([s(x), s(y), s(x + w), s(y + h)], fill=fill, outline=border, width=s(line))
+    f = font(size, weight)
+    lines = wrap(text, f, s(w - 24))
+    lh = f.size * 1.25
+    ty = s(y + h / 2) - lh * len(lines) / 2 if centred else s(y + 16)
+    for ln in lines:
+        d.text((s(x + 12), ty), ln, font=f, fill=INK)
+        ty += lh
+
+
+def _cloud_table(d, _s):
+    xs = [CLOUD_X0]
+    for w in CLOUD_WIDTHS[:-1]:
+        xs.append(xs[-1] + w)
+    for j, h in enumerate(CLOUD_HEADERS):
+        fill, border = KINDS[CLOUD_HEAD_KINDS[j]]
+        _cell(d, xs[j], CLOUD_Y0, CLOUD_WIDTHS[j], CLOUD_HEAD_H, h, (fill, border, 1.5, 17, "bold", False))
+    for i, row in enumerate(CLOUD_ROWS):
+        y = CLOUD_Y0 + CLOUD_HEAD_H + i * CLOUD_ROW_H
+        band = (250, 251, 253) if i % 2 else (255, 255, 255)
+        for j, cell in enumerate(row):
+            style = (band, (214, 217, 224), 1, 14, "bold" if j == 0 else "regular", True)
+            _cell(d, xs[j], y, CLOUD_WIDTHS[j], CLOUD_ROW_H, cell, style)
+
+
 def cloud_map() -> Picture:
     p = Picture(1600, 1150, "The same architecture on each cloud",
                 "The design from phase 3 doesn't change. Only the product names do. Service names checked on "
                 "16 December 2026.")
-    x0, y0 = 40, 150
-    widths = [250, 312, 312, 312, 334]
-    row_h, head_h = 62, 54
-    xs = [x0]
-    for w in widths[:-1]:
-        xs.append(xs[-1] + w)
-    head_kinds = ["white", "llm", "blue", "green", "grey"]
-
-    def table(d, _s):
-        for j, h in enumerate(CLOUD_HEADERS):
-            fill, border = KINDS[head_kinds[j]]
-            d.rectangle([s(xs[j]), s(y0), s(xs[j] + widths[j]), s(y0 + head_h)], fill=fill, outline=border,
-                        width=s(1.5))
-            f = font(17, "bold")
-            d.text((s(xs[j] + 12), s(y0 + 16)), h, font=f, fill=INK)
-        for i, row in enumerate(CLOUD_ROWS):
-            y = y0 + head_h + i * row_h
-            band = (250, 251, 253) if i % 2 else (255, 255, 255)
-            for j, cell in enumerate(row):
-                d.rectangle([s(xs[j]), s(y), s(xs[j] + widths[j]), s(y + row_h)], fill=band,
-                            outline=(214, 217, 224), width=s(1))
-                f = font(14, "bold" if j == 0 else "regular")
-                lines = wrap(cell, f, s(widths[j] - 24))
-                lh = f.size * 1.25
-                ty = s(y + row_h / 2) - lh * len(lines) / 2
-                for ln in lines:
-                    d.text((s(xs[j] + 12), ty), ln, font=f, fill=INK)
-                    ty += lh
-
-    p.custom(table)
-    p.text(40, y0 + head_h + len(CLOUD_ROWS) * row_h + 16, "vLLM, Argo CD, Kyverno, OpenTelemetry and pgvector "
-           "run on all four, which keeps the design portable. Managed Claude availability differs by region: "
-           "check before you choose.", size=14, color=MUTED, width=1520)
+    p.custom(_cloud_table)
+    p.text(40, CLOUD_Y0 + CLOUD_HEAD_H + len(CLOUD_ROWS) * CLOUD_ROW_H + 16, "vLLM, Argo CD, Kyverno, "
+           "OpenTelemetry and pgvector run on all four, which keeps the design portable. Managed Claude "
+           "availability differs by region: check before you choose.", size=14, color=MUTED, width=1520)
     return p
 
 
