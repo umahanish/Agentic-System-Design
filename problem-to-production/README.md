@@ -104,7 +104,7 @@ With Docker, serve a real open-weight model stack on your laptop (no GPU, no dow
 
 ```bash
 pip install numpy tokenizers safetensors
-cd problem-to-production/deploy/tiny-model && python3 make_tiny_model.py --out out
+cd problem-to-production/deploy/tiny-model && python3 make_tiny_model.py
 cd ../compose && docker compose --profile vllm-cpu up -d
 cd ../../labs && python3 -m p2p.smoke --base-url http://127.0.0.1:8001
 python3 run_stage.py 6 --base-url http://127.0.0.1:8001     # the load test, against vLLM

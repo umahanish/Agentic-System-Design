@@ -212,12 +212,10 @@ def check(lab: str, solution: bool = False) -> bool:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Check lab exercises.")
-    p.add_argument("lab", help="lab01 ... lab08, or all")
+    p.add_argument("lab", choices=[*sorted(CASES), "all"], help="lab01 ... lab08, or all")
     p.add_argument("--solution", action="store_true", help="check the reference solution instead")
     a = p.parse_args(argv)
     labs = sorted(CASES) if a.lab == "all" else [a.lab]
-    if any(lab not in CASES for lab in labs):
-        p.error(f"unknown lab {a.lab!r}; choose from {', '.join(sorted(CASES))} or all")
     results = {}
     for lab in labs:
         print(f"{lab} ({'solution' if a.solution else 'your exercise'})")
@@ -228,4 +226,4 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

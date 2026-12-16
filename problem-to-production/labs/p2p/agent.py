@@ -27,7 +27,7 @@ def call_model(providers: dict, order: list[str], text: str, attempts: int = 3, 
     `providers` maps a name to (base_url, model). Returns (answer, trace lines)."""
     l4, l7 = lab.get("lab04"), lab.get("lab07")
     trace: list[str] = []
-    healthy = {name: True for name in order}
+    healthy = dict.fromkeys(order, True)
     while (name := l7.pick_provider(order, healthy)) != "degraded":
         base_url, model = providers[name]
         for i, wait in enumerate([0.0] + l7.backoff_delays(attempts - 1, 0.2, 2.0)):

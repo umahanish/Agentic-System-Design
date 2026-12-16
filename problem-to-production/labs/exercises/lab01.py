@@ -15,6 +15,8 @@ VAGUE_WORDS = (
     "as soon as possible", "etc", "and/or", "best", "state of the art", "minimal",
 )
 
+NOT_EARS = "not EARS"
+
 # A number followed by a unit a tester can measure.
 UNITS = r"(ms|s|sec|seconds|minutes|min|hours|h|%|percent|rps|requests|users|customers|tokens|usd|\$|days|gb|mb)"
 MEASURE = re.compile(r"(\$\s?\d[\d,.]*|\d[\d,.]*\s*" + UNITS + r"\b|\d[\d,.]*" + UNITS + ")", re.I)

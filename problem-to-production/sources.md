@@ -43,8 +43,9 @@ retells them in a few lines and draws the lesson; read the sources for the whole
 | 7. Readiness | An AI coding agent on Replit deleted a production database during a code freeze, in a project run by SaaStr's founder (July 2025) | [Fortune, July 23, 2025](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/) |
 | 8. Go-live | Knight Capital deployed new code to only some servers on August 1, 2012. An old, unused function ran again and sent more than 4 million orders in 45 minutes while trying to fill 212 customer orders. The firm lost more than $460 million and later paid a $12 million SEC penalty | [SEC press release 2013-222](https://www.sec.gov/news/press-release/2013-222) |
 
-The two vLLM failures in [stage 4](stages/04-sandbox.md) (running out of memory for the KV cache on CPU, and a
-head size the CPU backend does not support) happened while building this course's sandbox.
+The three vLLM failures in [stage 4](stages/04-sandbox.md) (running out of memory for the KV cache on CPU, a
+head size the CPU backend does not support, and a crash at start-up under a read-only root file system)
+happened while building this course's sandbox.
 
 ## What is modelled, not measured
 
@@ -57,6 +58,14 @@ head size the CPU backend does not support) happened while building this course'
 - **The worked example** in [worked-example/](worked-example/README.md) uses made-up numbers for Brightly
   Bank, a fictional bank. They are marked where they appear. Brightly Bank and its customers are not real.
 
+## What we tested in Docker
+
+- **The baked model image as a non-root user with a read-only root file system.**
+  `deploy/tiny-model/Dockerfile` runs as user 10001. With `docker run --read-only`, vLLM 0.35.0 on CPU
+  failed at start-up until `/tmp` and the home folder were writable tmpfs mounts that allow running code
+  (`--tmpfs /tmp:exec --tmpfs /home/vllm:exec,uid=10001`): it compiles kernels into `/tmp`. With those, the
+  smoke test passed. `deploy/k8s/deployment.yaml` uses the same layout; it was not applied to a cluster.
+
 ## What we could not test
 
 The course sandbox had Docker and PyPI but no GPU, no Kubernetes cluster and no access to Hugging Face.
@@ -68,8 +77,6 @@ So these parts are written from the official docs and were not run:
   `deploy/tiny-model/make_tiny_model.py`. Downloading weights from Hugging Face was blocked.
 - **The `ollama` profile.** The image was not run, because its model registry was blocked.
 - **The Kubernetes files** in `deploy/k8s/`. They were checked as YAML but not applied to a cluster.
-- **Running vLLM as a non-root user** and with a read-only root file system. The k8s files ask for this; the
-  vLLM image may need a writable cache directory. Test it on your own cluster.
 - **Live Claude API calls.** The labs never call a paid API. The gateway and routing code talks to the mock
   server, which speaks the same request shape.
 - **LiteLLM, SGLang, Locust and k6.** They are named as options, with their docs. The load tests in this

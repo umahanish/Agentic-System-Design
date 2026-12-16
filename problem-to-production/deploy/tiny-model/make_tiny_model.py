@@ -2,7 +2,7 @@
 """Make a tiny, random-weight Llama-style model on disk, with no download and no GPU.
 
     pip install numpy tokenizers safetensors        # about 30 MB, no PyTorch needed
-    python3 make_tiny_model.py --out out      # the folder ../compose and the Dockerfile expect
+    python3 make_tiny_model.py                # writes ./out, the folder ../compose and the Dockerfile expect
 
 Why this exists: many corporate networks block Hugging Face. This file lets a learner practise the
 whole open-weight serving path (model folder -> Docker image -> vLLM -> OpenAI-compatible API ->
@@ -34,7 +34,10 @@ CORPUS = [
     "The transfer is pending. You will get a message when it completes.",
 ] * 20
 
-SPECIALS = ["<|pad|>", "<|bos|>", "<|eos|>", "<|system|>", "<|user|>", "<|assistant|>"]
+PAD, BOS, EOS = "<|pad|>", "<|bos|>", "<|eos|>"
+SPECIALS = [PAD, BOS, EOS, "<|system|>", "<|user|>", "<|assistant|>"]
+# Always the same folder next to this file, so the script never writes anywhere else.
+OUT = Path(__file__).resolve().parent / "out"
 
 CHAT_TEMPLATE = (
     "{{ bos_token }}{% for m in messages %}<|{{ m['role'] }}|>{{ m['content'] }}{{ eos_token }}{% endfor %}"
@@ -42,13 +45,14 @@ CHAT_TEMPLATE = (
 )
 
 
-def build(out: Path, vocab: int = 512, hidden: int = 128, layers: int = 2, heads: int = 2, kv_heads: int = 1,
+def build(vocab: int = 512, hidden: int = 128, layers: int = 2, heads: int = 2, kv_heads: int = 1,
           ffn: int = 256, seed: int = 7) -> dict:
     import numpy as np
     from safetensors.numpy import save_file
     from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
-    out.mkdir(parents=True, exist_ok=True)
+    out = OUT
+    out.mkdir(exist_ok=True)
 
     tok = Tokenizer(models.BPE(unk_token=None))
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
@@ -89,17 +93,17 @@ def build(out: Path, vocab: int = 512, hidden: int = 128, layers: int = 2, heads
         "num_hidden_layers": layers, "num_attention_heads": heads, "num_key_value_heads": kv_heads,
         "head_dim": head_dim, "max_position_embeddings": 2048, "rms_norm_eps": 1e-5, "rope_theta": 10000.0,
         "hidden_act": "silu", "tie_word_embeddings": False, "torch_dtype": "float32", "dtype": "float32",
-        "bos_token_id": ids["<|bos|>"], "eos_token_id": ids["<|eos|>"], "pad_token_id": ids["<|pad|>"],
+        "bos_token_id": ids[BOS], "eos_token_id": ids[EOS], "pad_token_id": ids[PAD],
     }
     (out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
     (out / "tokenizer_config.json").write_text(json.dumps({
-        "tokenizer_class": "PreTrainedTokenizerFast", "bos_token": "<|bos|>", "eos_token": "<|eos|>",
-        "pad_token": "<|pad|>", "model_max_length": 2048, "chat_template": CHAT_TEMPLATE,
+        "tokenizer_class": "PreTrainedTokenizerFast", "bos_token": BOS, "eos_token": EOS,
+        "pad_token": PAD, "model_max_length": 2048, "chat_template": CHAT_TEMPLATE,
         "added_tokens_decoder": {str(ids[s]): {"content": s, "special": True, "lstrip": False, "rstrip": False,
                                                 "normalized": False, "single_word": False} for s in SPECIALS},
     }, indent=2) + "\n")
     (out / "generation_config.json").write_text(json.dumps({
-        "bos_token_id": ids["<|bos|>"], "eos_token_id": ids["<|eos|>"], "max_new_tokens": 32,
+        "bos_token_id": ids[BOS], "eos_token_id": ids[EOS], "max_new_tokens": 32,
     }, indent=2) + "\n")
     for f in out.iterdir():     # safetensors writes 0600; a non-root model server must be able to read it
         f.chmod(0o644)
@@ -108,10 +112,8 @@ def build(out: Path, vocab: int = 512, hidden: int = 128, layers: int = 2, heads
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", default="out", help="folder to write (default: out)")
-    args = ap.parse_args()
-    info = build(Path(args.out))
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
+    info = build()
     print(f"Wrote {info['folder']}: {info['parameters']:,} parameters, vocabulary {info['vocab']}.")
     print("Next: cd ../compose && docker compose --profile vllm-cpu up -d   (see ../README.md)")
 

@@ -25,10 +25,10 @@ def one(base_url: str, model: str, prompt: str, token: str) -> dict:
     l4 = lab.get("lab04")
     started = time.perf_counter()
     try:
-        status, body = http_json(f"{base_url}/v1/chat/completions",
+        status, _ = http_json(f"{base_url}/v1/chat/completions",
                                  l4.chat_request(model, "Be brief.", prompt, 64), timeout=30, token=token)
     except OSError:
-        status, body = 0, None
+        status = 0
     ms = (time.perf_counter() - started) * 1000
     # This API call is not streamed, so time to first token is not visible here; we use the whole
     # latency as a safe upper bound. Stream (stream=true) to measure TTFT for real.

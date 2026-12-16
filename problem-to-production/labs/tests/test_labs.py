@@ -179,7 +179,8 @@ class TestTinyModel(unittest.TestCase):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
-            mod.build(Path(d))
+            mod.OUT = Path(d)  # write to a temporary folder, not deploy/tiny-model/out
+            mod.build()
             cfg = json.loads((Path(d) / "config.json").read_text())
             self.assertEqual(cfg["head_dim"], cfg["hidden_size"] // cfg["num_attention_heads"])
             self.assertGreaterEqual(cfg["head_dim"], 64)

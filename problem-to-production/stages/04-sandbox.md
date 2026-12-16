@@ -16,7 +16,7 @@ same container hardening, on a laptop. Production is a bigger copy of this, not 
 ## Why this stage exists
 
 Most first-week failures with self-hosted models are not about the model. They are memory, versions,
-permissions and network. We hit two of them building this course (2026-12-16, vLLM 0.35.0 CPU image):
+permissions and network. We hit three of them building this course (2026-12-16, vLLM 0.35.0 CPU image):
 
 1. **The server died at start with an out-of-memory error.** vLLM reserves memory for the KV cache, the
    per-request store of attention keys and values, up front. The CPU image's default was larger than the
@@ -25,8 +25,12 @@ permissions and network. We hit two of them building this course (2026-12-16, vL
 2. **The server refused the model: unsupported attention head size.** Our first tiny model had a head size
    of 16, which the CPU attention kernels don't support. Fix: a head size of 64. The real-world version:
    a new model architecture that your pinned vLLM version doesn't support yet.
+3. **The hardened server crashed while warming up.** As a non-root user with a read-only root file system,
+   vLLM failed: it compiles kernels into `/tmp` at start-up and runs them. Fix: writable `/tmp` and home
+   folders that allow running code (`--tmpfs /tmp:exec`, or an `emptyDir` in Kubernetes). Security settings
+   are part of the system you test, not a layer you add after.
 
-Both took minutes to fix in a sandbox. Both would have been an outage if found during a production
+All three took minutes to fix in a sandbox. Each would have been an outage if found during a production
 rollout. That is the job of this stage: **meet the failures on a laptop**.
 
 ## Steps
@@ -87,7 +91,7 @@ python3 check.py lab04          # chat_request(), read_chat_response(), metric_t
 With Docker and a real vLLM server on your CPU (about 10 minutes, most of it pulling the image):
 
 ```bash
-cd deploy/tiny-model && python3 make_tiny_model.py --out out      # needs numpy, tokenizers, safetensors
+cd deploy/tiny-model && python3 make_tiny_model.py      # needs numpy, tokenizers, safetensors
 cd ../compose && docker compose --profile vllm-cpu up -d --build
 cd ../../labs && python3 -m p2p.smoke --base-url http://127.0.0.1:8001 --model bank-selfhosted
 ```

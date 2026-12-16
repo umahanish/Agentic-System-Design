@@ -82,9 +82,11 @@ class State:
     def metrics(self) -> str:
         with self.lock:
             lines = [f'{k}{{model_name="{self.model}"}} {float(v)}' for k, v in self.counters.items()]
-            lines.append(f'vllm:num_requests_running{{model_name="{self.model}"}} {float(self.running)}')
-            lines.append(f'vllm:time_to_first_token_seconds_count{{model_name="{self.model}"}} {float(self.ttft_count)}')
-            lines.append(f'vllm:time_to_first_token_seconds_sum{{model_name="{self.model}"}} {self.ttft_sum}')
+            lines.extend([
+                f'vllm:num_requests_running{{model_name="{self.model}"}} {float(self.running)}',
+                f'vllm:time_to_first_token_seconds_count{{model_name="{self.model}"}} {float(self.ttft_count)}',
+                f'vllm:time_to_first_token_seconds_sum{{model_name="{self.model}"}} {self.ttft_sum}',
+            ])
         return "# Mock LLM server metrics (names follow vLLM)\n" + "\n".join(lines) + "\n"
 
 
@@ -92,6 +94,64 @@ def answer_for(messages: list[dict]) -> str:
     user = next((m.get("content", "") for m in reversed(messages) if m.get("role") == "user"), "")
     low = str(user).lower()
     return next((a for key, a in ANSWERS if key in low), DEFAULT_ANSWER)
+
+
+FAULT_KEYS = ("latency_ms", "tpot_ms", "error_rate", "rate_limit_rps")
+
+
+def admin_fault(state: State, body: dict, client: str) -> tuple[int, dict]:
+    """Change the injected faults. Local callers only: this is a teaching switch, not an API."""
+    if client not in ("127.0.0.1", "::1"):
+        return 403, {"error": {"message": "admin is local only"}}
+    with state.lock:
+        for key in FAULT_KEYS:
+            if key in body:
+                setattr(state, key, float(body[key]))
+        return 200, {k: getattr(state, k) for k in FAULT_KEYS}
+
+
+def cut_to_limit(text: str, max_tokens: int) -> tuple[str, int, str]:
+    """Return (text, completion tokens, finish reason), cut to max_tokens like a real server."""
+    completion = words(text)
+    if completion <= max_tokens:
+        return text, completion, "stop"
+    keep = max(1, int(max_tokens / 1.3))
+    return " ".join(text.split()[:keep]), max_tokens, "length"
+
+
+def generate(state: State, completion: int) -> None:
+    """Wait as a model server would: queue for a slot, then first token, then one gap per token."""
+    queued = time.monotonic()
+    if state.slots:
+        state.slots.acquire()  # wait for a free slot, as a full GPU batch would make you wait
+    try:
+        time.sleep(state.latency_ms / 1000)
+        with state.lock:
+            state.ttft_count += 1
+            state.ttft_sum += time.monotonic() - queued
+        time.sleep(completion * state.tpot_ms / 1000)
+    finally:
+        if state.slots:
+            state.slots.release()
+
+
+def complete(state: State, body: dict) -> dict:
+    """One chat completion in the OpenAI response shape."""
+    messages = body.get("messages") or []
+    text, completion, finish = cut_to_limit(answer_for(messages), int(body.get("max_tokens") or 256))
+    prompt = sum(words(str(m.get("content", ""))) for m in messages)
+    generate(state, completion)
+    with state.lock:
+        state.counters["vllm:request_success_total"] += 1
+        state.counters["vllm:prompt_tokens_total"] += prompt
+        state.counters["vllm:generation_tokens_total"] += completion
+        served = state.counters["vllm:request_success_total"]
+    return {
+        "id": f"chatcmpl-mock-{served}",
+        "object": "chat.completion", "created": int(time.time()), "model": state.model,
+        "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": finish}],
+        "usage": {"prompt_tokens": prompt, "completion_tokens": completion, "total_tokens": prompt + completion},
+    }
 
 
 def make_handler(state: State):
@@ -102,7 +162,12 @@ def make_handler(state: State):
             pass
 
         def send(self, status: int, body, ctype: str = "application/json", headers: dict | None = None):
-            data = body if isinstance(body, bytes) else (json.dumps(body) if ctype == "application/json" else body).encode()
+            if isinstance(body, bytes):
+                data = body
+            elif ctype == "application/json":
+                data = json.dumps(body).encode()
+            else:
+                data = str(body).encode()
             self.send_response(status)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(data)))
@@ -133,14 +198,7 @@ def make_handler(state: State):
             except json.JSONDecodeError:
                 return self.send(400, {"error": {"message": "body is not JSON"}})
             if self.path == "/admin/fault":
-                if self.client_address[0] not in ("127.0.0.1", "::1"):
-                    return self.send(403, {"error": {"message": "admin is local only"}})
-                with state.lock:
-                    for key in ("latency_ms", "tpot_ms", "error_rate", "rate_limit_rps"):
-                        if key in body:
-                            setattr(state, key, float(body[key]))
-                return self.send(200, {k: getattr(state, k) for k in ("latency_ms", "tpot_ms", "error_rate",
-                                                                       "rate_limit_rps")})
+                return self.send(*admin_fault(state, body, self.client_address[0]))
             if self.path != "/v1/chat/completions":
                 return self.send(404, {"error": {"message": "not found"}})
             if not self.authorised():
@@ -154,40 +212,7 @@ def make_handler(state: State):
             if verdict == "error":
                 return self.send(500, {"error": {"message": "injected fault", "type": "server_error"}})
             try:
-                messages = body.get("messages") or []
-                text = answer_for(messages)
-                max_tokens = int(body.get("max_tokens") or 256)
-                out_words = text.split()
-                completion = words(text)
-                finish = "stop"
-                if completion > max_tokens:  # cut to the limit like a real server
-                    keep = max(1, int(max_tokens / 1.3))
-                    text, completion, finish = " ".join(out_words[:keep]), max_tokens, "length"
-                prompt = sum(words(str(m.get("content", ""))) for m in messages)
-                queued = time.monotonic()
-                if state.slots:
-                    state.slots.acquire()  # wait for a free slot, as a full GPU batch would make you wait
-                try:
-                    time.sleep(state.latency_ms / 1000)
-                    with state.lock:
-                        state.ttft_count += 1
-                        state.ttft_sum += time.monotonic() - queued
-                    time.sleep(completion * state.tpot_ms / 1000)
-                finally:
-                    if state.slots:
-                        state.slots.release()
-                with state.lock:
-                    state.counters["vllm:request_success_total"] += 1
-                    state.counters["vllm:prompt_tokens_total"] += prompt
-                    state.counters["vllm:generation_tokens_total"] += completion
-                self.send(200, {
-                    "id": f"chatcmpl-mock-{state.counters['vllm:request_success_total']}",
-                    "object": "chat.completion", "created": int(time.time()), "model": state.model,
-                    "choices": [{"index": 0, "message": {"role": "assistant", "content": text},
-                                 "finish_reason": finish}],
-                    "usage": {"prompt_tokens": prompt, "completion_tokens": completion,
-                              "total_tokens": prompt + completion},
-                })
+                self.send(200, complete(state, body))
             finally:
                 with state.lock:
                     state.running -= 1

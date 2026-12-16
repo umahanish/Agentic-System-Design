@@ -15,6 +15,8 @@ VAGUE_WORDS = (
     "as soon as possible", "etc", "and/or", "best", "state of the art", "minimal",
 )
 
+NOT_EARS = "not EARS"
+
 # A number followed by a unit a tester can measure.
 UNITS = r"(ms|s|sec|seconds|minutes|min|hours|h|%|percent|rps|requests|users|customers|tokens|usd|\$|days|gb|mb)"
 MEASURE = re.compile(r"(\$\s?\d[\d,.]*|\d[\d,.]*\s*" + UNITS + r"\b|\d[\d,.]*" + UNITS + ")", re.I)
@@ -48,7 +50,7 @@ def ears_pattern(text: str) -> str:
     """
     t = text.strip().lower()
     if " shall " not in f" {t} ":
-        return "not EARS"
+        return NOT_EARS
     if t.startswith("while "):
         return "state-driven"
     if t.startswith("when "):
@@ -59,7 +61,7 @@ def ears_pattern(text: str) -> str:
         return "unwanted behaviour"
     if t.startswith("the "):
         return "ubiquitous"
-    return "not EARS"
+    return NOT_EARS
 
 
 def lint(text: str, kind: str) -> list[str]:
@@ -71,8 +73,8 @@ def lint(text: str, kind: str) -> list[str]:
     An empty list means the requirement passes.
     """
     problems = [f"vague: {w}" for w in vague_words(text)]
-    if ears_pattern(text) == "not EARS":
-        problems.append("not EARS")
+    if ears_pattern(text) == NOT_EARS:
+        problems.append(NOT_EARS)
     if kind == "non-functional" and not is_measurable(text):
         problems.append("not measurable")
     return problems

@@ -40,7 +40,7 @@ curl -s -X POST localhost:8000/admin/fault -d '{"error_rate": 0.3}'   # a drill:
 
 ```bash
 pip install numpy tokenizers safetensors               # about 30 MB, no PyTorch
-cd tiny-model && python3 make_tiny_model.py --out out
+cd tiny-model && python3 make_tiny_model.py
 cd ../compose && docker compose --profile vllm-cpu up -d   # pulls vllm/vllm-openai-cpu:v0.35.0 (several GB)
 docker compose logs -f vllm-cpu                        # wait for "Application startup complete"
 ```

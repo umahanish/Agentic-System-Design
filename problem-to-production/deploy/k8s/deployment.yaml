@@ -57,21 +57,27 @@ spec:
             httpGet: {path: /health, port: http}
             periodSeconds: 20
             failureThreshold: 3
-          # The upstream vLLM image runs as root. Running it as a non-root user needs the writable
-          # cache and shm mounts below; test this on your cluster, it was not tested in the course sandbox.
+          # The upstream vLLM image runs as root; ../tiny-model/Dockerfile adds user 10001. vLLM writes
+          # compiled kernels to /tmp and caches to $HOME at start-up, so both need a writable volume
+          # that allows running code. Tested in Docker on the CPU image (non-root, read-only root,
+          # writable /tmp and home); not yet tested on a cluster or the GPU image.
           securityContext:
             allowPrivilegeEscalation: false
             runAsNonRoot: true
             runAsUser: 10001
+            readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
           volumeMounts:
             - {name: shm, mountPath: /dev/shm}
-            - {name: cache, mountPath: /home/vllm/.cache}
+            - {name: tmp, mountPath: /tmp}
+            - {name: home, mountPath: /home/vllm}
       volumes:
         - name: shm
           emptyDir: {medium: Memory, sizeLimit: 8Gi}
-        - name: cache
-          emptyDir: {}
+        - name: tmp
+          emptyDir: {sizeLimit: 2Gi}
+        - name: home
+          emptyDir: {sizeLimit: 10Gi}
       nodeSelector:
         nvidia.com/gpu.present: "true"
       tolerations:

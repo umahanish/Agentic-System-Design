@@ -25,6 +25,7 @@ from pathlib import Path
 MODULE = Path(__file__).resolve().parent
 LABS = MODULE / "labs"
 DEPLOY = MODULE / "deploy"
+FIX = "Fix: "
 
 
 def load(name: str, path: Path):
@@ -83,7 +84,7 @@ def svg_files() -> None:
             if draw() != file.read_text(encoding="utf-8"):
                 outdated.append(name)
     record("FAIL" if broken else "PASS", f"{len(gen.PICTURES)} SVG pictures are well-formed XML",
-           "Fix: " + "; ".join(broken) if broken else "")
+           FIX + "; ".join(broken) if broken else "")
     record("FAIL" if outdated else "PASS", "SVG pictures are up to date with tools/gen_visuals.py",
            f"Fix: run `python3 problem-to-production/tools/gen_visuals.py` (stale: {', '.join(outdated)})."
            if outdated else "")
@@ -99,28 +100,33 @@ def slug(heading: str) -> str:
     return text.replace(" ", "-")
 
 
+def without_code(md: Path) -> str:
+    return re.sub(r"```.*?```", "", md.read_text(encoding="utf-8"), flags=re.S)
+
+
 def anchors(md: Path) -> set[str]:
-    text = re.sub(r"```.*?```", "", md.read_text(encoding="utf-8"), flags=re.S)
-    return {slug(m) for m in re.findall(r"^#{1,6}\s+(.+?)\s*$", text, flags=re.M)}
+    headings = [line.lstrip("#").strip() for line in without_code(md).splitlines() if line.startswith("#")]
+    return {slug(h) for h in headings}
+
+
+def section_links(md: Path):
+    """Yield (target, file, anchor) for each link from md to a section of a Markdown file that exists."""
+    for target in LINK.findall(without_code(md)):
+        if re.match(r"[a-z]+:", target) or "#" not in target:
+            continue
+        path, anchor = target.split("#", 1)
+        file = (md.parent / path) if path else md
+        if file.suffix == ".md" and file.exists():
+            yield target, file, anchor
 
 
 def link_anchors() -> None:
     """Links like file.md#section must name a heading that exists. The shared check only checks the file."""
-    broken, count = [], 0
-    for md in MODULE.rglob("*.md"):
-        text = re.sub(r"```.*?```", "", md.read_text(encoding="utf-8"), flags=re.S)
-        for target in LINK.findall(text):
-            if re.match(r"[a-z]+:", target) or "#" not in target:
-                continue
-            path, anchor = target.split("#", 1)
-            file = (md.parent / path) if path else md
-            if file.suffix != ".md" or not file.exists():
-                continue
-            count += 1
-            if anchor not in anchors(file):
-                broken.append(f"{md.relative_to(MODULE)} -> {target}")
-    record("FAIL" if broken else "PASS", f"{count} links to a section name a heading that exists",
-           "Fix: " + "; ".join(broken[:5]) if broken else "")
+    links = [(md, *link) for md in MODULE.rglob("*.md") for link in section_links(md)]
+    broken = [f"{md.relative_to(MODULE)} -> {target}" for md, target, file, anchor in links
+              if anchor not in anchors(file)]
+    record("FAIL" if broken else "PASS", f"{len(links)} links to a section name a heading that exists",
+           FIX + "; ".join(broken[:5]) if broken else "")
 
 
 def deploy_yaml() -> None:
@@ -139,7 +145,7 @@ def deploy_yaml() -> None:
         except yaml.YAMLError as e:
             bad.append(f"{f.name}: {str(e).splitlines()[0]}")
     record("FAIL" if bad else "PASS", f"{len(files)} compose and Kubernetes files parse as YAML",
-           "Fix: " + "; ".join(bad) if bad else "")
+           FIX + "; ".join(bad) if bad else "")
 
 
 def compose_config() -> None:

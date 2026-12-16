@@ -54,7 +54,7 @@ curl -s -X POST localhost:8000/admin/fault -d '{"latency_ms": 2000}'       # slo
 See [deploy/README.md](../deploy/README.md). In short:
 
 ```bash
-cd ../deploy/tiny-model && python3 make_tiny_model.py --out out      # needs numpy, tokenizers, safetensors
+cd ../deploy/tiny-model && python3 make_tiny_model.py      # needs numpy, tokenizers, safetensors
 cd ../compose && docker compose --profile vllm-cpu up -d --build
 cd ../../labs && python3 run_stage.py 4 --base-url http://127.0.0.1:8001
 ```

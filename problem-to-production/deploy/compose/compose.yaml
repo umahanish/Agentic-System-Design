@@ -29,7 +29,7 @@ services:
     <<: *hardened
     profiles: ["vllm-cpu"]
     image: vllm/vllm-openai-cpu:v0.35.0
-    # The tiny model from ../tiny-model (python3 make_tiny_model.py --out ../tiny-model/out).
+    # The tiny model from ../tiny-model (python3 make_tiny_model.py writes ../tiny-model/out).
     # Swap in any small open-weight model folder you are licensed to use.
     volumes: ["../tiny-model/out:/models/bank:ro"]
     ports: ["127.0.0.1:8001:8000"]

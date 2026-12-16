@@ -81,7 +81,7 @@ def stage3() -> None:
     l3 = lab.get("lab03")
     print("Stage 3: from 'millions of users' to a number of replicas\n")
     rps = l3.peak_rps(5_000_000, 0.10, 1.5, 4, 3.0)
-    print(f"  5,000,000 customers, 10% active a day, 1.5 conversations, 4 turns, peak 3x average")
+    print("  5,000,000 customers, 10% active a day, 1.5 conversations, 4 turns, peak 3x average")
     print(f"  peak load                 {rps:,.0f} turns per second")
     inflight = l3.concurrency(rps, 3.0)
     print(f"  in flight at once         {inflight:,.0f} turns (Little's law, 3 s per turn)")
