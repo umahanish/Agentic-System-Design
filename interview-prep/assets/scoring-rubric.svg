@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img" aria-label="Scoring rubric: five dimensions plus customer handling, scored 1 to 4">
+<title>Scoring rubric: five dimensions plus customer handling, scored 1 to 4</title>
+<rect x="0" y="0" width="1000" height="470" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >Score every answer on the same dimensions, 1 to 4</text>
+<text x="500.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Write one sentence of evidence for each score</text>
+<text x="347.5" y="98" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#dc2626" text-anchor="middle" >1 Not yet</text>
+<text x="522.5" y="98" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#f59e0b" text-anchor="middle" >2 Developing</text>
+<text x="697.5" y="98" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle" >3 Hire: Core</text>
+<text x="872.5" y="98" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#16a34a" text-anchor="middle" >4 Hire: Senior</text>
+<text x="240" y="140.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="end" >Problem framing</text>
+<rect x="264" y="114" width="167" height="42" rx="8" fill="#dc2626" fill-opacity="0.10" stroke="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.00s" fill="freeze"/></rect>
+<rect x="439" y="114" width="167" height="42" rx="8" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.10s" fill="freeze"/></rect>
+<rect x="614" y="114" width="167" height="42" rx="8" fill="#2563eb" fill-opacity="0.26" stroke="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.20s" fill="freeze"/></rect>
+<rect x="789" y="114" width="167" height="42" rx="8" fill="#16a34a" fill-opacity="0.34" stroke="#16a34a" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.30s" fill="freeze"/></rect>
+<text x="240" y="190.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="end" >Technical depth</text>
+<rect x="264" y="164" width="167" height="42" rx="8" fill="#dc2626" fill-opacity="0.10" stroke="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.20s" fill="freeze"/></rect>
+<rect x="439" y="164" width="167" height="42" rx="8" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.30s" fill="freeze"/></rect>
+<rect x="614" y="164" width="167" height="42" rx="8" fill="#2563eb" fill-opacity="0.26" stroke="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.40s" fill="freeze"/></rect>
+<rect x="789" y="164" width="167" height="42" rx="8" fill="#16a34a" fill-opacity="0.34" stroke="#16a34a" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.50s" fill="freeze"/></rect>
+<text x="240" y="240.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="end" >Safety and risk</text>
+<rect x="264" y="214" width="167" height="42" rx="8" fill="#dc2626" fill-opacity="0.10" stroke="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.40s" fill="freeze"/></rect>
+<rect x="439" y="214" width="167" height="42" rx="8" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.50s" fill="freeze"/></rect>
+<rect x="614" y="214" width="167" height="42" rx="8" fill="#2563eb" fill-opacity="0.26" stroke="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.60s" fill="freeze"/></rect>
+<rect x="789" y="214" width="167" height="42" rx="8" fill="#16a34a" fill-opacity="0.34" stroke="#16a34a" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.70s" fill="freeze"/></rect>
+<text x="240" y="290.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="end" >Measurement</text>
+<rect x="264" y="264" width="167" height="42" rx="8" fill="#dc2626" fill-opacity="0.10" stroke="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.60s" fill="freeze"/></rect>
+<rect x="439" y="264" width="167" height="42" rx="8" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.70s" fill="freeze"/></rect>
+<rect x="614" y="264" width="167" height="42" rx="8" fill="#2563eb" fill-opacity="0.26" stroke="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.80s" fill="freeze"/></rect>
+<rect x="789" y="264" width="167" height="42" rx="8" fill="#16a34a" fill-opacity="0.34" stroke="#16a34a" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.90s" fill="freeze"/></rect>
+<text x="240" y="340.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="end" >Communication</text>
+<rect x="264" y="314" width="167" height="42" rx="8" fill="#dc2626" fill-opacity="0.10" stroke="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.80s" fill="freeze"/></rect>
+<rect x="439" y="314" width="167" height="42" rx="8" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="0.90s" fill="freeze"/></rect>
+<rect x="614" y="314" width="167" height="42" rx="8" fill="#2563eb" fill-opacity="0.26" stroke="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="1.00s" fill="freeze"/></rect>
+<rect x="789" y="314" width="167" height="42" rx="8" fill="#16a34a" fill-opacity="0.34" stroke="#16a34a" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="1.10s" fill="freeze"/></rect>
+<text x="240" y="390.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="end" >Customer handling (FDE)</text>
+<rect x="264" y="364" width="167" height="42" rx="8" fill="#dc2626" fill-opacity="0.10" stroke="#dc2626" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="1.00s" fill="freeze"/></rect>
+<rect x="439" y="364" width="167" height="42" rx="8" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="1.10s" fill="freeze"/></rect>
+<rect x="614" y="364" width="167" height="42" rx="8" fill="#2563eb" fill-opacity="0.26" stroke="#2563eb" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="1.20s" fill="freeze"/></rect>
+<rect x="789" y="364" width="167" height="42" rx="8" fill="#16a34a" fill-opacity="0.34" stroke="#16a34a" opacity="0"><animate attributeName="opacity" values="0;1" dur="0.5s" begin="1.30s" fill="freeze"/></rect>
+<text x="500.0" y="448" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#ef4444" text-anchor="middle" >A 1 on safety and risk is 'not yet' at any average when the agent takes actions</text>
+</svg>

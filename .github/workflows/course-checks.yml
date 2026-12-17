@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install packages (pinned by constraints.txt)
-        run: python -m pip install --only-binary :all: -c constraints.txt pyyaml -r implementations/requirements.txt
+        run: 'python -m pip install --only-binary :all: -c constraints.txt pyyaml -r implementations/requirements.txt'
       - name: Run all offline checks
         env:
           REQUIRE_ALL: "1"

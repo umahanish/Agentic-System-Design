@@ -2,6 +2,10 @@
 
 Use these in class, in mock interviews, or as homework. Each has a hint pointing to where the answer lives in this repository.
 
+For full interview preparation, with scenario questions, model answers, follow-ups, a scoring rubric and
+mock interviews for AI Architect and Forward Deployed Engineer roles, see
+[Interview preparation](../interview-prep/README.md).
+
 ## Fundamentals
 
 1. **When would you choose a workflow over an agent?**
