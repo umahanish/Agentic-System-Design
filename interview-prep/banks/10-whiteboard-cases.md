@@ -299,3 +299,153 @@ security, adoption and measurable results.
 
 **Go deeper:** [Healthcare agent demo](../../agent-demos/healthcare-agent-demo/README.md) ·
 [Healthcare security and guardrails](../../01-healthcare/security-guardrails.md)
+
+### WB-05: A secure tool platform for agents in a regulated company
+**Role:** Architect · **Level:** Senior (6 to 8 years) · **Time:** 45 minutes
+
+> **Scenario:** An insurer has 25 teams building agents. Each team connects its own MCP servers, some
+> from the internet, some written in-house. Security has found a malicious package, keys in config files
+> and a tool description with hidden instructions. The CTO asks you to design one platform that every
+> agent must use to reach tools, without slowing the teams down.
+
+**What the interviewer is testing:** a central control point for agent tools: registry, identity,
+policy, isolation and monitoring, designed as a product teams want to use.
+
+**Model answer**
+
+1. **Clarify (5 minutes).** How many agents and tools today, and which systems do they touch (claims,
+   policy admin, payments, email)? Which run in the cloud and which on laptops (coding assistants)?
+   What does the regulator expect for audit? What identity provider and secrets vault exist?
+2. **Quantify (3 minutes).** Assume 25 teams, 150 tools, 2 million tool calls a day, about 25 a second
+   on average and 150 at peak. The gateway must add under 30 milliseconds at the 95th percentile and be
+   at least as available as the agents behind it (99.9%).
+3. **Sketch (5 minutes).**
+
+   ```mermaid
+   flowchart LR
+     AG[Agents and coding assistants] --> TG[Tool gateway]
+     TG --> PDP[Policy engine]
+     TG --> VAULT[Secrets vault]
+     TG --> SB[Sandboxed MCP servers]
+     SB --> SYS[Claims, policy, email APIs]
+     REG[Tool registry] --> TG
+     CI[Intake pipeline: scan, review, sign] --> REG
+     TG --> LOG[Audit log and anomaly detection]
+   ```
+
+4. **Go deep on the hard parts (20 minutes).**
+   - **Registry and intake.** A team submits a server; the pipeline checks source and maintainers,
+     scans code and dependencies, records the tool definitions with hashes, signs the image and sets
+     an owner and expiry. Official vendor servers and in-house servers get a fast lane.
+   - **Identity.** Agents have workload identities. When acting for a user, the gateway exchanges the
+     user's token for one scoped to that tool (RFC 8693). Servers never see long-lived keys; the
+     gateway fetches secrets at call time.
+   - **Policy.** Per tool: who may call it, with which argument limits, how often, and whether a person
+     must approve. High-risk tools (payments, external email) always need approval shown by code.
+   - **Isolation.** Each server runs in its own container with an egress allowlist; no server can reach
+     the internet unless its entry says so.
+   - **Change control.** A changed tool definition or new version is blocked until reviewed (this stops
+     rug pulls). Laptop clients use managed MCP configuration pointing only at the gateway.
+   - **Make it easy.** Templates for new servers, a self-service portal, and same-day review for
+     low-risk tools, so teams do not route around it.
+5. **Break it (7 minutes).** Gateway down: agents fail closed for write tools and degrade to read-only
+   cached data where safe; run it in two zones. A malicious update gets through: egress limits and
+   anomaly alerts catch new destinations; the kill switch disables one tool for every agent in
+   seconds. A team bypasses the gateway: network policy only lets tool hosts accept traffic from it.
+6. **Measure (5 minutes).** Share of tool calls through the gateway (target 100%), time to onboard a
+   tool, number of long-lived keys, mean time to disable a bad tool, blocked calls by reason, and the
+   added latency.
+
+**Strong vs weak**
+
+| A strong answer | A weak answer |
+|---|---|
+| One gateway with registry, identity, policy and audit | A wiki page of approved servers |
+| Pins and reviews tool definitions, not just packages | Reviews code once and trusts updates |
+| Designs a fast path so teams adopt it | Adds a six-week security review for every tool |
+| Covers failure of the gateway itself | Makes the gateway a single point of failure |
+
+**Follow-ups**
+
+- How do you support a team that needs a tool from the internet tomorrow?
+- What does the audit trail for one claim decision look like?
+- How would you extend the platform to A2A calls to partner agents?
+
+**Go deeper:** [The tool gateway as the policy enforcement point](../../problem-to-production/deep-dives/zero-trust.md#3-the-tool-gateway-is-the-policy-enforcement-point) ·
+[TH-02: A tool description that gives orders](11-emerging-threats.md#th-02-a-tool-description-that-gives-orders)
+
+### WB-06: A private GPU platform for a government ministry
+**Role:** Architect, FDE · **Level:** Senior (6 to 8 years) · **Time:** 45 minutes
+
+> **Scenario:** A government ministry wants AI assistants for 20,000 staff, but no data may leave the
+> country and some workloads must run with no internet connection at all. They have budget for their own
+> GPUs in a national data centre. Design the platform that serves open-weight models to many
+> departments, and say how you keep it secure and up to date.
+
+**What the interviewer is testing:** sovereign and air-gapped AI infrastructure: sizing, multi-tenancy,
+model supply chain without internet, patching and operations.
+
+**Model answer**
+
+1. **Clarify (5 minutes).** Which use cases first (document drafting, search over policy, translation)?
+   Classification levels, and which must be fully offline? Arabic and English? Expected users at peak?
+   Who operates it day to day, and what skills do they have?
+2. **Quantify (3 minutes).** Assume 20,000 staff, 30% active daily, 15 requests each: about 90,000
+   requests a day, peak about 10 a second. With 2,000 input and 400 output tokens each, peak output is
+   about 4,000 tokens a second. A mid-sized open-weight model on a few GPU nodes with a modern serving
+   engine can handle that; size with a load test, and plan at least N+1 nodes per model plus a separate
+   pool for the offline enclave.
+3. **Sketch (5 minutes).**
+
+   ```mermaid
+   flowchart LR
+     U[Staff apps] --> GW[Model gateway: auth, quotas, logs]
+     GW --> POOL1[GPU pool: general models]
+     GW --> POOL2[GPU pool: restricted department]
+     RAG[Search over ministry documents] --> GW
+     IMP[Import station: scan, verify, sign] --> REG[Internal model and image registry]
+     REG --> POOL1
+     REG --> POOL2
+     GW --> OBS[Monitoring and audit]
+   ```
+
+4. **Go deep on the hard parts (20 minutes).**
+   - **Tenancy.** One gateway, with each department as a tenant: its own quotas, keys, logs and
+     document indexes. Restricted departments get their own GPU pool and network segment, not just a
+     separate key.
+   - **Model supply without internet.** Models, containers and patches come in through an import
+     station: verify hashes and signatures, scan, accept safetensors only, run evals, then sign and
+     push to the internal registry. Nothing in the cluster pulls from the internet.
+   - **Patching.** Subscribe to the security releases of the serving engine, drivers and base images;
+     bring updates through the same import path on a fixed schedule, with an emergency path for
+     critical fixes.
+   - **Security.** Inference servers are never reachable except through the gateway; staff sign in
+     through the ministry's identity provider; documents keep their access rules in search; prompts and
+     answers are logged with retention set by the records policy.
+   - **Model choice.** Two or three models by task size (a small fast model, a strong general model, an
+     embedding model), each with an eval set in both languages before it is promoted.
+5. **Break it (7 minutes).** A GPU node fails: the scheduler moves load and the gateway sheds low
+   priority work first. A critical CVE in the serving engine: the emergency import path and a tested
+   rollback image. A department floods the cluster: quotas and priority classes. A poisoned model
+   update: signature and eval checks at the import station, and the previous version kept ready.
+6. **Measure (5 minutes).** Latency to first token and tokens per second at peak, GPU utilisation,
+   cost per active user, time to apply a critical patch, adoption by department, and eval scores per
+   language.
+
+**Strong vs weak**
+
+| A strong answer | A weak answer |
+|---|---|
+| Sizes the GPUs from users and tokens, then load tests | Buys GPUs by guess |
+| Designs a signed import path for models and patches | Forgets that an air gap blocks updates |
+| Separates restricted tenants by pool and network | Uses one shared pool with API keys |
+| Plans operations and skills for the ministry's team | Assumes the vendor runs it forever |
+
+**Follow-ups**
+
+- A department wants a model that is too big for the current GPUs. What are the options?
+- How do you evaluate Arabic quality before promoting a new model?
+- What would you put in the run book for the ministry's operations team?
+
+**Go deeper:** [The supply chain from weights to pod](../../problem-to-production/deep-dives/model-supply.md#3-the-supply-chain-from-weights-to-pod) ·
+[SC-03: Self-host or API?](05-inference-cost-and-scale.md#sc-03-self-host-or-api)

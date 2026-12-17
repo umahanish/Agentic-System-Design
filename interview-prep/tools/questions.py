@@ -36,6 +36,7 @@ TOPICS = {
     "FD": "Forward deployed: customer scenarios",
     "BH": "Behavioural scenarios",
     "WB": "Whiteboard design cases",
+    "TH": "Emerging threats: AI supply chain, cyber and infrastructure",
 }
 ROLES = ("Architect", "FDE")
 LEVELS = {"Core": "Core (4 to 6 years)", "Senior": "Senior (6 to 8 years)"}
@@ -165,8 +166,8 @@ def index_markdown(questions: list[Question]) -> str:
 # Topics an interview loop should touch, by role. The picker takes at least one from each, in order,
 # then fills the time with the rest.
 MUST = {
-    "Architect": ["WB", "AR", "SG", "SC", "EV", "BH"],
-    "FDE": ["FD", "AR", "RG", "EV", "OB", "BH"],
+    "Architect": ["WB", "AR", "SG", "SC", "EV", "BH", "TH"],
+    "FDE": ["FD", "AR", "RG", "EV", "OB", "BH", "TH"],
 }
 
 

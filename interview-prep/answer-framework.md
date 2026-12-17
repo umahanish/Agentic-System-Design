@@ -36,6 +36,20 @@ interrupt you. The same six steps work for a 5-minute scenario and a 45-minute w
 6. **Measure.** Offline evals that gate releases, online metrics tied to the business (not only
    accuracy), SLOs with alerts, and a canary for every prompt or model change.
 
+## When the question is about something you have not heard of
+
+Interviewers increasingly ask about an attack, a protocol change or a release from the last few weeks.
+Not knowing it is fine; having no method is not. Say what you would check, then reason aloud:
+
+1. **What does the attacker or the change control,** and what must be true for it to matter?
+2. **Which known class is it?** Injection, supply chain, identity, exposure, cost abuse, or a design
+   change you have handled before.
+3. **Are we exposed?** Which of our components, versions and settings meet the precondition?
+4. **What do we do today,** before a vendor fix, and **how do we make it a permanent test?**
+
+[TH-13](banks/11-emerging-threats.md#th-13-a-new-attack-is-in-the-news-this-morning) is the full
+practice question.
+
 ## Phrases that help
 
 - "Before I design, can I check three things that change the answer?"

@@ -64,7 +64,7 @@ Ready to take an agent from an idea to millions of users? The **[Problem to Prod
 
 ## Interview preparation: Architect and FDE
 
-Going for an AI Architect or Forward Deployed Engineer role? **[Interview preparation](interview-prep/README.md)** has 78 scenario-based Agentic AI and ML questions for 4 to 8 years of experience, each with a strong model answer, a strong-versus-weak table and the follow-ups an interviewer asks next. It covers agent architecture and MCP, RAG, evaluation, security and zero trust, cost and scale, operations, ML fundamentals, customer scenarios, behavioural questions and four full 45-minute whiteboard cases, plus an [answer framework](interview-prep/answer-framework.md), a [scoring rubric](interview-prep/scoring-rubric.md), a [mock interview guide](interview-prep/mock-interview-guide.md) for trainers and a four-week [prep plan](interview-prep/prep-plan.md).
+Going for an AI Architect or Forward Deployed Engineer role? **[Interview preparation](interview-prep/README.md)** has 93 scenario-based Agentic AI and ML questions for 4 to 8 years of experience, each with a strong model answer, a strong-versus-weak table and the follow-ups an interviewer asks next. It covers agent architecture and MCP, RAG, evaluation, security and zero trust, cost and scale, operations, ML fundamentals, customer scenarios, behavioural questions, the newest threats to AI systems (malicious MCP servers, poisoned agent skills, AI-run attacks, exposed inference servers) and six full 45-minute whiteboard cases, plus an [answer framework](interview-prep/answer-framework.md), a [scoring rubric](interview-prep/scoring-rubric.md), a [mock interview guide](interview-prep/mock-interview-guide.md) for trainers and a four-week [prep plan](interview-prep/prep-plan.md).
 
 | | |
 |---|---|
@@ -201,7 +201,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 ├── beyond-prompt-engineering/         five-stage course: lessons, demo scripts, labs, cert prep, trainer guide, capstone
 ├── llm-to-graph/                      short lesson: LLM, prompt, agent, loop, graph, with tradeoffs and an offline lab
 ├── problem-to-production/             playbook: eight stages from problem statement to go-live, with labs, templates and Docker
-├── interview-prep/                    78 scenario interview questions with model answers for AI Architect and FDE roles, rubric, mock guide
+├── interview-prep/                    93 scenario interview questions with model answers for AI Architect and FDE roles, rubric, mock guide
 ├── implementations/                   runnable starter code (see its README)
 │   ├── agentcore/                     shared core: guardrails, cache, router, agent loop, tool gateway, policy
 │   ├── domains/                       healthcare, banking, airline, ecommerce, insurance
