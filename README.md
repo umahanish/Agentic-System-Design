@@ -29,7 +29,7 @@ Each scenario folder has the same four files, so you can compare them side by si
 2. Read **[prototype to production](00-reference-architecture/01-prototype-to-production.md)** to understand the four maturity stages and the gates between them.
 3. Pick a domain. Each one reuses the blueprint and only explains what changes.
 4. Run the **[capacity calculator](tools/capacity_calculator.py)** (`python3 tools/capacity_calculator.py`) and change the assumptions. Every number in the `scale-1m.md` files comes from it.
-5. Finish with the **[interview and discussion questions](docs/interview-questions.md)** and the **[teaching guide](docs/teaching-guide.md)**.
+5. Finish with the **[interview and discussion questions](docs/interview-questions.md)** and the **[teaching guide](docs/teaching-guide.md)**. Preparing for a job interview? Use **[Interview preparation](interview-prep/README.md)**: scenario questions with model answers for AI Architect and FDE roles.
 6. Open each scenario's **visual guide** (`visual-guide.md`) for animated diagrams, mind maps, journeys, state machines and decision trees.
 7. Build it: run the **[starter code](implementations/README.md)** for any domain with no API key, then extend it with Claude Code.
 8. Ship it: read **[production readiness](00-reference-architecture/05-production-readiness.md)** and deploy with the files in **[`deploy/`](deploy/README.md)** (Docker, Kubernetes, gateway, autoscaling).
@@ -61,6 +61,14 @@ Ready to take an agent from an idea to millions of users? The **[Problem to Prod
 | | |
 |---|---|
 | ![The five stages](beyond-prompt-engineering/assets/roadmap.svg) | ![The helpdesk agent loop](beyond-prompt-engineering/assets/agent-loop-approval.svg) |
+
+## Interview preparation: Architect and FDE
+
+Going for an AI Architect or Forward Deployed Engineer role? **[Interview preparation](interview-prep/README.md)** has 78 scenario-based Agentic AI and ML questions for 4 to 8 years of experience, each with a strong model answer, a strong-versus-weak table and the follow-ups an interviewer asks next. It covers agent architecture and MCP, RAG, evaluation, security and zero trust, cost and scale, operations, ML fundamentals, customer scenarios, behavioural questions and four full 45-minute whiteboard cases, plus an [answer framework](interview-prep/answer-framework.md), a [scoring rubric](interview-prep/scoring-rubric.md), a [mock interview guide](interview-prep/mock-interview-guide.md) for trainers and a four-week [prep plan](interview-prep/prep-plan.md).
+
+| | |
+|---|---|
+| ![Questions per topic and role](interview-prep/assets/question-map.svg) | ![Answer any scenario in six steps](interview-prep/assets/answer-framework.svg) |
 
 ## Learn it with pictures
 
@@ -193,6 +201,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 ├── beyond-prompt-engineering/         five-stage course: lessons, demo scripts, labs, cert prep, trainer guide, capstone
 ├── llm-to-graph/                      short lesson: LLM, prompt, agent, loop, graph, with tradeoffs and an offline lab
 ├── problem-to-production/             playbook: eight stages from problem statement to go-live, with labs, templates and Docker
+├── interview-prep/                    78 scenario interview questions with model answers for AI Architect and FDE roles, rubric, mock guide
 ├── implementations/                   runnable starter code (see its README)
 │   ├── agentcore/                     shared core: guardrails, cache, router, agent loop, tool gateway, policy
 │   ├── domains/                       healthcare, banking, airline, ecommerce, insurance

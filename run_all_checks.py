@@ -10,6 +10,7 @@ Runs, with no API key and no cost:
   5. Relative links in README.md, ACCESSIBILITY.md and programme/
   6. The LLM-to-graph lesson's own run_all_checks.py
   7. The Problem to Production playbook's own run_all_checks.py
+  8. The interview preparation part's own run_all_checks.py
 
 A check whose Python packages are missing is reported as SKIP with the install
 command. Set REQUIRE_ALL=1 (as CI does) to count a skip as a failure.
@@ -73,6 +74,7 @@ def main() -> int:
     run("Agent Harness Engineering checks", [py, CHECKS], ROOT / "agent-harness-engineering")
     run("LLM-to-graph lesson checks", [py, "-m", "run_all_checks"], ROOT / "llm-to-graph")
     run("Problem to Production playbook checks", [py, CHECKS], ROOT / "problem-to-production")
+    run("Interview preparation checks", [py, CHECKS], ROOT / "interview-prep")
     run("Beyond Prompt Engineering unit tests", [py, "-m", "unittest", "discover", "-s", "tests"],
         ROOT / "beyond-prompt-engineering" / "code")
     run("Starter code unit tests", [py, "-m", "unittest", "discover", "tests"], ROOT / "implementations")

@@ -35,6 +35,11 @@ four courses together. Take it after Agentic System Design, or alongside it. It 
 [trainer guide](../problem-to-production/trainer-guide.md), 32-question [quiz](../problem-to-production/quiz.md)
 and [capstone](../problem-to-production/capstone.md).
 
+The final step before job interviews is [Interview preparation](../interview-prep/README.md): 78
+scenario-based Agentic AI and ML questions with model answers for AI Architect and Forward Deployed
+Engineer roles at 4 to 8 years, with an answer framework, a [scoring rubric](../interview-prep/scoring-rubric.md),
+a [mock interview guide](../interview-prep/mock-interview-guide.md) for trainers and a four-week study plan.
+
 The five [domain scenarios](../README.md#repository-map), the [agent demos](../agent-demos) and the
 [starter code](../implementations/README.md) support the System Design track and can be used as
 case studies in the others.
