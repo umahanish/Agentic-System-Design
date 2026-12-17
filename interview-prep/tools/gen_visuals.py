@@ -63,7 +63,7 @@ PLAN = [
     {"label": "Week 1", "sub": "framework\nnumbers, AR, RG", "color": C["agent"],
      "caption": "Learn the six steps and the numbers. Answer the first architecture and RAG questions aloud."},
     {"label": "Week 2", "sub": "security, evals\ncost and scale", "color": C["guard"],
-     "caption": "Go deep on identity for agents, eval gates and the cost of a request."},
+     "caption": "Go deep on identity for agents, eval gates, new threats and the cost of a request."},
     {"label": "Week 3", "sub": "operations, ML\ncustomers, designs", "color": C["tool"],
      "caption": "Operations and ML scenarios. FDEs role-play the customer bank; architects draw two whiteboard cases."},
     {"label": "Week 4", "sub": "stories and\nthree mocks", "color": C["human"],
@@ -91,7 +91,7 @@ def question_map() -> str:
     qs = questions.load()
     codes = list(questions.TOPICS)
     w, h = 1000, 520
-    left, base, bar_w, gap = 90, 430, 52, 34
+    left, base, bar_w, gap = 90, 430, 52, 28
     top = max(sum(q.topic == c for q in qs) for c in codes)
     scale = 300 / top
     body = [t(w / 2, 40, f"{len(qs)} scenario questions in {len(codes)} topics", 22, "bold", INK),
@@ -122,10 +122,10 @@ def question_map() -> str:
     body.append(t(w - 200, 96, "Forward deployed engineer", 13, "normal", INK, "start"))
     short = {"AR": "architecture and tools", "RG": "RAG", "EV": "evaluation", "SG": "security",
              "SC": "cost and scale", "OB": "operations", "ML": "ML fundamentals", "FD": "customer scenarios",
-             "BH": "behavioural", "WB": "whiteboard cases"}
+             "BH": "behavioural", "WB": "whiteboard cases", "TH": "emerging threats"}
     names = [f"{c} {short.get(c, '')}" for c in codes]
-    body.append(t(w / 2, h - 40, "   ".join(names[:5]), 13, "normal", MUTED))
-    body.append(t(w / 2, h - 18, "   ".join(names[5:]), 13, "normal", MUTED))
+    body.append(t(w / 2, h - 40, "   ".join(names[:6]), 13, "normal", MUTED))
+    body.append(t(w / 2, h - 18, "   ".join(names[6:]), 13, "normal", MUTED))
     return svg_doc(w, h, "\n".join(body), "Questions per topic and role")
 
 

@@ -6,13 +6,13 @@ that misbehaves, a client who pushes back, a bill that tripled, a design for mil
 comes with a strong model answer, what separates a strong answer from a weak one, and the follow-ups an
 interviewer will ask next.
 
-![78 scenario questions in 10 topics, by role](assets/question-map.svg)
+![93 scenario questions in 11 topics, by role](assets/question-map.svg)
 
 | | |
 |---|---|
 | **Roles** | AI or agentic solutions architect; forward deployed engineer (also called solutions engineer or deployment engineer at some companies) |
 | **Experience** | Core: 4 to 6 years. Senior: 6 to 8 years |
-| **What you get** | 78 scenario questions with model answers, 4 full whiteboard cases, an answer framework, a scoring rubric, a mock interview guide, a four-week study plan and the numbers to know |
+| **What you get** | 93 scenario questions with model answers, 6 full whiteboard cases, 13 questions on the newest threats to AI systems, an answer framework, a scoring rubric, a mock interview guide, a four-week study plan and the numbers to know |
 | **Time** | Four weeks at about 8 hours a week for a student; one 3-hour classroom session for a trainer to introduce it |
 | **Runs on** | Reading only. The optional mock picker needs Python 3.10 or newer, standard library only |
 
@@ -49,7 +49,8 @@ interviewer will ask next.
 | 7 | [ML fundamentals in scenario form](banks/07-ml-fundamentals.md) | ML-01 to ML-10 | Imbalance, leakage, training-serving skew, drift, LLM or classifier, fine-tuning small models, embeddings, A/B tests, explanations, few labels |
 | 8 | [Forward deployed: customer scenarios](banks/08-fde-customer-scenarios.md) | FD-01 to FD-10 | Discovery, scoping, security blocks, messy data, resistant teams, demo pressure, saying no, client networks, hand-over, business cases |
 | 9 | [Behavioural scenarios](banks/09-behavioural.md) | BH-01 to BH-06 | Mistakes in production, disagreement, customer expectations, leading without authority, trade-offs, why this role |
-| 10 | [Whiteboard design cases](banks/10-whiteboard-cases.md) | WB-01 to WB-04 | 45-minute rounds: bank customer agent, enterprise knowledge assistant, multi-agent claims, eight weeks at a hospital |
+| 10 | [Whiteboard design cases](banks/10-whiteboard-cases.md) | WB-01 to WB-06 | 45-minute rounds: bank customer agent, enterprise knowledge assistant, multi-agent claims, eight weeks at a hospital, a secure tool platform for agents, a private GPU platform for a ministry |
+| 11 | [Emerging threats: AI supply chain, cyber and infrastructure](banks/11-emerging-threats.md) | TH-01 to TH-13 | Malicious MCP servers, tool poisoning, MCP client exploits, invented packages, poisoned agent skills, AI-run attacks, agent identities, model weights, exposed inference servers, memory poisoning, browser agents, deepfake approvals, and a drill for an attack you have never seen |
 
 Every question has the same parts, so students always know where to look:
 
