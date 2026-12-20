@@ -161,28 +161,35 @@ def vector(p, x0, y0, x1, y1, color, mid, a=None, width=4):
             f'dur="{DUR}s" repeatCount="indefinite"/></path></g>')
 
 
-def hbars(x, y, w, rows, top, color_of, label_w=150, bar_h=20, gap=8, a0=0.1, step=0.06, fmt="{:.2f}", size=12,
-          limit=None, limit_label=""):
-    """Horizontal bars that grow in turn. rows: [(label, value, key)]."""
+def hbars(x, y, w, rows, top, color_of, label_w=150, bar_h=20, gap=8, timing=(0.1, 0.06), fmt="{:.2f}", size=12,
+          limit=None):
+    """Horizontal bars that grow in turn. rows: [(label, value, key)]; timing = (first start, delay per bar);
+    limit = (value, label) draws a dashed line."""
+    a0, step = timing
     out = []
     bw = w - label_w - 46
     for i, (label, value, key) in enumerate(rows):
         yy = y + i * (bar_h + gap)
         a = a0 + i * step
         full = max(0.0, value) / top * bw
-        out.append(t(x + label_w - 8, yy + bar_h * 0.7, label, size, "normal", INK, "end"))
-        out.append(f'<rect x="{x + label_w}" y="{yy}" width="{bw}" height="{bar_h}" rx="4" fill="{GRID}" opacity="0.5"/>')
-        out.append(f'<rect x="{x + label_w}" y="{yy}" width="0" height="{bar_h}" rx="4" fill="{color_of(key)}" '
-                   f'fill-opacity="0.85"><animate attributeName="width" values="0;0;{full:.1f};{full:.1f};0" '
-                   f'keyTimes="0;{a:.3f};{a + 0.08:.3f};0.94;1" dur="{DUR}s" repeatCount="indefinite"/></rect>')
-        out.append(later(t(x + label_w + bw + 6, yy + bar_h * 0.7, fmt.format(value), size, "bold", INK, "start"),
-                         a + 0.08))
+        out.extend([
+            t(x + label_w - 8, yy + bar_h * 0.7, label, size, "normal", INK, "end"),
+            f'<rect x="{x + label_w}" y="{yy}" width="{bw}" height="{bar_h}" rx="4" fill="{GRID}" opacity="0.5"/>',
+            f'<rect x="{x + label_w}" y="{yy}" width="0" height="{bar_h}" rx="4" fill="{color_of(key)}" '
+            f'fill-opacity="0.85"><animate attributeName="width" values="0;0;{full:.1f};{full:.1f};0" '
+            f'keyTimes="0;{a:.3f};{a + 0.08:.3f};0.94;1" dur="{DUR}s" repeatCount="indefinite"/></rect>',
+            later(t(x + label_w + bw + 6, yy + bar_h * 0.7, fmt.format(value), size, "bold", INK, "start"),
+                  a + 0.08),
+        ])
     if limit is not None:
+        limit, limit_label = limit
         lx = x + label_w + limit / top * bw
         y2 = y + len(rows) * (bar_h + gap) - gap + 4
-        out.append(f'<line x1="{lx:.1f}" y1="{y - 6}" x2="{lx:.1f}" y2="{y2}" stroke="{C["bad"]}" '
-                   f'stroke-width="2" stroke-dasharray="5 4"/>')
-        out.append(t(lx, y - 10, limit_label, 11, "bold", C["bad"]))
+        out.extend([
+            f'<line x1="{lx:.1f}" y1="{y - 6}" x2="{lx:.1f}" y2="{y2}" stroke="{C["bad"]}" '
+            f'stroke-width="2" stroke-dasharray="5 4"/>',
+            t(lx, y - 10, limit_label, 11, "bold", C["bad"]),
+        ])
     return "\n".join(out)
 
 
@@ -237,20 +244,26 @@ def draw_cosine(p):
     r = 1.1
     arc = [(r * math.cos(ang_a + (ang_b - ang_a) * k / 30), r * math.sin(ang_a + (ang_b - ang_a) * k / 30))
            for k in range(31)]
-    out.append(f'<path d="{p.path_d([(0, 0)] + arc)} Z" fill="{C["cache"]}" fill-opacity="0.15" opacity="0">'
-               f'{appear(0.32, DUR)}</path>')
-    out.append(later(p.polyline(arc, C["cache"], 2), 0.32))
+    out.extend([
+        f'<path d="{p.path_d([(0, 0)] + arc)} Z" fill="{C["cache"]}" fill-opacity="0.15" opacity="0">'
+        f'{appear(0.32, DUR)}</path>',
+        later(p.polyline(arc, C["cache"], 2), 0.32),
+    ])
     mid = (ang_a + ang_b) / 2
     cosab = vec.cosine(a, b)
-    out.append(later(t(p.px(1.5 * math.cos(mid)), p.py(1.5 * math.sin(mid)) + 5, "θ", p.fs(18), "bold", C["cache"]), 0.34))
-    out.append(vector(p, 0, 0, *a, C["agent"], "va", 0.05))
-    out.append(vector(p, 0, 0, *b, C["cache"], "vb", 0.18))
-    out.append(vector(p, 0, 0, *c, "#94a3b8", "vc", 0.55, width=3))
+    out.extend([
+        later(t(p.px(1.5 * math.cos(mid)), p.py(1.5 * math.sin(mid)) + 5, "θ", p.fs(18), "bold", C["cache"]), 0.34),
+        vector(p, 0, 0, *a, C["agent"], "va", 0.05),
+        vector(p, 0, 0, *b, C["cache"], "vb", 0.18),
+        vector(p, 0, 0, *c, "#94a3b8", "vc", 0.55, width=3),
+    ])
     if not p.small:
-        out.append(later(lt(p.px(a[0]), p.py(a[1]) - 16, "a: the question", 14, "bold", C["agent"], "end"), 0.1))
-        out.append(later(t(p.px(b[0]) + 8, p.py(b[1]) - 8, "b: a document", 14, "bold", C["cache"], "start"), 0.22))
-        out.append(later(lt(p.px(c[0]) - 40, p.py(c[1]) + 30, "a shorter question on the same topic: cos = 1.00",
-                           13, "normal", MUTED, "start"), 0.58))
+        out.extend([
+            later(lt(p.px(a[0]), p.py(a[1]) - 16, "a: the question", 14, "bold", C["agent"], "end"), 0.1),
+            later(t(p.px(b[0]) + 8, p.py(b[1]) - 8, "b: a document", 14, "bold", C["cache"], "start"), 0.22),
+            later(lt(p.px(c[0]) - 40, p.py(c[1]) + 30, "a shorter question on the same topic: cos = 1.00",
+                    13, "normal", MUTED, "start"), 0.58),
+        ])
         box_x, box_y = p.px(2.45), p.py(4.55)
         out.append(later(f'<rect x="{box_x}" y="{box_y}" width="{p.px(4.45) - box_x:.0f}" height="58" rx="10" '
                          f'fill="#ffffff" stroke="{C["cache"]}"/>'
@@ -260,17 +273,19 @@ def draw_cosine(p):
     return "\n".join(out)
 
 
-def cosine_side(x, y, w, h, small=False):
+def cosine_side(x, y, w, h):
     q = embed("I want my money back for a double charge")
     scored = sorted(((vec.cosine(q, embed(tt + " " + body)), k) for k, (tt, body) in KB.items()), reverse=True)[:5]
     out = [side_panel(x, y, w, h, "In an agent: RAG retrieval", C["cache"]),
            para(x + 22, y + 56, "Question: “I want my money back for a double charge”. "
                 "Rank articles by cosine, keep those above the floor.", 40, 12, MUTED)]
     rows = [(KB_SHORT[k], s, s) for s, k in scored]
-    out.append(hbars(x + 14, y + 120, w - 20, rows, 1.0, lambda s: C["cache"] if s >= 0.3 else "#cbd5e1",
-                     label_w=150, bar_h=22, gap=12, a0=0.62, step=0.05, limit=0.3, limit_label="floor 0.3"))
-    out.append(para(x + 22, y + h - 62, "The same score drives a semantic cache: reuse an answer when a new "
-                    "question scores 0.9 or more with a cached one.", 40, 12, INK))
+    out.extend([
+        hbars(x + 14, y + 120, w - 20, rows, 1.0, lambda s: C["cache"] if s >= 0.3 else "#cbd5e1",
+              label_w=150, bar_h=22, gap=12, timing=(0.62, 0.05), limit=(0.3, "floor 0.3")),
+        para(x + 22, y + h - 62, "The same score drives a semantic cache: reuse an answer when a new "
+             "question scores 0.9 or more with a cached one.", 40, 12, INK),
+    ])
     return "\n".join(out)
 
 
@@ -322,12 +337,14 @@ def draw_knn(p):
         out.append(t(qx_ - 16, qy_ - 16, "new ticket", 13, "bold", INK, "end"))
         votes = Counter(labels[i] for i, _d in near)
         txt = " · ".join(f"{lab} {n}" for lab, n in votes.most_common())
-        out.append(later(f'<rect x="{p.px(3.0):.0f}" y="{p.py(5.4):.0f}" width="300" height="34" rx="9" '
-                         f'fill="#ffffff" stroke="{INTENT_COLOR[guess]}" stroke-width="2"/>'
-                         + t(p.px(3.0) + 150, p.py(5.4) + 22, f"k = 3 votes: {txt} → {guess}", 14, "bold",
-                             INTENT_COLOR[guess]), 0.65))
-        out.append(t(p.px(0.3), p.py(5.1), "● billing", 13, "bold", INTENT_COLOR["billing"], "start"))
-        out.append(t(p.px(1.6), p.py(5.1), "■ access", 13, "bold", INTENT_COLOR["access"], "start"))
+        out.extend([
+            later(f'<rect x="{p.px(3.0):.0f}" y="{p.py(5.4):.0f}" width="300" height="34" rx="9" '
+                  f'fill="#ffffff" stroke="{INTENT_COLOR[guess]}" stroke-width="2"/>'
+                  + t(p.px(3.0) + 150, p.py(5.4) + 22, f"k = 3 votes: {txt} → {guess}", 14, "bold",
+                      INTENT_COLOR[guess]), 0.65),
+            t(p.px(0.3), p.py(5.1), "● billing", 13, "bold", INTENT_COLOR["billing"], "start"),
+            t(p.px(1.6), p.py(5.1), "■ access", 13, "bold", INTENT_COLOR["access"], "start"),
+        ])
     return "\n".join(out)
 
 
@@ -348,8 +365,10 @@ def knn_side(x, y, w, h):
                          + t(x + 30, yy + 40, f"{lab}  ·  cosine distance {d:.2f}", 12, "bold", INTENT_COLOR[lab], "start"),
                          a))
         yy += 60
-    out.append(later(t(x + w / 2, yy + 22, f"Route to: {guess}", 17, "bold", INTENT_COLOR[guess]), 0.65))
-    out.append(para(x + 22, y + h - 44, "No training step: add a labelled example and the router changes.", 40, 12, INK))
+    out.extend([
+        later(t(x + w / 2, yy + 22, f"Route to: {guess}", 17, "bold", INTENT_COLOR[guess]), 0.65),
+        para(x + 22, y + h - 44, "No training step: add a labelled example and the router changes.", 40, 12, INK),
+    ])
     return "\n".join(out)
 
 
@@ -386,27 +405,31 @@ def draw_pca(p):
     mx, my = p.pt(*mu)
     out.append(dot(mx, my, p.fs(8), INK))
     if not p.small:
-        out.append(lt(mx + 14, my + 24, "μ (the mean)", 13, "bold", INK, "start"))
-        out.append(later(f'<rect x="{p.px(2):.0f}" y="{p.py(39):.0f}" width="250" height="56" rx="10" fill="#ffffff" '
-                         f'stroke="{C["router"]}"/>'
-                         + t(p.px(2) + 125, p.py(39) + 23, "2 numbers → 1 number (z)", 14, "bold", INK)
-                         + t(p.px(2) + 125, p.py(39) + 45, f"variance retained {lam / total:.1%}", 14, "bold", C["router"]),
-                         0.64))
+        out.extend([
+            lt(mx + 14, my + 24, "μ (the mean)", 13, "bold", INK, "start"),
+            later(f'<rect x="{p.px(2):.0f}" y="{p.py(39):.0f}" width="250" height="56" rx="10" fill="#ffffff" '
+                  f'stroke="{C["router"]}"/>'
+                  + t(p.px(2) + 125, p.py(39) + 23, "2 numbers → 1 number (z)", 14, "bold", INK)
+                  + t(p.px(2) + 125, p.py(39) + 45, f"variance retained {lam / total:.1%}", 14, "bold", C["router"]),
+                  0.64),
+        ])
     return "\n".join(out)
 
 
 def pca_side(x, y, w, h):
-    comps, values, _mu, total = pca.components([embed(tt) for tt, _ in TICKETS], 4)
+    _comps, values, _mu, total = pca.components([embed(tt) for tt, _ in TICKETS], 4)
     out = [side_panel(x, y, w, h, "In an agent: see the embedding space", C["router"]),
            para(x + 22, y + 56, "24 ticket embeddings have 9 dimensions. How much does each component keep?", 40, 12, MUTED)]
     cum, rows = 0.0, []
     for i, val in enumerate(values, 1):
         cum += val
         rows.append((f"PC1 to PC{i}", cum / total, cum / total))
-    out.append(hbars(x + 14, y + 120, w - 20, rows, 1.0, lambda s: C["router"] if s >= 0.9 else "#a78bfa",
-                     label_w=96, bar_h=24, gap=14, a0=0.62, step=0.06, fmt="{:.0%}", limit=0.9, limit_label="90%"))
-    out.append(para(x + 22, y + h - 92, "Plot tickets on PC1 and PC2 to spot clusters, a new topic with no article, "
-                    "or this week's questions drifting from last month's.", 40, 12, INK))
+    out.extend([
+        hbars(x + 14, y + 120, w - 20, rows, 1.0, lambda s: C["router"] if s >= 0.9 else "#a78bfa",
+              label_w=96, bar_h=24, gap=14, timing=(0.62, 0.06), fmt="{:.0%}", limit=(0.9, "90%")),
+        para(x + 22, y + h - 92, "Plot tickets on PC1 and PC2 to spot clusters, a new topic with no article, "
+             "or this week's questions drifting from last month's.", 40, 12, INK),
+    ])
     return "\n".join(out)
 
 
@@ -420,51 +443,65 @@ def pca_picture():
 # 4. Bayes' rule
 # ---------------------------------------------------------------------------
 
-def draw_bayes(x, y, w, h, small=False):
+def bayes_counts():
     c = bayes.expected_counts(INJECTION["prior"], INJECTION["recall"], INJECTION["false_positive_rate"],
                               INJECTION["volume"])
-    post = bayes.posterior(INJECTION["prior"], INJECTION["recall"], INJECTION["false_positive_rate"])
-    fs = (lambda s: max(9, round(s * 0.72))) if small else (lambda s: s)
-    bw, bh = w * 0.3, h * 0.15
+    return c, bayes.posterior(INJECTION["prior"], INJECTION["recall"], INJECTION["false_positive_rate"])
+
+
+def bayes_tree(x, y, w, h, fs, small):
+    """The natural-frequency tree: 10,000 results split into attacks and clean, then flagged or not."""
+    c, _post = bayes_counts()
+    bw, sw, bh = w * 0.3, w * 0.22, h * 0.15
     lv = [y, y + h * 0.27, y + h * 0.54]
+    # key: (x, y, width, label, sub-label, colour, appear-at)
     nodes = {
-        "root": (x + w / 2 - bw / 2, lv[0], f"{INJECTION['volume']:,} tool results", "", INK, 0.02),
-        "bad": (x + w * 0.25 - bw / 2, lv[1], f"{c['bad']:.0f} attacks", f"prior {INJECTION['prior']:.1%}", C["guard"], 0.12),
-        "good": (x + w * 0.75 - bw / 2, lv[1], f"{c['good']:,.0f} clean", "", GREY, 0.12),
-        "tp": (x + w * 0.02, lv[2], f"{c['caught']:.1f} flagged", "95% caught", C["guard"], 0.24),
-        "fn": (x + w * 0.27, lv[2], f"{c['missed']:.1f} missed", "", GREY, 0.24),
-        "fp": (x + w * 0.52, lv[2], f"{c['false_alarms']:.0f} flagged", "2% false alarm", "#d97706", 0.3),
-        "tn": (x + w * 0.76, lv[2], f"{c['quiet_good']:,.0f} pass", "", GREY, 0.3),
+        "root": (x + w / 2 - bw / 2, lv[0], bw, f"{INJECTION['volume']:,} tool results", "", INK, 0.02),
+        "bad": (x + w * 0.25 - bw / 2, lv[1], bw, f"{c['bad']:.0f} attacks", f"prior {INJECTION['prior']:.1%}",
+                C["guard"], 0.12),
+        "good": (x + w * 0.75 - bw / 2, lv[1], bw, f"{c['good']:,.0f} clean", "", GREY, 0.12),
+        "tp": (x + w * 0.02, lv[2], sw, f"{c['caught']:.1f} flagged", "95% caught", C["guard"], 0.24),
+        "fn": (x + w * 0.27, lv[2], sw, f"{c['missed']:.1f} missed", "", GREY, 0.24),
+        "fp": (x + w * 0.52, lv[2], sw, f"{c['false_alarms']:.0f} flagged", "2% false alarm", "#d97706", 0.3),
+        "tn": (x + w * 0.76, lv[2], sw, f"{c['quiet_good']:,.0f} pass", "", GREY, 0.3),
     }
-    small_w = w * 0.22
     out = []
     for parent, kids in (("root", ("bad", "good")), ("bad", ("tp", "fn")), ("good", ("fp", "tn"))):
-        px_, py_, *_r, pa = nodes[parent]
-        pw = bw
+        px_, py_, pw = nodes[parent][:3]
         for k in kids:
-            kx, ky, *_r2, ka = nodes[k]
-            kw = small_w if k in ("tp", "fn", "fp", "tn") else bw
-            out.append(seg(px_ + pw / 2, py_ + bh, kx + kw / 2, ky, "#94a3b8", 2, a=ka))
-    for key, (nx, ny, label, sub, color, a) in nodes.items():
-        nw = small_w if key in ("tp", "fn", "fp", "tn") else bw
+            kx, ky, kw = nodes[k][:3]
+            out.append(seg(px_ + pw / 2, py_ + bh, kx + kw / 2, ky, "#94a3b8", 2, a=nodes[k][6]))
+    for nx, ny, nw, label, sub, color, a in nodes.values():
+        show_sub = bool(sub) and not small
         out.append(later(f'<rect x="{nx:.1f}" y="{ny:.1f}" width="{nw:.1f}" height="{bh:.1f}" rx="10" fill="{color}" '
                          f'fill-opacity="0.10" stroke="{color}" stroke-width="2"/>'
-                         + t(nx + nw / 2, ny + bh / 2 + (0 if sub and not small else fs(5)), label, fs(14), "bold", color)
-                         + (t(nx + nw / 2, ny + bh / 2 + 18, sub, 11, "normal", MUTED) if sub and not small else ""), a))
-    # the flagged bar: everything the guardrail flagged, split into real and false
+                         + t(nx + nw / 2, ny + bh / 2 + (0 if show_sub else fs(5)), label, fs(14), "bold", color)
+                         + (t(nx + nw / 2, ny + bh / 2 + 18, sub, 11, "normal", MUTED) if show_sub else ""), a))
+    return out
+
+
+def bayes_bar(x, y, w, h, fs):
+    """Everything the guardrail flagged, split into real and false alarms."""
+    c, post = bayes_counts()
     by = y + h * 0.82
     total = c["caught"] + c["false_alarms"]
     tw = w * 0.96
     real_w = c["caught"] / total * tw
-    out.append(later(t(x + w * 0.02, by - 10, f"All {total:.0f} flagged results:", fs(14), "bold", INK, "start"), 0.45))
-    out.append(later(f'<rect x="{x + w * 0.02:.1f}" y="{by:.1f}" width="{real_w:.1f}" height="{h * 0.11:.1f}" '
-                     f'fill="{C["guard"]}" fill-opacity="0.85"/>'
-                     f'<rect x="{x + w * 0.02 + real_w:.1f}" y="{by:.1f}" width="{tw - real_w:.1f}" height="{h * 0.11:.1f}" '
-                     f'fill="#f59e0b" fill-opacity="0.55"/>'
-                     + t(x + w * 0.02 + real_w / 2, by + h * 0.075, f"{post:.0%} real", fs(13), "bold", "#ffffff")
-                     + t(x + w * 0.02 + real_w + (tw - real_w) / 2, by + h * 0.075,
-                         f"{1 - post:.0%} false alarms", fs(13), "bold", INK), 0.5))
-    return "\n".join(out)
+    return [
+        later(t(x + w * 0.02, by - 10, f"All {total:.0f} flagged results:", fs(14), "bold", INK, "start"), 0.45),
+        later(f'<rect x="{x + w * 0.02:.1f}" y="{by:.1f}" width="{real_w:.1f}" height="{h * 0.11:.1f}" '
+              f'fill="{C["guard"]}" fill-opacity="0.85"/>'
+              f'<rect x="{x + w * 0.02 + real_w:.1f}" y="{by:.1f}" width="{tw - real_w:.1f}" height="{h * 0.11:.1f}" '
+              f'fill="#f59e0b" fill-opacity="0.55"/>'
+              + t(x + w * 0.02 + real_w / 2, by + h * 0.075, f"{post:.0%} real", fs(13), "bold", "#ffffff")
+              + t(x + w * 0.02 + real_w + (tw - real_w) / 2, by + h * 0.075,
+                  f"{1 - post:.0%} false alarms", fs(13), "bold", INK), 0.5),
+    ]
+
+
+def draw_bayes(x, y, w, h, small=False):
+    fs = (lambda s: max(9, round(s * 0.72))) if small else (lambda s: s)
+    return "\n".join(bayes_tree(x, y, w, h, fs, small) + bayes_bar(x, y, w, h, fs))
 
 
 def bayes_side(x, y, w, h):
@@ -512,9 +549,11 @@ def draw_logistic(p):
                f'fill-opacity="0.05"/>')
     curve = [(x / 10, logistic.sigmoid(w * x / 10 + b)) for x in range(-5, 86)]
     pts_px = [p.pt(*q) for q in curve]
-    out.append(draw_path(p.path_d(curve), path_length(pts_px), C["agent"], 0.1, DUR, grow=0.3, width=4))
-    out.append(seg(p.x, p.py(0.5), p.x + p.w, p.py(0.5), C["human"], 2, dashed=True))
-    out.append(seg(p.px(boundary), p.y, p.px(boundary), p.y + p.h, C["human"], 2, dashed=True, a=0.45))
+    out.extend([
+        draw_path(p.path_d(curve), path_length(pts_px), C["agent"], 0.1, DUR, grow=0.3, width=4),
+        seg(p.x, p.py(0.5), p.x + p.w, p.py(0.5), C["human"], 2, dashed=True),
+        seg(p.px(boundary), p.y, p.px(boundary), p.y + p.h, C["human"], 2, dashed=True, a=0.45),
+    ])
     seen = Counter()
     for x, y in zip(xs, ys):
         k = seen[(x, y)]
@@ -530,14 +569,16 @@ def draw_logistic(p):
                f'<animateMotion dur="{DUR}s" repeatCount="indefinite" values="{pts_px[0][0]:.1f},{pts_px[0][1]:.1f};{vals};'
                f'{pts_px[-1][0]:.1f},{pts_px[-1][1]:.1f}" keyTimes="0;{kt};1"/></circle>')
     if not p.small:
-        out.append(t(p.px(0.2), p.py(0.5) - 8, "threshold 0.5", 12, "bold", C["human"], "start"))
-        out.append(later(t(p.px(boundary) - 8, p.y + 22, "agent keeps it", 14, "bold", C["agent"], "end"), 0.5))
-        out.append(later(t(p.px(boundary) + 8, p.y + 22, "send to a person", 14, "bold", C["human"], "start"), 0.5))
-        out.append(later(lt(p.px(boundary) + 8, p.py(0.42), f"z = 0 at x = {boundary:.1f}", 12, "bold", C["human"],
-                            "start"), 0.5))
-        out.append(t(p.px(8.4), p.py(0.18), minus(f"z = {w:.2f}x {b:+.2f}").replace("x \u2212", "x \u2212 "),
-                     14, "bold", C["agent"], "end"))
-        out.append(t(p.px(8.4), p.py(0.08), "p = 1 / (1 + e⁻ᶻ)", 14, "bold", C["agent"], "end"))
+        out.extend([
+            t(p.px(0.2), p.py(0.5) - 8, "threshold 0.5", 12, "bold", C["human"], "start"),
+            later(t(p.px(boundary) - 8, p.y + 22, "agent keeps it", 14, "bold", C["agent"], "end"), 0.5),
+            later(t(p.px(boundary) + 8, p.y + 22, "send to a person", 14, "bold", C["human"], "start"), 0.5),
+            later(lt(p.px(boundary) + 8, p.py(0.42), f"z = 0 at x = {boundary:.1f}", 12, "bold", C["human"],
+                     "start"), 0.5),
+            t(p.px(8.4), p.py(0.18), minus(f"z = {w:.2f}x {b:+.2f}").replace("x \u2212", "x \u2212 "),
+              14, "bold", C["agent"], "end"),
+            t(p.px(8.4), p.py(0.08), "p = 1 / (1 + e⁻ᶻ)", 14, "bold", C["agent"], "end"),
+        ])
     return "\n".join(out)
 
 
@@ -555,7 +596,7 @@ def logistic_side(x, y, w, h):
         yy = y + 166 + i * 34
         vals = (f"{thr:.1f}", f"{cf['tp'] + cf['fp']} of 24", f"{cf['precision']:.0%}", f"{cf['recall']:.0%}")
         out.append(later(f'<rect x="{x + 18}" y="{yy - 20}" width="{w - 36}" height="28" rx="6" '
-                         f'fill="{C["agent"] if thr == 0.5 else "#ffffff"}" fill-opacity="0.08" stroke="{GRID}"/>'
+                         f'fill="{C["agent"] if i == 1 else "#ffffff"}" fill-opacity="0.08" stroke="{GRID}"/>'
                          + "".join(t(cx, yy, v, 13, "bold" if j == 0 else "normal", INK, "start")
                                    for j, (cx, v) in enumerate(zip(cols, vals))), 0.55 + i * 0.05))
     out.append(para(x + 22, y + h - 62, "Log p for every decision, so you can move the threshold later and see "
@@ -577,38 +618,45 @@ def draw_entropy(p):
     out = [p.axes((0, 0.25, 0.5, 0.75, 1), (0, 0.25, 0.5, 0.75, 1), "p = P(yes)", "H(p) in bits")]
     curve = [(k / 200, binary_entropy(k / 200)) for k in range(201)]
     pts_px = [p.pt(*q) for q in curve]
-    out.append(f'<path d="{p.path_d(curve)} L{p.px(1):.1f},{p.py(0):.1f} L{p.px(0):.1f},{p.py(0):.1f} Z" '
-               f'fill="{C["human"]}" fill-opacity="0.07"/>')
-    out.append(draw_path(p.path_d(curve), path_length(pts_px), C["human"], 0.05, DUR, grow=0.3, width=4))
+    out.extend([
+        f'<path d="{p.path_d(curve)} L{p.px(1):.1f},{p.py(0):.1f} L{p.px(0):.1f},{p.py(0):.1f} Z" '
+        f'fill="{C["human"]}" fill-opacity="0.07"/>',
+        draw_path(p.path_d(curve), path_length(pts_px), C["human"], 0.05, DUR, grow=0.3, width=4),
+    ])
     for pv, a, label in ((0.5, 0.4, "a fair coin: 1 bit"), (0.802, 0.55, "80% yes: still 0.72 bits")):
         hx, hy = p.pt(pv, binary_entropy(pv))
-        out.append(seg(hx, hy, hx, p.py(0), "#94a3b8", 1.5, dashed=True, a=a))
-        out.append(dot(hx, hy, p.fs(8), C["human"], a=a))
+        out.extend([
+            seg(hx, hy, hx, p.py(0), "#94a3b8", 1.5, dashed=True, a=a),
+            dot(hx, hy, p.fs(8), C["human"], a=a),
+        ])
         if not p.small:
             out.append(later(lt(hx - (14 if pv > 0.6 else 0), hy - 14, label, 13, "bold", INK,
                                 "end" if pv > 0.6 else "middle"), a))
     if not p.small:
-        out.append(t(p.px(0.02), p.py(0.06), "sure: 0 bits", 12, "bold", MUTED, "start"))
-        out.append(t(p.px(0.98), p.py(0.06), "sure: 0 bits", 12, "bold", MUTED, "end"))
+        out.extend([
+            t(p.px(0.02), p.py(0.06), "sure: 0 bits", 12, "bold", MUTED, "start"),
+            t(p.px(0.98), p.py(0.06), "sure: 0 bits", 12, "bold", MUTED, "end"),
+        ])
     return "\n".join(out)
 
 
-ROUTER_SHORT = {"Refund the double charge": "Refund double charge", "Password reset link fails": "Reset link fails",
-                "Charged for a parcel that never came": "Charged, parcel lost", "Locked out and charged twice":
-                "Locked out + charged", "Thanks for the help": "Thanks for the help"}
+# Short bar labels for lab 6's five router outputs, in the same order.
+ROUTER_SHORT = ["Refund double charge", "Reset link fails", "Charged, parcel lost", "Locked out + charged",
+                "Thanks for the help"]
 
 
 def entropy_side(x, y, w, h):
     out = [side_panel(x, y, w, h, "In an agent: is the router sure?", C["human"]),
            para(x + 22, y + 56, "Entropy of a 4-way router's probabilities. Above 1 bit, ask a person.", 40, 12, MUTED)]
     rows = []
-    for text, probs in lab06.ROUTER_OUTPUTS.items():
-        rows.append((ROUTER_SHORT.get(text, short(text, 22)), entropy(probs), entropy(probs) > 1.0))
-    out.append(hbars(x + 14, y + 112, w - 20, rows, 2.0, lambda unsure: C["human"] if unsure else C["data"],
-                     label_w=158, bar_h=24, gap=14, a0=0.62, step=0.05, fmt="{:.2f}", size=11, limit=1.0,
-                     limit_label="1 bit"))
-    out.append(para(x + 22, y + h - 76, "Cross-entropy, −log₂ p(true answer), is the loss every LLM is trained on: "
-                    "confident and wrong costs the most.", 40, 12, INK))
+    for label, probs in zip(ROUTER_SHORT, lab06.ROUTER_OUTPUTS.values()):
+        rows.append((label, entropy(probs), entropy(probs) > 1.0))
+    out.extend([
+        hbars(x + 14, y + 112, w - 20, rows, 2.0, lambda unsure: C["human"] if unsure else C["data"],
+              label_w=158, bar_h=24, gap=14, timing=(0.62, 0.05), fmt="{:.2f}", size=11, limit=(1.0, "1 bit")),
+        para(x + 22, y + h - 76, "Cross-entropy, −log₂ p(true answer), is the loss every LLM is trained on: "
+             "confident and wrong costs the most.", 40, 12, INK),
+    ])
     return "\n".join(out)
 
 
@@ -634,12 +682,14 @@ def draw_linreg(p):
     for x, y in zip(xs, ys):
         out.append(dot(*p.pt(x, y), p.fs(7), C["agent"]))
     if not p.small:
-        out.append(later(t(p.px(30), p.py(9.2), f"ŷ = {w * 1000:.1f} ms × tokens + {b:.2f} s", 15, "bold", C["data"],
-                           "start"), 0.2))
-        out.append(later(lt(p.px(30), p.py(8.4), "slope = time per token (TPOT) · intercept ≈ first token (TTFT)",
-                           12, "normal", MUTED, "start"), 0.25))
-        out.append(later(t(p.px(830), p.py(1.2), f"red = errors; MSE J = {reg.mse(xs, ys, w, b):.3f} s²", 13, "bold",
-                           C["guard"], "end"), 0.6))
+        out.extend([
+            later(t(p.px(30), p.py(9.2), f"ŷ = {w * 1000:.1f} ms × tokens + {b:.2f} s", 15, "bold", C["data"],
+                    "start"), 0.2),
+            later(lt(p.px(30), p.py(8.4), "slope = time per token (TPOT) · intercept ≈ first token (TTFT)",
+                    12, "normal", MUTED, "start"), 0.25),
+            later(t(p.px(830), p.py(1.2), f"red = errors; MSE J = {reg.mse(xs, ys, w, b):.3f} s²", 13, "bold",
+                    C["guard"], "end"), 0.6),
+        ])
     return "\n".join(out)
 
 
@@ -651,7 +701,7 @@ def linreg_side(x, y, w, h):
     out = [side_panel(x, y, w, h, "In an agent: budget time and tokens", C["data"]),
            para(x + 22, y + 56, "Score each candidate line by its mean squared error (lower is better):", 40, 12, MUTED)]
     out.append(hbars(x + 14, y + 104, w - 20, rows, 2.6, lambda good: C["data"] if good else "#f59e0b", label_w=110,
-                     bar_h=24, gap=12, a0=0.62, step=0.05, fmt="{:.3f}"))
+                     bar_h=24, gap=12, timing=(0.62, 0.05), fmt="{:.3f}"))
     cap = (12 - b) / wt
     out.append(para(x + 22, y + h - 108, f"Use it: a 12 s tool timeout fits about {cap:.0f} output tokens, so set "
                     "max_tokens below that with a margin. Predict cost per call the same way.", 40, 12, INK))
@@ -684,8 +734,10 @@ def draw_partial(p):
         g, _gb = reg.gradients(XS_K, YS_K, w0, B_FIXED)
         half = 2.2
         tan = [(w0 - half, j0 - g * half), (w0 + half, j0 + g * half)]
-        out.append(later(p.polyline(tan, C["guard"], 3), a))
-        out.append(dot(*p.pt(w0, j0), p.fs(8), C["guard"], a=a))
+        out.extend([
+            later(p.polyline(tan, C["guard"], 3), a),
+            dot(*p.pt(w0, j0), p.fs(8), C["guard"], a=a),
+        ])
         if not p.small:
             if g < -0.05:
                 lx, ly, anchor, hint = p.px(w0) + 18, p.py(j0) - 4, "start", "→ downhill: increase w"
@@ -693,8 +745,10 @@ def draw_partial(p):
                 lx, ly, anchor, hint = p.px(w0) - 18, p.py(j0) - 4, "end", "← downhill: decrease w"
             else:
                 lx, ly, anchor, hint = p.px(w0), p.py(j0) - 52, "middle", "flat: the bottom of this slice"
-            out.append(later(lt(lx, ly, minus(f"∂J/∂w = {g:+.2f}" if abs(g) >= 0.005 else "∂J/∂w = 0.00"), 15, "bold", C["guard"], anchor), a + 0.02))
-            out.append(later(lt(lx, ly + 20, hint, 12, "normal", INK, anchor), a + 0.04))
+            out.extend([
+                later(lt(lx, ly, minus(f"∂J/∂w = {g:+.2f}" if abs(g) >= 0.005 else "∂J/∂w = 0.00"), 15, "bold", C["guard"], anchor), a + 0.02),
+                later(lt(lx, ly + 20, hint, 12, "normal", INK, anchor), a + 0.04),
+            ])
     return "\n".join(out)
 
 
@@ -772,9 +826,11 @@ def draw_descent(p):
     out.append(f'<path d="M{mx - 8},{my - 8} L{mx + 8},{my + 8} M{mx - 8},{my + 8} L{mx + 8},{my - 8}" '
                f'stroke="{INK}" stroke-width="3"/>')
     if not p.small:
-        out.append(lt(p.px(0) + 12, p.py(0) - 12, "start: w = 0, b = 0", 13, "bold", INK, "start"))
-        out.append(lt(mx - 12, my + 30, f"minimum ({w0:.1f}, {b0:.2f})", 13, "bold", INK, "end"))
-        out.append(lt(p.px(13.8), p.py(6.6), f"η = 0.5, {STEPS} steps", 13, "bold", C["obs"], "end"))
+        out.extend([
+            lt(p.px(0) + 12, p.py(0) - 12, "start: w = 0, b = 0", 13, "bold", INK, "start"),
+            lt(mx - 12, my + 30, f"minimum ({w0:.1f}, {b0:.2f})", 13, "bold", INK, "end"),
+            lt(p.px(13.8), p.py(6.6), f"η = 0.5, {STEPS} steps", 13, "bold", C["obs"], "end"),
+        ])
     return "\n".join(out)
 
 
@@ -784,8 +840,10 @@ def descent_side(x, y, w, h):
     p = Panel(x + 56, y + 96, w - 80, 190, (0, 60), (-2, 2), small=False)
     out.append(f'<rect x="{p.x}" y="{p.y}" width="{p.w}" height="{p.h}" fill="#ffffff" stroke="{GRID}"/>')
     for v in (-2, -1, 0, 1, 2):
-        out.append(t(p.x - 6, p.py(v) + 4, f"{10 ** v:g}", 10, "normal", GREY, "end"))
-        out.append(f'<line x1="{p.x}" y1="{p.py(v):.1f}" x2="{p.x + p.w}" y2="{p.py(v):.1f}" stroke="{GRID}"/>')
+        out.extend([
+            t(p.x - 6, p.py(v) + 4, f"{10 ** v:g}", 10, "normal", GREY, "end"),
+            f'<line x1="{p.x}" y1="{p.py(v):.1f}" x2="{p.x + p.w}" y2="{p.py(v):.1f}" stroke="{GRID}"/>',
+        ])
     styles = ((0.01, "#cbd5e1", "0.01 crawls"), (0.1, "#94a3b8", "0.1 slow"), (0.5, C["data"], "0.5 good"),
               (0.9, C["guard"], "0.9 diverges"))
     for i, (lr, color, label) in enumerate(styles):
@@ -793,9 +851,11 @@ def descent_side(x, y, w, h):
         pts = [(k, max(-2.0, min(2.0, math.log10(max(j, 1e-9))))) for k, j in enumerate(losses)]
         pts = pts[: next((k + 1 for k, (_s, v) in enumerate(pts) if v >= 2.0), len(pts))]
         ppx = [p.pt(*q) for q in pts]
-        out.append(draw_path(p.path_d(pts), path_length(ppx), color, 0.1 + i * 0.12, DUR, grow=0.3, width=3))
-        out.append(later(t(x + 22 + (i % 2) * 150, y + 320 + (i // 2) * 22, f"— η = {label}", 12, "bold", color,
-                           "start"), 0.1 + i * 0.12))
+        out.extend([
+            draw_path(p.path_d(pts), path_length(ppx), color, 0.1 + i * 0.12, DUR, grow=0.3, width=3),
+            later(t(x + 22 + (i % 2) * 150, y + 320 + (i // 2) * 22, f"— η = {label}", 12, "bold", color,
+                    "start"), 0.1 + i * 0.12),
+        ])
     out.append(para(x + 22, y + h - 30, "Same loop trains LLMs: loss, gradient, step.", 44, 12, INK))
     return "\n".join(out)
 
@@ -836,17 +896,21 @@ def poster():
         r, c = divmod(i, 3)
         x, y = left + c * (cw + gap), top + r * (ch + gap)
         color = IDEA_COLOR[i]
-        body.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="14" fill="#ffffff" stroke="{GRID}" '
-                    f'stroke-width="1.5"/>')
-        body.append(f'<circle cx="{x + 26}" cy="{y + 28}" r="14" fill="{color}"/>')
-        body.append(t(x + 26, y + 33, str(i + 1), 14, "bold", "#ffffff"))
-        body.append(t(x + 48, y + 34, name, 18, "bold", INK, "start"))
-        body.append(t(x + cw / 2, y + 62, formula, 15, "normal", MUTED))
+        body.extend([
+            f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="14" fill="#ffffff" stroke="{GRID}" '
+            f'stroke-width="1.5"/>',
+            f'<circle cx="{x + 26}" cy="{y + 28}" r="14" fill="{color}"/>',
+            t(x + 26, y + 33, str(i + 1), 14, "bold", "#ffffff"),
+            t(x + 48, y + 34, name, 18, "bold", INK, "start"),
+            t(x + cw / 2, y + 62, formula, 15, "normal", MUTED),
+        ])
         panel = Panel(x + 24, y + 78, cw - 48, ch - 136, (0, 1), (0, 1), small=True)
-        body.append(TILE[i](panel))
-        body.append(f'<rect x="{x + 12}" y="{y + ch - 46}" width="{cw - 24}" height="34" rx="8" fill="{color}" '
-                    f'fill-opacity="0.10"/>')
-        body.append(t(x + cw / 2, y + ch - 24, use, 13, "bold", color))
+        body.extend([
+            TILE[i](panel),
+            f'<rect x="{x + 12}" y="{y + ch - 46}" width="{cw - 24}" height="34" rx="8" fill="{color}" '
+            f'fill-opacity="0.10"/>',
+            t(x + cw / 2, y + ch - 24, use, 13, "bold", color),
+        ])
     body.append(t(w / 2, h - 18, "Lessons: ml-foundations/lessons · Labs: ml-foundations/labs · "
                   "Regenerate: python3 ml-foundations/tools/gen_visuals.py", 13, "normal", GREY))
     return svg_doc(w, h, "\n".join(body), "The maths behind machine learning: nine ideas and where agents use them")

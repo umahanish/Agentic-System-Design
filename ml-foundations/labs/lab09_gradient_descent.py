@@ -24,7 +24,7 @@ def main(argv=None):
     shown = [0, 1, 2, 3, 4, 5, 10, 25, 50, 100, a.steps]
     table([{"step": s, "w": path[s][0], "b": path[s][1], "J": path[s][2]} for s in shown if s < len(path)],
           ["step", "w", "b", "J"])
-    w, b, j = path[-1]
+    w, b, _ = path[-1]
     print(f"After {a.steps} steps: w = {w:.3f}, b = {b:.3f}. Exact answer (lab 7): w = {best_w:.3f}, b = {best_b:.3f}.")
 
     title("Step 2: the loss curve")
