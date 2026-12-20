@@ -11,6 +11,7 @@ Runs, with no API key and no cost:
   6. The LLM-to-graph lesson's own run_all_checks.py
   7. The Problem to Production playbook's own run_all_checks.py
   8. The interview preparation part's own run_all_checks.py
+  9. The Machine Learning Foundations module's own run_all_checks.py
 
 A check whose Python packages are missing is reported as SKIP with the install
 command. Set REQUIRE_ALL=1 (as CI does) to count a skip as a failure.
@@ -75,6 +76,7 @@ def main() -> int:
     run("LLM-to-graph lesson checks", [py, "-m", "run_all_checks"], ROOT / "llm-to-graph")
     run("Problem to Production playbook checks", [py, CHECKS], ROOT / "problem-to-production")
     run("Interview preparation checks", [py, CHECKS], ROOT / "interview-prep")
+    run("Machine Learning Foundations checks", [py, CHECKS], ROOT / "ml-foundations")
     run("Beyond Prompt Engineering unit tests", [py, "-m", "unittest", "discover", "-s", "tests"],
         ROOT / "beyond-prompt-engineering" / "code")
     run("Starter code unit tests", [py, "-m", "unittest", "discover", "tests"], ROOT / "implementations")

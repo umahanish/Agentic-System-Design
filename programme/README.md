@@ -29,6 +29,13 @@ practitioner to advanced), teaches when to use a prompt, an agent, a loop or a g
 It fits after Beyond Prompt Engineering stage 3 or before Agentic System Design, and has its own
 [trainer guide](../llm-to-graph/trainer-guide.md) and 12-question [quiz](../llm-to-graph/quiz.md).
 
+A foundation module, [Machine Learning Foundations](../ml-foundations/README.md) (one day or three
+2.5-hour sessions, foundation to practitioner), teaches the nine formulas behind retrieval, routing,
+guardrail alarms, escalation and model training, each tied to where it appears in an agent, with ten
+offline labs. Take it before Inference Engineering or alongside Beyond Prompt Engineering stages 1 to 3.
+It has its own [trainer guide](../ml-foundations/trainer-guide.md), 30-question [quiz](../ml-foundations/quiz.md)
+and [learning objectives](../ml-foundations/README.md#learning-objectives).
+
 A capstone playbook, [Problem to Production](../problem-to-production/README.md) (eight sessions of
 about 3 hours plus a capstone, advanced), takes one agent from problem statement to go-live and ties the
 four courses together. Take it after Agentic System Design, or alongside it. It has its own

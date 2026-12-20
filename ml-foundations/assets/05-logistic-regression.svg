@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="5. Logistic regression: p = 1 / (1 + e⁻ᶻ),  z = wx + b">
+<title>5. Logistic regression: p = 1 / (1 + e⁻ᶻ),  z = wx + b</title>
+<rect x="0" y="0" width="960" height="560" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<defs></defs>
+<circle cx="52" cy="44" r="18" fill="#2563eb"/>
+<text x="52" y="50" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle" >5</text>
+<text x="80" y="51" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="start" >Logistic regression</text>
+<text x="920" y="51" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#475569" text-anchor="end" >p = 1 / (1 + e⁻ᶻ),  z = wx + b</text>
+<rect x="249.2" y="100" width="290.8" height="370" fill="#db2777" fill-opacity="0.06"/>
+<rect x="90" y="100" width="450" height="370" fill="#ffffff" stroke="#e2e8f0"/>
+<line x1="115.0" y1="100" x2="115.0" y2="470" stroke="#e2e8f0"/>
+<text x="115.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >0</text>
+<line x1="165.0" y1="100" x2="165.0" y2="470" stroke="#e2e8f0"/>
+<text x="165.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >1</text>
+<line x1="215.0" y1="100" x2="215.0" y2="470" stroke="#e2e8f0"/>
+<text x="215.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >2</text>
+<line x1="265.0" y1="100" x2="265.0" y2="470" stroke="#e2e8f0"/>
+<text x="265.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >3</text>
+<line x1="315.0" y1="100" x2="315.0" y2="470" stroke="#e2e8f0"/>
+<text x="315.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >4</text>
+<line x1="365.0" y1="100" x2="365.0" y2="470" stroke="#e2e8f0"/>
+<text x="365.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >5</text>
+<line x1="415.0" y1="100" x2="415.0" y2="470" stroke="#e2e8f0"/>
+<text x="415.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >6</text>
+<line x1="465.0" y1="100" x2="465.0" y2="470" stroke="#e2e8f0"/>
+<text x="465.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >7</text>
+<line x1="515.0" y1="100" x2="515.0" y2="470" stroke="#e2e8f0"/>
+<text x="515.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >8</text>
+<line x1="90" y1="434.2" x2="540" y2="434.2" stroke="#e2e8f0"/>
+<text x="82" y="438.19354838709677" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >0</text>
+<line x1="90" y1="359.6" x2="540" y2="359.6" stroke="#e2e8f0"/>
+<text x="82" y="363.5967741935484" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >0.25</text>
+<line x1="90" y1="285.0" x2="540" y2="285.0" stroke="#e2e8f0"/>
+<text x="82" y="289.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >0.5</text>
+<line x1="90" y1="210.4" x2="540" y2="210.4" stroke="#e2e8f0"/>
+<text x="82" y="214.4032258064517" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >0.75</text>
+<line x1="90" y1="135.8" x2="540" y2="135.8" stroke="#e2e8f0"/>
+<text x="82" y="139.80645161290323" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >1</text>
+<text x="315.0" y="508" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" >earlier contacts by the customer</text>
+<text x="46" y="285.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" transform="rotate(-90 46 285.0)">p(needs a person)</text>
+<rect x="90" y="100" width="159.2" height="370" fill="#2563eb" fill-opacity="0.05"/>
+<path d="M90.0,425.6 L95.0,424.6 L100.0,423.5 L105.0,422.3 L110.0,421.0 L115.0,419.5 L120.0,417.9 L125.0,416.1 L130.0,414.2 L135.0,412.0 L140.0,409.6 L145.0,407.0 L150.0,404.2 L155.0,401.0 L160.0,397.7 L165.0,394.0 L170.0,390.0 L175.0,385.6 L180.0,381.0 L185.0,376.0 L190.0,370.6 L195.0,364.9 L200.0,358.9 L205.0,352.5 L210.0,345.8 L215.0,338.8 L220.0,331.5 L225.0,323.9 L230.0,316.1 L235.0,308.2 L240.0,300.1 L245.0,291.9 L250.0,283.7 L255.0,275.4 L260.0,267.3 L265.0,259.2 L270.0,251.3 L275.0,243.6 L280.0,236.1 L285.0,228.9 L290.0,222.0 L295.0,215.4 L300.0,209.1 L305.0,203.2 L310.0,197.6 L315.0,192.3 L320.0,187.5 L325.0,182.9 L330.0,178.7 L335.0,174.8 L340.0,171.2 L345.0,167.9 L350.0,164.9 L355.0,162.1 L360.0,159.6 L365.0,157.3 L370.0,155.2 L375.0,153.3 L380.0,151.5 L385.0,150.0 L390.0,148.6 L395.0,147.3 L400.0,146.1 L405.0,145.1 L410.0,144.1 L415.0,143.3 L420.0,142.5 L425.0,141.8 L430.0,141.2 L435.0,140.7 L440.0,140.2 L445.0,139.7 L450.0,139.3 L455.0,138.9 L460.0,138.6 L465.0,138.3 L470.0,138.1 L475.0,137.8 L480.0,137.6 L485.0,137.4 L490.0,137.3 L495.0,137.1 L500.0,137.0 L505.0,136.9 L510.0,136.7 L515.0,136.6 L520.0,136.6 L525.0,136.5 L530.0,136.4 L535.0,136.3 L540.0,136.3" fill="none" stroke="#2563eb" stroke-width="4" stroke-dasharray="573.4" stroke-dashoffset="573.4"><animate attributeName="stroke-dashoffset" values="573.4;573.4;0;0;573.4" keyTimes="0;0.100;0.400;0.940;1" dur="10s" repeatCount="indefinite"/></path>
+<line x1="90.0" y1="285.0" x2="540.0" y2="285.0" stroke="#db2777" stroke-width="2" stroke-dasharray="5 4"></line>
+<line x1="249.2" y1="100.0" x2="249.2" y2="470.0" stroke="#db2777" stroke-width="2" stroke-dasharray="5 4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.450;0.480;0.940;1" dur="10s" repeatCount="indefinite"/></line>
+<circle cx="115.0" cy="434.2" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="115.0" cy="423.8" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="115.0" cy="413.3" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="115.0" cy="402.9" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="165.0" cy="434.2" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="165.0" cy="423.8" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="165.0" cy="413.3" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="165.0" cy="135.8" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="215.0" cy="434.2" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="215.0" cy="423.8" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="215.0" cy="135.8" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="215.0" cy="413.3" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="265.0" cy="135.8" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="265.0" cy="434.2" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="265.0" cy="146.3" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="315.0" cy="135.8" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="315.0" cy="146.3" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="315.0" cy="434.2" r="7" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="365.0" cy="135.8" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="365.0" cy="146.3" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="415.0" cy="135.8" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="415.0" cy="146.3" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="465.0" cy="135.8" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="515.0" cy="135.8" r="7" fill="#db2777" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle r="8" fill="#0f172a" stroke="#ffffff" stroke-width="2"><animateMotion dur="10s" repeatCount="indefinite" values="90.0,425.6;90.0,425.6;105.0,422.3;120.0,417.9;135.0,412.0;150.0,404.2;165.0,394.0;180.0,381.0;195.0,364.9;210.0,345.8;225.0,323.9;240.0,300.1;255.0,275.4;270.0,251.3;285.0,228.9;300.0,209.1;315.0,192.3;330.0,178.7;345.0,167.9;360.0,159.6;375.0,153.3;390.0,148.6;405.0,145.1;420.0,142.5;435.0,140.7;450.0,139.3;465.0,138.3;480.0,137.6;495.0,137.1;510.0,136.7;525.0,136.5;540.0,136.3;540.0,136.3" keyTimes="0;0.100;0.127;0.153;0.180;0.207;0.233;0.260;0.287;0.313;0.340;0.367;0.393;0.420;0.447;0.473;0.500;0.527;0.553;0.580;0.607;0.633;0.660;0.687;0.713;0.740;0.767;0.793;0.820;0.847;0.873;0.900;1"/></circle>
+<text x="125.0" y="277.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#db2777" text-anchor="start" >threshold 0.5</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.500;0.530;0.940;1" dur="10s" repeatCount="indefinite"/><text x="241.18428077508764" y="122" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="end" >agent keeps it</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.500;0.530;0.940;1" dur="10s" repeatCount="indefinite"/><text x="257.18428077508764" y="122" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#db2777" text-anchor="start" >send to a person</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.500;0.530;0.940;1" dur="10s" repeatCount="indefinite"/><text x="257.18428077508764" y="308.8709677419355" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">z = 0 at x = 2.7</text><text x="257.18428077508764" y="308.8709677419355" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#db2777" text-anchor="start" >z = 0 at x = 2.7</text></g>
+<text x="535.0" y="380.48387096774195" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="end" >z = 1.10x − 2.96</text>
+<text x="535.0" y="410.3225806451613" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="end" >p = 1 / (1 + e⁻ᶻ)</text>
+<rect x="590" y="96" width="330" height="400" rx="14" fill="#f8fafc" stroke="#e2e8f0"/><rect x="590" y="96" width="6" height="400" rx="3" fill="#2563eb"/><text x="612" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="start" >In an agent: when to hand over</text>
+<text x="612" y="152.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >The threshold is a business choice.</text>
+<text x="612" y="168.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >Lower it and fewer upset customers slip</text>
+<text x="612" y="184.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >past, but people handle more tickets.</text>
+<text x="620" y="232" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#475569" text-anchor="start" >threshold</text>
+<text x="700" y="232" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#475569" text-anchor="start" >to a person</text>
+<text x="780" y="232" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#475569" text-anchor="start" >precision</text>
+<text x="852" y="232" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#475569" text-anchor="start" >recall</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.550;0.580;0.940;1" dur="10s" repeatCount="indefinite"/><rect x="608" y="242" width="294" height="28" rx="6" fill="#ffffff" fill-opacity="0.08" stroke="#e2e8f0"/><text x="620" y="262" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start" >0.3</text><text x="700" y="262" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >16 of 24</text><text x="780" y="262" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >69%</text><text x="852" y="262" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >92%</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.600;0.630;0.940;1" dur="10s" repeatCount="indefinite"/><rect x="608" y="276" width="294" height="28" rx="6" fill="#2563eb" fill-opacity="0.08" stroke="#e2e8f0"/><text x="620" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start" >0.5</text><text x="700" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >12 of 24</text><text x="780" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >83%</text><text x="852" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >83%</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.650;0.680;0.940;1" dur="10s" repeatCount="indefinite"/><rect x="608" y="310" width="294" height="28" rx="6" fill="#ffffff" fill-opacity="0.08" stroke="#e2e8f0"/><text x="620" y="330" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start" >0.7</text><text x="700" y="330" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >9 of 24</text><text x="780" y="330" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >89%</text><text x="852" y="330" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >67%</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.700;0.730;0.940;1" dur="10s" repeatCount="indefinite"/><rect x="608" y="344" width="294" height="28" rx="6" fill="#ffffff" fill-opacity="0.08" stroke="#e2e8f0"/><text x="620" y="364" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f172a" text-anchor="start" >0.9</text><text x="700" y="364" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >6 of 24</text><text x="780" y="364" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >100%</text><text x="852" y="364" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >50%</text></g>
+<text x="612" y="434.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >Log p for every decision, so you can</text>
+<text x="612" y="450.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >move the threshold later and see what</text>
+<text x="612" y="466.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >would have changed.</text>
+<text x="480.0" y="544" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" >A straight line z = wx + b, squashed into a probability between 0 and 1. Trained on 24 past tickets.</text>
+</svg>
