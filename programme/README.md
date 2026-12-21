@@ -36,6 +36,14 @@ offline labs. Take it before Inference Engineering or alongside Beyond Prompt En
 It has its own [trainer guide](../ml-foundations/trainer-guide.md), 30-question [quiz](../ml-foundations/quiz.md)
 and [learning objectives](../ml-foundations/README.md#learning-objectives).
 
+An advanced module, [Self-Improving Agents](../self-improving-agents/README.md) (one day or three
+2.5-hour sessions, practitioner), turns the ideas of Stanford's CS329A course into practice: repeated
+sampling, choosing and checking answers, repair loops, planning as search, self-improvement loops and
+reward hacking, agent memory, and evaluating long tasks, with nine offline labs. Take it after Agent
+Harness Engineering, alongside Inference Engineering. It has its own
+[trainer guide](../self-improving-agents/trainer-guide.md), 24-question [quiz](../self-improving-agents/quiz.md)
+and [learning objectives](../self-improving-agents/README.md#learning-objectives).
+
 A capstone playbook, [Problem to Production](../problem-to-production/README.md) (eight sessions of
 about 3 hours plus a capstone, advanced), takes one agent from problem statement to go-live and ties the
 four courses together. Take it after Agentic System Design, or alongside it. It has its own
