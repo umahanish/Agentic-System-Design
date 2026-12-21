@@ -50,6 +50,12 @@ Every picture in this module in one place, with a text equivalent for slides and
 
 **In words:** Chance that every step of a task succeeds against the number of steps, for 99%, 95% and 90% per step; side bars show 50% time horizons of 31 and 88 minutes for two invented agents.
 
+## Poster: eight ideas, one picture each
+
+![Self-improving agents: eight ideas, one picture each](assets/self-improving-poster.svg)
+
+**In words:** a one-page summary with a small version of each lesson's picture: the coverage curves, the vote against the checked pick on T7, the belief after each check, repair against blind retries, the plan tree with the greedy and beam paths, the judge and human scores parting ways, the context and archive, and compounding per-step reliability.
+
 ## How an agent improves itself at run time
 
 ![How an agent improves itself at run time](assets/self-improving-loop.svg)

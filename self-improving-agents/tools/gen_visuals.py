@@ -26,8 +26,8 @@ OUT_DIR = os.path.join(MODULE, "assets")
 LABS = os.path.join(MODULE, "labs")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from gen_visuals import C, story_flow, t  # noqa: E402
-from gen_course_visuals import GREY, INK, MUTED, appear  # noqa: E402
+from gen_visuals import C, story_flow, svg_doc, t  # noqa: E402
+from gen_course_visuals import GREY, INK, MUTED, appear, arrow_defs  # noqa: E402
 
 # The chart helpers (Panel, hbars, picture, ...) are shared with the Machine Learning Foundations module,
 # so both modules' pictures look the same. Load them by path, under their own name.
@@ -419,6 +419,138 @@ def loop_map():
                       LOOP, per_row=5, seconds_per_stage=2.6)
 
 
+# ---------------------------------------------------------------------------
+# The one-page poster: a small version of each lesson's picture
+# ---------------------------------------------------------------------------
+
+def tile_panel(p, xr, yr):
+    return Panel(p.x, p.y, p.w, p.h, xr, yr, small=True)
+
+
+def tile_coverage(p):
+    q = tile_panel(p, (0, 6), (0, 1.05))
+    out = [q.axes(range(7), [0, 0.5, 1])]
+    for i, (pr, color) in enumerate(P_SHOWN):
+        out.append(grow_line(q, [(j / 4, sampling.coverage(pr, 2 ** (j / 4))) for j in range(25)], color, 0.05 + i * 0.1))
+    return "\n".join(out)
+
+
+def tile_selection(p):
+    t7 = next(tk for tk in TASKS if tk["id"] == "T7")
+    r = select.selection_rates(t7, 64, VERIFIERS[UNIT_TESTS], trials=150)
+    rows = [("some attempt right", r["coverage"], "coverage"), ("majority vote", r["vote"], "vote"),
+            ("vote among passing", r["check"], "check")]
+    colors = {"coverage": NEUTRAL, "vote": C["guard"], "check": C["data"]}
+    return (t(p.x, p.y + 10, "T7, 64 attempts", 12, "bold", INK, "start")
+            + hbars(p.x - 6, p.y + 26, p.w + 6, rows, 1.0, lambda k: colors[k], label_w=136, bar_h=22, gap=14,
+                    timing=(0.1, 0.1), fmt="{:.0%}", size=12))
+
+
+def tile_verifiers(p):
+    return hbars(p.x - 6, p.y, p.w + 6, belief_walk(), 1.0, result_color, label_w=136, bar_h=18, gap=7,
+                 timing=(0.1, 0.08), fmt="{:.0%}", size=11)
+
+
+def tile_feedback(p):
+    q = tile_panel(p, (0, 6), (0, 1.05))
+    return "\n".join([q.axes(range(7), [0, 0.5, 1]),
+                      grow_line(q, [(r, repair.success_after(0.25, 0.25, r)) for r in range(7)], NEUTRAL, 0.05),
+                      grow_line(q, [(r, repair.success_after(0.25, 0.35, r)) for r in range(7)], C["agent"], 0.25)])
+
+
+def tile_search(p):
+    pos, n = tree_layout()
+    depth = max(d for _, d in pos.values())
+    xy = {k: (p.x + (v[0] + 0.5) * p.w / n, p.y + 8 + v[1] * (p.h - 16) / depth) for k, v in pos.items()}
+    greedy, _ = search.greedy(TREE, "start")
+    beam, _ = search.beam(TREE, "start", 2, REWARD)
+    out = [seg(*xy[a], *xy[c], "#cbd5e1", 2) for a, kids in TREE.items() for c, _ in kids]
+    for path, color, a in ((greedy, C["guard"], 0.1), (beam, C["data"], 0.4)):
+        out.extend(seg(*xy[u], *xy[v], color, 4, a=a) for u, v in zip(path, path[1:]))
+    out.extend(dot(x, y, 6, node_color(k, greedy[-1], beam[-1])) for k, (x, y) in xy.items())
+    return "\n".join(out)
+
+
+def tile_improve(p):
+    hist = evolve.evolve(GENOME_START, evolve.lazy_judge)
+    q = tile_panel(p, (1, len(hist)), (-1, 8))
+    return "\n".join([q.axes(range(1, len(hist) + 1), range(0, 9, 4)),
+                      grow_line(q, [(i + 1, evolve.lazy_judge(g)) for i, g in enumerate(hist)], C["router"], 0.05),
+                      grow_line(q, [(i + 1, evolve.true_quality(g)) for i, g in enumerate(hist)], C["human"], 0.3)])
+
+
+def tile_memory(p):
+    history = CHAT[:-1]
+    _, archived = memory.fit(history, 60)
+    found = memory.recall(archived, CHAT[-1][1])
+    bw, bh = p.w / 2 - 12, (p.h - 22) / len(history)
+    out = [t(p.x, p.y + 10, "working context", 11, "bold", C["agent"], "start"),
+           t(p.x + bw + 24, p.y + 10, "archive", 11, "bold", GREY, "start")]
+    p = Panel(p.x, p.y + 20, p.w, p.h - 20, (0, 1), (0, 1), small=True)
+    for i, msg in enumerate(history):
+        y = p.y + i * bh
+        color = ROLE_COLOR[msg[0]]
+        if msg in archived:
+            j = archived.index(msg)
+            a = 0.15 + j * 0.05
+            hl = C["data"] if msg in found else color
+            out.append(f'<g>{appear(0.0, DUR, a)}<rect x="{p.x}" y="{y:.1f}" width="{bw:.1f}" height="{bh - 3:.1f}" '
+                       f'rx="3" fill="{color}" fill-opacity="0.25"/></g>')
+            out.append(later(f'<rect x="{p.x + bw + 24:.1f}" y="{p.y + j * bh:.1f}" width="{bw:.1f}" '
+                             f'height="{bh - 3:.1f}" rx="3" fill="{hl}" fill-opacity="0.35"/>', a))
+        else:
+            out.append(f'<rect x="{p.x}" y="{y:.1f}" width="{bw:.1f}" height="{bh - 3:.1f}" rx="3" '
+                       f'fill="{color}" fill-opacity="0.25"/>')
+    return "\n".join(out)
+
+
+def tile_horizon(p):
+    q = tile_panel(p, (0, 100), (0, 1.05))
+    out = [q.axes(range(0, 101, 25), [0, 0.5, 1])]
+    for i, (ps, color) in enumerate(((0.99, C["data"]), (0.95, C["tool"]), (0.90, C["guard"]))):
+        out.append(grow_line(q, [(n, horizon.chain_success(ps, n)) for n in range(0, 101, 2)], color, 0.05 + i * 0.1))
+    return "\n".join(out)
+
+
+POSTER = [
+    ("Repeated sampling", "1 − (1 − p)^k", "Retries and parallel attempts", tile_coverage),
+    ("Choosing the answer", "vote among passing", "A strict check beats the vote", tile_selection),
+    ("Weak verifiers", "log-odds += log(TPR/FPR)", "Weigh each check; check steps", tile_verifiers),
+    ("Learning from feedback", "1 − (1 − p₀)(1 − q)^r", "Repair with the error, then stop", tile_feedback),
+    ("Planning as search", "keep the best w plans", "Search plans, let a check pick", tile_search),
+    ("Self-improvement loops", "generate → evaluate → keep", "Guard against reward hacking", tile_improve),
+    ("Memory for agents", "context ≤ budget", "Pin, page out, recall", tile_memory),
+    ("Long-horizon tasks", "P(all n steps) = pⁿ", "Grade whole tasks", tile_horizon),
+]
+
+
+def poster():
+    cw, ch, gap, top, left = 330, 300, 18, 96, 30
+    w = left * 2 + cw * 4 + gap * 3
+    h = top + ch * 2 + gap + 50
+    body = [arrow_defs(),
+            t(w / 2, 46, "Self-improving agents: how an agent gets better answers while it runs", 26, "bold"),
+            t(w / 2, 76, "Eight ideas from Stanford CS329A, one picture each. Every chart is computed by the lab code.",
+              15, "normal", MUTED)]
+    for i, (name, formula, use, draw) in enumerate(POSTER):
+        r, c = divmod(i, 4)
+        x, y = left + c * (cw + gap), top + r * (ch + gap)
+        color = IDEA_COLOR[i]
+        body.extend([
+            f'<rect x="{x}" y="{y}" width="{cw}" height="{ch}" rx="14" fill="#ffffff" stroke="{GRID}" stroke-width="1.5"/>',
+            f'<circle cx="{x + 26}" cy="{y + 28}" r="14" fill="{color}"/>',
+            t(x + 26, y + 33, str(i + 1), 14, "bold", "#ffffff"),
+            t(x + 48, y + 34, name, 17, "bold", INK, "start"),
+            t(x + cw / 2, y + 60, formula, 14, "normal", MUTED),
+            draw(Panel(x + 22, y + 76, cw - 44, ch - 132, (0, 1), (0, 1), small=True)),
+            f'<rect x="{x + 12}" y="{y + ch - 44}" width="{cw - 24}" height="32" rx="8" fill="{color}" fill-opacity="0.10"/>',
+            t(x + cw / 2, y + ch - 23, use, 13, "bold", color),
+        ])
+    body.append(t(w / 2, h - 18, "Lessons: self-improving-agents/lessons · Labs: self-improving-agents/labs · "
+                  "Regenerate: python3 self-improving-agents/tools/gen_visuals.py", 13, "normal", GREY))
+    return svg_doc(w, h, "\n".join(body), "Self-improving agents: eight ideas, one picture each")
+
+
 PICTURES = {
     "01-repeated-sampling.svg": coverage_picture,
     "02-choosing-the-answer.svg": selection_picture,
@@ -429,6 +561,7 @@ PICTURES = {
     "07-agent-memory.svg": memory_picture,
     "08-long-horizon.svg": horizon_picture,
     "self-improving-loop.svg": loop_map,
+    "self-improving-poster.svg": poster,
 }
 
 
