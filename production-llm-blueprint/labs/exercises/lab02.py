@@ -23,6 +23,14 @@ def summary(plan: dict) -> dict:
     raise NotImplementedError("TODO: write summary()")
 
 
+# The prod-only setting rules: (rule name, key in `after`, the value that breaks the rule).
+PROD_SETTINGS = (
+    ("public-access", "public_network_access_enabled", True),
+    ("deletion-protection-off", "deletion_protection", False),
+    ("force-destroy", "force_destroy", True),
+)
+
+
 def _values(value):
     """Every leaf value inside nested dicts and lists."""
     raise NotImplementedError("TODO: write _values()")

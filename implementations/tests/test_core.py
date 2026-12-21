@@ -150,5 +150,6 @@ class ProviderTests(unittest.TestCase):
         from agentcore.llm import make_client
         settings = Settings()
         settings.llm_provider = "somewhere-else"
+        sdk = self.FakeSDK()
         with self.assertRaises(ValueError):
-            make_client(settings, self.FakeSDK())
+            make_client(settings, sdk)

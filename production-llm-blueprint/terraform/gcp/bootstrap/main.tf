@@ -116,11 +116,34 @@ resource "google_project_iam_member" "plan_viewer" {
   member  = "serviceAccount:${google_service_account.github["plan"].email}"
 }
 
-# Owner keeps the class simple. In a real company, grant only the roles the main root needs.
-resource "google_project_iam_member" "apply_owner" {
-  project = var.project_id
-  role    = "roles/owner"
-  member  = "serviceAccount:${google_service_account.github["apply"].email}"
+# The apply identity gets only the roles the main root (terraform/gcp) needs, not Owner.
+# Add a role here when you add a resource type there. The budget is the exception: it lives on the
+# billing account, so a billing admin grants roles/billing.costsManager there (or set billing_account = "").
+# What each role covers: Artifact Registry, Cloud KMS, VPC with router and NAT, the firewall rules a
+# private GKE cluster needs, GKE, the node and workload service accounts (and running node pools as one),
+# the Model Armor template, project-level role bindings, Secret Manager, turning on APIs, and the bucket.
+locals {
+  apply_roles = toset([
+    "roles/artifactregistry.admin",
+    "roles/cloudkms.admin",
+    "roles/compute.networkAdmin",
+    "roles/compute.securityAdmin",
+    "roles/container.admin",
+    "roles/iam.serviceAccountAdmin",
+    "roles/iam.serviceAccountUser",
+    "roles/modelarmor.admin",
+    "roles/resourcemanager.projectIamAdmin",
+    "roles/secretmanager.admin",
+    "roles/serviceusage.serviceUsageAdmin",
+    "roles/storage.admin",
+  ])
+}
+
+resource "google_project_iam_member" "apply" {
+  for_each = local.apply_roles
+  project  = var.project_id
+  role     = each.value
+  member   = "serviceAccount:${google_service_account.github["apply"].email}"
 }
 
 output "state_bucket" {

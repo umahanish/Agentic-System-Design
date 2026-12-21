@@ -52,6 +52,8 @@ def with_claims(**changes):
 ISS, AUD = F.CUSTOMER["iss"], "agent-api"
 
 # lab -> [(function, args, expected, fix)]. Numbers match to 6 significant figures; tuples and lists item by item.
+AGENT_ID = "cluster.local/ns/agent-banking/sa/agent"  # the agent's SPIFFE id without spiffe://
+
 CASES = {
     "lab01": [
         ("monthly_cost", ([("gpu node", 1.0, 2, 730)],), 1460.0, "Add up rate x count x hours for every item."),
@@ -111,7 +113,7 @@ CASES = {
          "Deny by default: an action that is not in the policy is never allowed."),
     ],
     "lab04": [
-        ("principal", (F.AGENT,), "cluster.local/ns/agent-banking/sa/agent", "Drop the spiffe:// prefix."),
+        ("principal", (F.AGENT,), AGENT_ID, "Drop the spiffe:// prefix."),
         ("principal", ("spiffe://cluster.local/ns/x",), None, "Too few parts: not a workload identity."),
         ("principal", ("cluster.local/ns/a/sa/b",), None, "No spiffe:// prefix: not a SPIFFE id."),
         ("allowed", (F.CALLS[0], F.MESH_POLICY), True, "mTLS, valid identity, listed for that namespace and port."),
@@ -119,11 +121,11 @@ CASES = {
         ("allowed", (F.CALLS[2], F.MESH_POLICY), False, "A debug pod is not on the list: default deny."),
         ("audit", (F.CALLS, F.MESH_POLICY), (2, [1, 2, 4]), "Count the allowed calls; list the indexes of the rest."),
         ("least_privilege", ([F.CALLS[0], F.CALLS[1]],),
-         [{"dest_ns": "model-serving", "port": 8000, "principals": ["cluster.local/ns/agent-banking/sa/agent"]}],
+         [{"dest_ns": "model-serving", "port": 8000, "principals": [AGENT_ID]}],
          "Learn only from calls that had mTLS and an identity."),
         ("least_privilege", ([F.CALLS[2], F.CALLS[0]],),
          [{"dest_ns": "model-serving", "port": 8000, "principals": [
-             "cluster.local/ns/agent-banking/sa/agent", "cluster.local/ns/default/sa/debug"]}],
+             AGENT_ID, "cluster.local/ns/default/sa/debug"]}],
          "Principals are sorted. Note the trap: learning from traffic also learns the debug pod."),
     ],
     "lab05": [

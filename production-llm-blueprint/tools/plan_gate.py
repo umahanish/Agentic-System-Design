@@ -15,6 +15,7 @@ import json
 import sys
 
 from _labs import lab
+from _safe import local_file
 
 
 def main(argv=None) -> int:
@@ -24,9 +25,8 @@ def main(argv=None) -> int:
     ap.add_argument("--mine", action="store_true", help="use your labs/exercises/lab02.py")
     a = ap.parse_args(argv)
     try:
-        with open(a.plan, encoding="utf-8") as fh:
-            plan = json.load(fh)
-    except (OSError, json.JSONDecodeError) as err:
+        plan = json.loads(local_file(a.plan, (".json",)).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
         print(f"Cannot read the plan: {err}")
         return 2
     rules = lab("lab02", a.mine)

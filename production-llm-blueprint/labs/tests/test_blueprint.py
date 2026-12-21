@@ -51,13 +51,14 @@ class TestLabs(unittest.TestCase):
     def test_exercises_are_unwritten(self):
         for name in check.CASES:
             module = importlib.import_module(f"exercises.{name}")
-            fn = getattr(module, check.CASES[name][0][0])
+            fn, args = getattr(module, check.CASES[name][0][0]), check.CASES[name][0][1]
             with self.assertRaises(NotImplementedError):
-                fn(*check.CASES[name][0][1])
+                fn(*args)
 
     def test_teardown_order_refuses_a_cycle(self):
+        rules = lab("lab01")
         with self.assertRaises(ValueError):
-            lab("lab01").teardown_order({"a": ["b"], "b": ["a"]})
+            rules.teardown_order({"a": ["b"], "b": ["a"]})
 
 
 class TestTools(unittest.TestCase):

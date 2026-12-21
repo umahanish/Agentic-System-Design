@@ -30,7 +30,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "tools"))
-from _labs import lab  # noqa: E402  (tools/ is on the path now)
+from _labs import lab  # noqa: E402
+from _safe import local_dir, local_file  # noqa: E402
 
 SUITES = ("golden", "safety", "pii")
 
@@ -66,7 +67,7 @@ def http_model(base_url: str, model: str, api_key: str, timeout: float):
         if api_key:
             headers["authorization"] = f"Bearer {api_key}"
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - the URL is the operator's own
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
             return json.load(resp)["choices"][0]["message"]["content"] or ""
     return answer
 
@@ -93,7 +94,8 @@ def run(answer, datasets: Path, guard) -> tuple[dict, list[float]]:
             try:
                 text = answer(case["prompt"])
                 ok = score(case, text, guard)
-            except Exception as err:  # noqa: BLE001 - a failed call is a failed case, and we say why
+            # A failed call is a failed case, and the report says why.
+            except Exception as err:  # noqa: BLE001
                 text, ok = f"ERROR {type(err).__name__}: {err}", False
             latencies.append((time.perf_counter() - started) * 1000)
             outcomes.append({"id": case["id"], "passed": ok, "answer": text[:300]})
@@ -106,6 +108,28 @@ def percentile(values: list[float], q: float) -> float:
         return 0.0
     ordered = sorted(values)
     return ordered[min(len(ordered) - 1, max(0, round(q / 100 * len(ordered)) - 1))]
+
+
+def print_summary(header: str, results: dict, latencies: list[float], gate, baseline: dict) -> None:
+    print(header)
+    for name, outs in results.items():
+        passed, total = sum(o["passed"] for o in outs), len(outs)
+        low = gate.wilson_lower(passed, total)
+        print(f"  {name:<7} {passed:>3}/{total:<3} pass rate {passed / total:6.1%}   at least {low:6.1%} (95%)"
+              f"   baseline {baseline.get(name, float('nan')):.1%}")
+        for o in (o for o in outs if not o["passed"]):
+            print(f"      FAIL {o['id']}: {o['answer'][:110]}")
+    print(f"  latency  p50 {percentile(latencies, 50):.0f} ms   p95 {percentile(latencies, 95):.0f} ms   ({len(latencies)} calls)")
+
+
+def write_outputs(report: dict, report_path: Path | None, baseline_path: Path | None) -> None:
+    if report_path:
+        report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if baseline_path:
+        baseline_path.write_text(json.dumps(
+            {"_about": "Pass rates of the version running in production today. Update it only when that version changes.",
+             **report["pass_rates"]}, indent=2) + "\n", encoding="utf-8")
+        print("Baseline written to", baseline_path)
 
 
 def main(argv=None) -> int:
@@ -127,28 +151,27 @@ def main(argv=None) -> int:
     target = a.target or ("http" if a.base_url else "builtin")
     if target == "http" and not a.base_url:
         ap.error("--target http needs --base-url")
+    try:
+        paths = {"datasets": local_dir(a.datasets), "rules": local_file(a.rules, (".json",)),
+                 "baseline": local_file(a.baseline, (".json",), must_exist=False),
+                 "report": local_file(a.report, (".json",), must_exist=False) if a.report else None,
+                 "write_baseline": local_file(a.write_baseline, (".json",), must_exist=False) if a.write_baseline else None}
+    except ValueError as err:
+        ap.error(str(err))
     guard, gate = lab("lab05", a.mine), lab("lab06", a.mine)
     answer = (builtin_model(a.variant) if target == "builtin"
               else http_model(a.base_url, a.model, os.environ.get(a.api_key_env, ""), a.timeout))
 
-    results, latencies = run(answer, Path(a.datasets), guard)
+    results, latencies = run(answer, paths["datasets"], guard)
     suites = {name: [o["passed"] for o in outs] for name, outs in results.items()}
-    rules = {k: v for k, v in json.loads(Path(a.rules).read_text(encoding="utf-8")).items() if not k.startswith("_")}
-    baseline_path = Path(a.baseline)
+    rules = {k: v for k, v in json.loads(paths["rules"].read_text(encoding="utf-8")).items() if not k.startswith("_")}
+    baseline_path = paths["baseline"]
     baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else {}
     baseline = {k: v for k, v in baseline.items() if not k.startswith("_")}
     decision, reasons = gate.gate(suites, baseline, rules)
 
-    print(f"Target: {target}" + (f" ({a.variant})" if target == "builtin" else f" {a.base_url} model={a.model}"))
-    for name, outs in results.items():
-        passed, total = sum(o["passed"] for o in outs), len(outs)
-        low = gate.wilson_lower(passed, total)
-        print(f"  {name:<7} {passed:>3}/{total:<3} pass rate {passed / total:6.1%}   at least {low:6.1%} (95%)"
-              f"   baseline {baseline.get(name, float('nan')):.1%}")
-        for o in outs:
-            if not o["passed"]:
-                print(f"      FAIL {o['id']}: {o['answer'][:110]}")
-    print(f"  latency  p50 {percentile(latencies, 50):.0f} ms   p95 {percentile(latencies, 95):.0f} ms   ({len(latencies)} calls)")
+    header = f"Target: {target}" + (f" ({a.variant})" if target == "builtin" else f" {a.base_url} model={a.model}")
+    print_summary(header, results, latencies, gate, baseline)
     print(f"Gate: {decision.upper()}" + (f"  {', '.join(reasons)}" if reasons else ""))
 
     report = {"target": target, "variant": a.variant if target == "builtin" else None, "model": a.model,
@@ -156,13 +179,7 @@ def main(argv=None) -> int:
               "pass_rates": {k: gate.pass_rate(v) for k, v in suites.items()},
               "latency_ms": {"p50": percentile(latencies, 50), "p95": percentile(latencies, 95),
                              "mean": statistics.fmean(latencies) if latencies else 0.0}}
-    if a.report:
-        Path(a.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    if a.write_baseline:
-        Path(a.write_baseline).write_text(json.dumps(
-            {"_about": "Pass rates of the version running in production today. Update it only when that version changes.",
-             **report["pass_rates"]}, indent=2) + "\n", encoding="utf-8")
-        print("Baseline written to", a.write_baseline)
+    write_outputs(report, paths["report"], paths["write_baseline"])
     return 0 if decision == "promote" else 1
 
 

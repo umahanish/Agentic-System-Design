@@ -6,6 +6,7 @@ so the agent code does not change between them.
 
 from __future__ import annotations
 
+import importlib
 import json
 import uuid
 from dataclasses import dataclass
@@ -31,22 +32,21 @@ def make_client(settings: Settings, sdk: Any = None) -> Any:
     vertex:    Google Application Default Credentials (Workload Identity Federation for GKE).
     foundry:   ANTHROPIC_FOUNDRY_RESOURCE plus ANTHROPIC_FOUNDRY_API_KEY, or FOUNDRY_AUTH=entra.
     """
-    if sdk is None:
-        import anthropic as sdk  # imported here so the mock works without the package installed
+    lib = sdk if sdk is not None else importlib.import_module("anthropic")  # lazy: the mock needs no package
     provider = settings.llm_provider
     if provider == "anthropic":
-        return sdk.Anthropic(max_retries=3)
+        return lib.Anthropic(max_retries=3)
     if provider == "bedrock":
-        return sdk.AnthropicBedrockMantle(aws_region=settings.aws_region or None)
+        return lib.AnthropicBedrockMantle(aws_region=settings.aws_region or None)
     if provider == "vertex":
-        return sdk.AnthropicVertex(project_id=settings.vertex_project_id, region=settings.vertex_region)
+        return lib.AnthropicVertex(project_id=settings.vertex_project_id, region=settings.vertex_region)
     if provider == "foundry":
         if settings.foundry_auth == "entra":
             from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 
             tokens = get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
-            return sdk.AnthropicFoundry(azure_ad_token_provider=tokens)
-        return sdk.AnthropicFoundry()
+            return lib.AnthropicFoundry(azure_ad_token_provider=tokens)
+        return lib.AnthropicFoundry()
     raise ValueError(f"LLM_PROVIDER must be one of {', '.join(PROVIDERS)}, not {provider!r}")
 
 

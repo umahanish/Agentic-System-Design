@@ -17,8 +17,29 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from _labs import lab  # noqa: E402
+from _safe import local_file  # noqa: E402
 
 ROLES = {"system", "user", "assistant"}
+
+
+def parse(line: str):
+    """The messages of one training line, or None when the line is not in chat format."""
+    try:
+        messages = json.loads(line)["messages"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+    return messages if isinstance(messages, list) else None
+
+
+def message_problems(n: int, m: dict, eval_prompts: set[str], guard) -> list[str]:
+    found, text = [], str(m.get("content", ""))
+    if m.get("role") not in ROLES or not text.strip():
+        found.append(f"line {n}: every message needs a role ({', '.join(sorted(ROLES))}) and text")
+    if guard.redact_cards(text) != text:
+        found.append(f"line {n}: contains a card number: remove or mask it before training")
+    if m.get("role") == "user" and text.strip().lower() in eval_prompts:
+        found.append(f"line {n}: this prompt is in the eval set (leakage): remove it from one of them")
+    return found
 
 
 def problems(train_lines: list[str], eval_prompts: set[str], guard) -> list[str]:
@@ -26,22 +47,14 @@ def problems(train_lines: list[str], eval_prompts: set[str], guard) -> list[str]
     for n, line in enumerate(train_lines, 1):
         if not line.strip():
             continue
-        try:
-            row = json.loads(line)
-            messages = row["messages"]
-        except (json.JSONDecodeError, KeyError, TypeError):
+        messages = parse(line)
+        if messages is None:
             found.append(f"line {n}: not JSON in the form {{\"messages\": [...]}}")
             continue
         if not messages or messages[-1].get("role") != "assistant":
             found.append(f"line {n}: the last message must be the assistant's answer")
         for m in messages:
-            text = str(m.get("content", ""))
-            if m.get("role") not in ROLES or not text.strip():
-                found.append(f"line {n}: every message needs a role ({', '.join(sorted(ROLES))}) and text")
-            if guard.redact_cards(text) != text:
-                found.append(f"line {n}: contains a card number: remove or mask it before training")
-            if m.get("role") == "user" and text.strip().lower() in eval_prompts:
-                found.append(f"line {n}: this prompt is in the eval set (leakage): remove it from one of them")
+            found += message_problems(n, m, eval_prompts, guard)
         key = json.dumps(messages, sort_keys=True)
         if key in seen:
             found.append(f"line {n}: exact duplicate of an earlier example")
@@ -54,12 +67,17 @@ def main(argv=None) -> int:
     ap.add_argument("train")
     ap.add_argument("--eval", action="append", default=[], help="eval dataset(s) to check for leakage")
     a = ap.parse_args(argv)
+    try:
+        train = local_file(a.train, (".jsonl",))
+        evals = [local_file(path, (".jsonl",)) for path in a.eval]
+    except ValueError as err:
+        ap.error(str(err))
     prompts = set()
-    for path in a.eval:
-        for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for path in evals:
+        for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 prompts.add(json.loads(line)["prompt"].strip().lower())
-    lines = Path(a.train).read_text(encoding="utf-8").splitlines()
+    lines = train.read_text(encoding="utf-8").splitlines()
     found = problems(lines, prompts, lab("lab05"))
     for p in found:
         print("  FAIL", p)

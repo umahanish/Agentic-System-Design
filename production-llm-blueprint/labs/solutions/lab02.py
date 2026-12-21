@@ -30,6 +30,14 @@ def summary(plan: dict) -> dict:
     return counts
 
 
+# The prod-only setting rules: (rule name, key in `after`, the value that breaks the rule).
+PROD_SETTINGS = (
+    ("public-access", "public_network_access_enabled", True),
+    ("deletion-protection-off", "deletion_protection", False),
+    ("force-destroy", "force_destroy", True),
+)
+
+
 def _values(value):
     """Every leaf value inside nested dicts and lists."""
     if isinstance(value, dict):
@@ -60,17 +68,13 @@ def violations(plan: dict, environment: str) -> list:
             found.append(f"protected-delete:{addr}")
         if kind == "delete":
             continue
-        if OPEN in set(v for v in _values(after) if isinstance(v, str)):
+        if OPEN in {v for v in _values(after) if isinstance(v, str)}:
             found.append(f"open-to-world:{addr}")
         tags = after.get("tags_all", after.get("tags"))
         if isinstance(tags, dict) and not all(t in tags for t in REQUIRED_TAGS):
             found.append(f"missing-tags:{addr}")
-        if prod and after.get("public_network_access_enabled") is True:
-            found.append(f"public-access:{addr}")
-        if prod and after.get("deletion_protection") is False:
-            found.append(f"deletion-protection-off:{addr}")
-        if prod and after.get("force_destroy") is True:
-            found.append(f"force-destroy:{addr}")
+        if prod:
+            found += [f"{rule}:{addr}" for rule, key, bad in PROD_SETTINGS if after.get(key) is bad]
     return sorted(found)
 
 

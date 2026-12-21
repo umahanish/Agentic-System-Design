@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import xml.dom.minidom
+from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -39,8 +40,16 @@ def outcome(ok: bool, what: str, fix: str) -> None:
     general.record("PASS" if ok else "FAIL", what, "" if ok else "Fix: " + fix)
 
 
-def run(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *args], cwd=HERE, capture_output=True, text=True, timeout=300)
+@dataclass
+class Result:
+    returncode: int
+    stdout: str
+    stderr: str
+
+
+def run(args: list[str]) -> Result:
+    p = subprocess.run([sys.executable, *args], cwd=HERE, capture_output=True, text=True, timeout=300)
+    return Result(p.returncode, p.stdout or "", p.stderr or "")
 
 
 def labs_and_exercises() -> None:

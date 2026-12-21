@@ -17,6 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from _safe import kube_version
+
 MODULE = Path(__file__).resolve().parents[1]
 OVERLAYS = MODULE / "k8s" / "overlays"
 APP_NAMESPACES = {"agent-banking", "model-serving"}
@@ -38,24 +40,28 @@ def selects(selector: dict, labels: dict) -> bool:
     return all(labels.get(k) == v for k, v in wanted.items())
 
 
+def resource_problems(where: str, res: dict) -> list[str]:
+    wanted = (("requests.cpu", res.get("requests", {}).get("cpu")),
+              ("requests.memory", res.get("requests", {}).get("memory")),
+              ("limits.memory", res.get("limits", {}).get("memory")))
+    return [f"{where}: set resources.{path}" for path, value in wanted if not value]
+
+
+def security_problems(where: str, sc: dict, pod_sc: dict) -> list[str]:
+    checks = ((sc.get("allowPrivilegeEscalation") is False, "set allowPrivilegeEscalation: false"),
+              (bool(sc.get("runAsNonRoot") or pod_sc.get("runAsNonRoot")), "run as non-root"),
+              (bool(sc.get("readOnlyRootFilesystem")), "set readOnlyRootFilesystem: true"),
+              ("ALL" in sc.get("capabilities", {}).get("drop", []), "drop ALL capabilities"))
+    return [f"{where}: {fix}" for ok, fix in checks if not ok]
+
+
 def container_problems(name: str, pod: dict) -> list[str]:
     problems = []
     pod_sc = pod.get("securityContext", {})
     for c in pod.get("containers", []):
-        res, sc, where = c.get("resources", {}), c.get("securityContext", {}), f"{name}/{c['name']}"
-        for path, value in (("requests.cpu", res.get("requests", {}).get("cpu")),
-                            ("requests.memory", res.get("requests", {}).get("memory")),
-                            ("limits.memory", res.get("limits", {}).get("memory"))):
-            if not value:
-                problems.append(f"{where}: set resources.{path}")
-        if sc.get("allowPrivilegeEscalation") is not False:
-            problems.append(f"{where}: set allowPrivilegeEscalation: false")
-        if not (sc.get("runAsNonRoot") or pod_sc.get("runAsNonRoot")):
-            problems.append(f"{where}: run as non-root")
-        if not sc.get("readOnlyRootFilesystem"):
-            problems.append(f"{where}: set readOnlyRootFilesystem: true")
-        if "ALL" not in sc.get("capabilities", {}).get("drop", []):
-            problems.append(f"{where}: drop ALL capabilities")
+        where = f"{name}/{c['name']}"
+        problems += resource_problems(where, c.get("resources", {}))
+        problems += security_problems(where, c.get("securityContext", {}), pod_sc)
         if c.get("image", "").endswith(":latest"):
             problems.append(f"{where}: pin the image, not :latest")
     return problems
@@ -123,11 +129,39 @@ def kubeconform(text: str, version: str) -> tuple[bool, str]:
     return p.returncode == 0, (p.stdout + p.stderr).strip()
 
 
+def check_overlay(overlay: Path, yaml, version: str | None) -> bool:
+    """Render one overlay, print what it found, and return True when it passes."""
+    try:
+        text = render(overlay)
+    except subprocess.CalledProcessError as err:
+        print(f"FAIL {overlay.name}: does not render: {err.stderr.strip()[-400:]}")
+        return False
+    objs = [o for o in yaml.safe_load_all(text) if o]
+    problems = rules(objs)
+    notes = sorted({p for p in PLACEHOLDERS if p in text})
+    print(f"{'FAIL' if problems else 'PASS'} {overlay.name}: {len(objs)} objects, {len(problems)} problems")
+    for p in problems:
+        print("     -", p)
+    if notes:
+        print("     NOTE replace before you apply:", ", ".join(notes))
+    if version is None:
+        return not problems
+    ok, out = kubeconform(text, version)
+    print(f"{'PASS' if ok else 'FAIL'} {overlay.name}: kubeconform  {out.splitlines()[-1] if out else ''}")
+    if not ok:
+        print(out[-3000:])
+    return ok and not problems
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--kubeconform", action="store_true", help="also validate against Kubernetes and CRD schemas")
     ap.add_argument("--kubernetes-version", default="1.35.0")
     a = ap.parse_args(argv)
+    try:
+        version = kube_version(a.kubernetes_version) if a.kubeconform else None
+    except ValueError as err:
+        ap.error(str(err))
     try:
         import yaml
     except ImportError:
@@ -136,31 +170,9 @@ def main(argv=None) -> int:
     if not (shutil.which("kustomize") or shutil.which("kubectl")):
         print("SKIP manifests: needs kustomize or kubectl on the PATH to render the overlays")
         return 0
-    failed = 0
-    for overlay in sorted(p for p in OVERLAYS.iterdir() if (p / "kustomization.yaml").exists()):
-        try:
-            text = render(overlay)
-        except subprocess.CalledProcessError as err:
-            print(f"FAIL {overlay.name}: does not render: {err.stderr.strip()[-400:]}")
-            failed += 1
-            continue
-        objs = [o for o in yaml.safe_load_all(text) if o]
-        problems = rules(objs)
-        notes = sorted({p for p in PLACEHOLDERS if p in text})
-        status = "FAIL" if problems else "PASS"
-        print(f"{status} {overlay.name}: {len(objs)} objects, {len(problems)} problems")
-        for p in problems:
-            print("     -", p)
-        if notes:
-            print("     NOTE replace before you apply:", ", ".join(notes))
-        failed += bool(problems)
-        if a.kubeconform:
-            ok, out = kubeconform(text, a.kubernetes_version)
-            print(f"{'PASS' if ok else 'FAIL'} {overlay.name}: kubeconform  {out.splitlines()[-1] if out else ''}")
-            if not ok:
-                print(out[-3000:])
-            failed += not ok
-    return 1 if failed else 0
+    overlays = sorted(p for p in OVERLAYS.iterdir() if (p / "kustomization.yaml").exists())
+    results = [check_overlay(overlay, yaml, version) for overlay in overlays]
+    return 0 if all(results) else 1
 
 
 if __name__ == "__main__":

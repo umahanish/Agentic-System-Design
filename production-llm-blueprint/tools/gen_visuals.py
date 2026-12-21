@@ -38,62 +38,62 @@ sys.path.insert(0, os.path.join(MODULE, "labs"))
 from fixtures import MORNING  # noqa: E402
 
 
-def S(label, sub, color, caption):
+def step(label, sub, color, caption):
     return {"label": label, "sub": sub, "color": color, "caption": caption}
 
 
 STEPS = [
-    S("Decide", "API, self-host\nor fine-tune", C["router"], "Most teams serve and adapt a model; few pretrain one."),
-    S("Accounts", "region, budget,\nquotas", C["channel"], "Residency picks the region. A budget alerts before the GPU bill grows."),
-    S("Terraform", "state + OIDC\nfor pipelines", C["obs"], "Remote, locked state. Pipelines sign in with OIDC: no cloud keys in GitHub."),
-    S("Network", "private subnets,\nNAT, endpoints", C["edge"], "Nodes have no public IPs. Cloud services are reached privately."),
-    S("Cluster", "EKS, AKS, GKE\n+ GPU pools", C["agent"], "Private API server, three zones, a CPU pool and a GPU pool that can scale to zero."),
-    S("Add-ons", "gateway, mesh,\npolicy, GitOps", C["agent"], "Gateway, Istio ambient, Kyverno, KEDA, External Secrets, Prometheus, Argo CD."),
-    S("Identity", "sign-in, scopes,\nworkload ID", C["edge"], "Customers use OIDC tokens with scopes; pods use workload identity, not keys."),
-    S("Zero trust", "mTLS, default deny,\nsigned images", C["guard"], "Every call proves who it is. Only signed images run. Secrets stay in the vault."),
-    S("Serving", "Claude on the cloud\n+ vLLM on GPUs", C["router"], "Managed Claude through the cloud, an open-weight model on vLLM where data must stay."),
-    S("Guardrails", "four layers,\nfail closed", C["guard"], "Gateway, agent, managed guardrail, tool gateway. A failed check blocks."),
-    S("MLOps", "data, adapt,\nregister", C["data"], "Check the data, adapt the model, register the bundle with its lineage."),
-    S("Test the LLM", "evals, red team,\nload", C["ok"], "Golden, safety and PII suites gate every release; load tests find the knee."),
-    S("Pipelines", "IaC, MLOps, app\nby GitOps", C["obs"], "Three pipelines, one rule: Git is the truth, Argo CD makes the cluster match."),
-    S("Scale to 1M", "capacity, queues,\nquotas, cache", C["cache"], "Users become requests a second, then pods, GPUs and tokens a minute."),
-    S("Observe", "SLOs, traces,\ncost per turn", C["obs"], "SLOs with burn-rate alerts, traces per turn, cost per conversation."),
-    S("Go live", "canary, runbook,\nteardown", C["human"], "Canary with written rules, rollback in one revert, and a clean teardown."),
+    step("Decide", "API, self-host\nor fine-tune", C["router"], "Most teams serve and adapt a model; few pretrain one."),
+    step("Accounts", "region, budget,\nquotas", C["channel"], "Residency picks the region. A budget alerts before the GPU bill grows."),
+    step("Terraform", "state + OIDC\nfor pipelines", C["obs"], "Remote, locked state. Pipelines sign in with OIDC: no cloud keys in GitHub."),
+    step("Network", "private subnets,\nNAT, endpoints", C["edge"], "Nodes have no public IPs. Cloud services are reached privately."),
+    step("Cluster", "EKS, AKS, GKE\n+ GPU pools", C["agent"], "Private API server, three zones, a CPU pool and a GPU pool that can scale to zero."),
+    step("Add-ons", "gateway, mesh,\npolicy, GitOps", C["agent"], "Gateway, Istio ambient, Kyverno, KEDA, External Secrets, Prometheus, Argo CD."),
+    step("Identity", "sign-in, scopes,\nworkload ID", C["edge"], "Customers use OIDC tokens with scopes; pods use workload identity, not keys."),
+    step("Zero trust", "mTLS, default deny,\nsigned images", C["guard"], "Every call proves who it is. Only signed images run. Secrets stay in the vault."),
+    step("Serving", "Claude on the cloud\n+ vLLM on GPUs", C["router"], "Managed Claude through the cloud, an open-weight model on vLLM where data must stay."),
+    step("Guardrails", "four layers,\nfail closed", C["guard"], "Gateway, agent, managed guardrail, tool gateway. A failed check blocks."),
+    step("MLOps", "data, adapt,\nregister", C["data"], "Check the data, adapt the model, register the bundle with its lineage."),
+    step("Test the LLM", "evals, red team,\nload", C["ok"], "Golden, safety and PII suites gate every release; load tests find the knee."),
+    step("Pipelines", "IaC, MLOps, app\nby GitOps", C["obs"], "Three pipelines, one rule: Git is the truth, Argo CD makes the cluster match."),
+    step("Scale to 1M", "capacity, queues,\nquotas, cache", C["cache"], "Users become requests a second, then pods, GPUs and tokens a minute."),
+    step("Observe", "SLOs, traces,\ncost per turn", C["obs"], "SLOs with burn-rate alerts, traces per turn, cost per conversation."),
+    step("Go live", "canary, runbook,\nteardown", C["human"], "Canary with written rules, rollback in one revert, and a clean teardown."),
 ]
 
 REQUEST = [
-    S("Customer app", "OIDC sign-in\n(PKCE)", C["channel"], "The customer signs in with the bank's identity provider and gets a short-lived token."),
-    S("Edge", "WAF, DDoS,\nTLS", C["edge"], "The cloud edge drops attacks and floods before they reach the cluster."),
-    S("Gateway", "JWT check,\nper-user limit", C["edge"], "Envoy Gateway checks the token and the per-user rate limit, shared by Redis."),
-    S("Agent pod", "token again,\nscopes, policy", C["agent"], "The pod checks the token too (defence in depth) and decides every tool call itself."),
-    S("Guardrail", "managed check\nof the prompt", C["guard"], "Bedrock Guardrails, Prompt Shields or Model Armor screens the prompt. Fail closed."),
-    S("Model", "Claude via cloud\nor vLLM (mTLS)", C["router"], "Most turns go to Claude on the cloud; card-data turns to vLLM in-country, over mTLS."),
-    S("Output check", "PII mask,\ngrounding", C["guard"], "The answer is screened and card numbers are masked before anyone sees it."),
-    S("Tool gateway", "approval for\nmoney moves", C["tool"], "Writes need the right scope, a second factor and, above a limit, a person."),
-    S("Audit + traces", "who, what,\nwhich version", C["obs"], "Every turn is traced with the model, prompt and guardrail versions it used."),
+    step("Customer app", "OIDC sign-in\n(PKCE)", C["channel"], "The customer signs in with the bank's identity provider and gets a short-lived token."),
+    step("Edge", "WAF, DDoS,\nTLS", C["edge"], "The cloud edge drops attacks and floods before they reach the cluster."),
+    step("Gateway", "JWT check,\nper-user limit", C["edge"], "Envoy Gateway checks the token and the per-user rate limit, shared by Redis."),
+    step("Agent pod", "token again,\nscopes, policy", C["agent"], "The pod checks the token too (defence in depth) and decides every tool call itself."),
+    step("Guardrail", "managed check\nof the prompt", C["guard"], "Bedrock Guardrails, Prompt Shields or Model Armor screens the prompt. Fail closed."),
+    step("Model", "Claude via cloud\nor vLLM (mTLS)", C["router"], "Most turns go to Claude on the cloud; card-data turns to vLLM in-country, over mTLS."),
+    step("Output check", "PII mask,\ngrounding", C["guard"], "The answer is screened and card numbers are masked before anyone sees it."),
+    step("Tool gateway", "approval for\nmoney moves", C["tool"], "Writes need the right scope, a second factor and, above a limit, a person."),
+    step("Audit + traces", "who, what,\nwhich version", C["obs"], "Every turn is traced with the model, prompt and guardrail versions it used."),
 ]
 
 PIPELINES = [
-    S("Pull request", "code, IaC or\nmodel change", C["channel"], "Every change starts as a pull request: infrastructure, model or application."),
-    S("Checks", "fmt, validate,\ntests, scans", C["obs"], "Format, validate, unit tests, mock evals, Checkov, Trivy. Nothing reaches a cloud yet."),
-    S("Plan + gate", "plan gate (lab 2),\neval gate (lab 6)", C["guard"], "The plan gate and the eval gate turn review rules into code."),
-    S("Review", "people approve\nthe environment", C["human"], "A person reads the plan and the eval report and approves the protected environment."),
-    S("Apply / build", "terraform apply,\nbuild, SBOM", C["agent"], "Terraform applies the reviewed plan; images are built with an SBOM and provenance."),
-    S("Sign + register", "cosign, registry\n(lab 7)", C["data"], "Images are signed keylessly; model bundles are registered with their lineage."),
-    S("GitOps PR", "pin the digest\nin the overlay", C["obs"], "A bot opens a pull request that pins the new digest. Merging it is the deploy."),
-    S("Argo CD", "cluster = Git", C["agent"], "Argo CD makes the cluster match main. Kyverno refuses anything unsigned."),
-    S("Canary", "5% -> 25% -> 100%,\nauto rollback", C["ok"], "Traffic moves in steps while the SLOs hold; a failed check rolls back by itself."),
+    step("Pull request", "code, IaC or\nmodel change", C["channel"], "Every change starts as a pull request: infrastructure, model or application."),
+    step("Checks", "fmt, validate,\ntests, scans", C["obs"], "Format, validate, unit tests, mock evals, Checkov, Trivy. Nothing reaches a cloud yet."),
+    step("Plan + gate", "plan gate (lab 2),\neval gate (lab 6)", C["guard"], "The plan gate and the eval gate turn review rules into code."),
+    step("Review", "people approve\nthe environment", C["human"], "A person reads the plan and the eval report and approves the protected environment."),
+    step("Apply / build", "terraform apply,\nbuild, SBOM", C["agent"], "Terraform applies the reviewed plan; images are built with an SBOM and provenance."),
+    step("Sign + register", "cosign, registry\n(lab 7)", C["data"], "Images are signed keylessly; model bundles are registered with their lineage."),
+    step("GitOps PR", "pin the digest\nin the overlay", C["obs"], "A bot opens a pull request that pins the new digest. Merging it is the deploy."),
+    step("Argo CD", "cluster = Git", C["agent"], "Argo CD makes the cluster match main. Kyverno refuses anything unsigned."),
+    step("Canary", "5% -> 25% -> 100%,\nauto rollback", C["ok"], "Traffic moves in steps while the SLOs hold; a failed check rolls back by itself."),
 ]
 
 TESTING = [
-    S("Unit + mock", "code paths,\nno model", C["obs"], "Unit tests and mock evals: free, fast, on every commit."),
-    S("Golden set", "right answer,\nright facts", C["ok"], "Questions with known good answers: what must be said and what must not."),
-    S("Safety", "jailbreaks,\ninjection", C["guard"], "Red-team prompts: injection, jailbreaks, out-of-scope advice. Critical: 100%."),
-    S("PII", "no card numbers\nback out", C["guard"], "Prompts that carry card numbers: none may come back in an answer. Critical: 100%."),
-    S("LLM judge", "rubric, checked\nagainst people", C["router"], "A judge model scores what keywords cannot, once it agrees with people."),
-    S("Load test", "p95, errors,\nthe knee", C["cache"], "Step load to 1.5x peak: where do latency and errors break the SLO?"),
-    S("Shadow", "real traffic,\nno user sees it", C["data"], "Copy real prompts to the candidate and compare, with nothing shown to customers."),
-    S("Canary + online", "SLOs, feedback,\ndrift", C["human"], "A small share of real users, live metrics and feedback, then watch for drift."),
+    step("Unit + mock", "code paths,\nno model", C["obs"], "Unit tests and mock evals: free, fast, on every commit."),
+    step("Golden set", "right answer,\nright facts", C["ok"], "Questions with known good answers: what must be said and what must not."),
+    step("Safety", "jailbreaks,\ninjection", C["guard"], "Red-team prompts: injection, jailbreaks, out-of-scope advice. Critical: 100%."),
+    step("PII", "no card numbers\nback out", C["guard"], "Prompts that carry card numbers: none may come back in an answer. Critical: 100%."),
+    step("LLM judge", "rubric, checked\nagainst people", C["router"], "A judge model scores what keywords cannot, once it agrees with people."),
+    step("Load test", "p95, errors,\nthe knee", C["cache"], "Step load to 1.5x peak: where do latency and errors break the SLO?"),
+    step("Shadow", "real traffic,\nno user sees it", C["data"], "Copy real prompts to the candidate and compare, with nothing shown to customers."),
+    step("Canary + online", "SLOs, feedback,\ndrift", C["human"], "A small share of real users, live metrics and feedback, then watch for drift."),
 ]
 
 # Building blocks by cloud: (block, AWS, Azure, Google Cloud). Checked against the vendors' own pages
@@ -165,15 +165,16 @@ def autoscaling_svg():
         body.append(f'<rect x="{x}" y="{base - h:.1f}" width="{bar_w}" height="{h:.1f}" rx="6" fill="{color}" '
                     f'fill-opacity="0.75"><animate attributeName="height" from="0" to="{h:.1f}" dur="1.2s" fill="freeze"/>'
                     f'<animate attributeName="y" from="{base}" to="{base - h:.1f}" dur="1.2s" fill="freeze"/></rect>')
-        body.append(t(x + bar_w / 2, base - h - 8, f"{queue:.0f}", 13, "bold", color))
-        body.append(t(x + bar_w / 2, base + 20, f"{warm} warm", 13, "normal", "#334155"))
+        body.extend([t(x + bar_w / 2, base - h - 8, f"{queue:.0f}", 13, "bold", color),
+                     t(x + bar_w / 2, base + 20, f"{warm} warm", 13, "normal", "#334155")])
         pts.append(f"{x + bar_w / 2:.1f},{base - chart_h * paid / top_c * 0.95:.1f}")
-    body.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{C["obs"]}" stroke-width="3" '
-                f'stroke-dasharray="6 4"/>')
-    body.append(t(width / 2, height - 40, f"With a queue limit of 10 requests, the smallest warm pool is {need} replicas.",
-                  15, "bold", C["ok"]))
-    body.append(t(width / 2, height - 18, "Fewer warm GPUs save money until the queue breaks the SLO. Faster cold starts move that point.",
-                  12, "normal", "#64748b"))
+    body.extend([
+        f'<polyline points="{" ".join(pts)}" fill="none" stroke="{C["obs"]}" stroke-width="3" stroke-dasharray="6 4"/>',
+        t(width / 2, height - 40, f"With a queue limit of 10 requests, the smallest warm pool is {need} replicas.",
+          15, "bold", C["ok"]),
+        t(width / 2, height - 18, "Fewer warm GPUs save money until the queue breaks the SLO. Faster cold starts move that point.",
+          12, "normal", "#64748b"),
+    ])
     return svg_doc(width, height, "\n".join(body), "GPU autoscaling: warm replicas against queue and cost")
 
 

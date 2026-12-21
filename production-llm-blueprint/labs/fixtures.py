@@ -7,13 +7,14 @@ DEV_ITEMS = [
     ("gpu node (only class hours)", 1.00, 1, 60),
     ("nat gateway", 0.05, 1, 730),
 ]
+KMS_KEY = "kms key"
 TEARDOWN = {
     "kubernetes services (load balancers)": ["cluster"],
-    "cluster": ["network", "kms key"],
+    "cluster": ["network", KMS_KEY],
     "node pools": ["cluster"],
-    "registry": ["kms key"],
+    "registry": [KMS_KEY],
     "network": [],
-    "kms key": [],
+    KMS_KEY: [],
 }
 
 # Lab 2: a cut-down `terraform show -json` plan.

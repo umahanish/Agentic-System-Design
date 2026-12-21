@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from _labs import lab  # noqa: E402
 from set_image import pin  # noqa: E402
+from _safe import local_dir, local_file  # noqa: E402
 
 MODEL_IMAGE = "registry.example.com/brightly/bank-model"
 
@@ -88,7 +89,13 @@ def main(argv=None) -> int:
     s.add_argument("--registry", required=True)
     a = ap.parse_args(argv)
 
-    rules, path = lab("lab07"), Path(a.registry)
+    try:
+        path = local_file(a.registry, (".json",), must_exist=False)
+        report_path = local_file(a.eval_report, (".json",)) if a.command == "register" else None
+        overlays = local_dir(a.overlays) if getattr(a, "overlays", None) else None
+    except ValueError as err:
+        ap.error(str(err))
+    rules = lab("lab07")
     data = load(path)
     if a.command == "show":
         for m in data["models"]:
@@ -97,7 +104,7 @@ def main(argv=None) -> int:
                   f"eval={m['eval']['decision']}  stages={'>'.join(reached)}")
         return 0
     if a.command == "register":
-        report = json.loads(Path(a.eval_report).read_text(encoding="utf-8"))
+        report = json.loads(report_path.read_text(encoding="utf-8"))
         entry = register(data, a.image_digest, a.dataset, report, a.git_sha, rules, a.base_model)
         save(path, data)
         print(f"registered {entry['version']} ({entry['id']}), eval {entry['eval']['decision']}")
@@ -108,8 +115,8 @@ def main(argv=None) -> int:
         return 1
     save(path, data)
     print(f"promoted {entry['version']} to {a.to}")
-    if a.overlays:
-        for k in sorted(Path(a.overlays).glob("*/kustomization.yaml")):
+    if overlays:
+        for k in sorted(overlays.glob("*/kustomization.yaml")):
             text, found = pin(k.read_text(encoding="utf-8"), MODEL_IMAGE, a.digest)
             if found:
                 k.write_text(text, encoding="utf-8")

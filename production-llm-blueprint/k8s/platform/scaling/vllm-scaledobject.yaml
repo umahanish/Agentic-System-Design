@@ -27,6 +27,8 @@ spec:
   triggers:
     - type: prometheus
       metadata:
+        # Plain http inside the cluster: both namespaces are in the Istio ambient mesh, so ztunnel
+        # carries this call over mutual TLS (step 08).
         serverAddress: http://prometheus-operated.monitoring.svc:9090
         query: sum(vllm:num_requests_waiting{namespace="model-serving"})
         threshold: "4"          # about 4 waiting requests per replica; tune it from the load test (step 14)

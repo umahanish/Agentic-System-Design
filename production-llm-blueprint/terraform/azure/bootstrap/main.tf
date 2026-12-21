@@ -76,6 +76,10 @@ resource "azurerm_storage_account" "state" {
   lifecycle {
     prevent_destroy = true # losing state means Terraform forgets what it built
   }
+
+  identity {
+    type = "SystemAssigned" # lets the service reach a customer-managed key later
+  }
 }
 
 resource "azurerm_storage_container" "state" {

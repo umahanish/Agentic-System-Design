@@ -10,6 +10,10 @@ resource "azurerm_container_registry" "main" {
   public_network_access_enabled = !local.prod
   zone_redundancy_enabled       = true
   tags                          = local.tags
+
+  identity {
+    type = "SystemAssigned" # lets the service reach a customer-managed key later
+  }
 }
 
 resource "azurerm_key_vault" "main" {
@@ -31,23 +35,27 @@ resource "azurerm_key_vault" "main" {
 }
 
 resource "azurerm_storage_account" "models" {
-  name                            = "${local.compact}models"
-  location                        = azurerm_resource_group.main.location
-  resource_group_name             = azurerm_resource_group.main.name
-  account_tier                    = "Standard"
-  account_replication_type        = "ZRS"
-  min_tls_version                 = "TLS1_2"
-  shared_access_key_enabled       = false # Entra ID only, no account keys
-  public_network_access_enabled   = false
-  allow_nested_items_to_be_public = false
+  name                              = "${local.compact}models"
+  location                          = azurerm_resource_group.main.location
+  resource_group_name               = azurerm_resource_group.main.name
+  account_tier                      = "Standard"
+  account_replication_type          = "ZRS"
+  min_tls_version                   = "TLS1_2"
+  shared_access_key_enabled         = false # Entra ID only, no account keys
+  public_network_access_enabled     = false
+  allow_nested_items_to_be_public   = false
   infrastructure_encryption_enabled = true
-  tags                            = local.tags
+  tags                              = local.tags
 
   blob_properties {
     versioning_enabled = true # every model version stays recoverable
     delete_retention_policy {
       days = 30
     }
+  }
+
+  identity {
+    type = "SystemAssigned" # lets the service reach a customer-managed key later
   }
 }
 

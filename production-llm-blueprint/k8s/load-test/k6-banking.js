@@ -48,7 +48,7 @@ const QUESTIONS = [
   "What is the interest rate on the savings account?",
 ];
 
-export default function () {
+export default function bankingTurn() {
   const session = `load-${__VU}-${__ITER}`;
   const body = JSON.stringify({
     session_id: session,
