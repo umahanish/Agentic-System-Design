@@ -1,7 +1,8 @@
 # Step 03: run once, from your own terminal (gcloud auth application-default login first). It makes:
-#   1. a GCS bucket for Terraform state (versioned, private)
+#   1. a GCS bucket for Terraform state (versioned, private, with access logs)
 #   2. a Workload Identity pool that trusts GitHub's OIDC tokens from one repository only
 #   3. two service accounts: "plan" for pull requests and "apply" for the protected environment
+#   4. the project-level roles of the GKE nodes and the agent, so the pipeline never changes project IAM
 terraform {
   required_version = ">= 1.10"
   required_providers {
@@ -38,6 +39,18 @@ variable "github_repository" {
 variable "apply_environment" {
   type    = string
   default = "production"
+}
+
+variable "environments" {
+  description = "One node service account per environment the main root deploys (its environment variable)."
+  type        = list(string)
+  default     = ["dev"]
+}
+
+variable "agent_namespace" {
+  description = "Must match agent_namespace in the main root."
+  type        = string
+  default     = "agent-banking"
 }
 
 data "google_project" "current" {}
@@ -162,8 +175,8 @@ resource "google_project_iam_member" "plan_viewer" {
 # Add a role here when you add a resource type there. The budget is the exception: it lives on the
 # billing account, so a billing admin grants roles/billing.costsManager there (or set billing_account = "").
 # What each role covers: Artifact Registry, Cloud KMS, VPC with router and NAT, the firewall rules a
-# private GKE cluster needs, GKE, the node and workload service accounts (and running node pools as one),
-# the Model Armor template, Secret Manager, turning on APIs, and the bucket. Project IAM is below.
+# private GKE cluster needs, GKE, the Model Armor template, Secret Manager, turning on APIs, and the
+# bucket. No project IAM and no service account rights: see below.
 locals {
   apply_roles = toset([
     "roles/artifactregistry.admin",
@@ -171,8 +184,6 @@ locals {
     "roles/compute.networkAdmin",
     "roles/compute.securityAdmin",
     "roles/container.admin",
-    "roles/iam.serviceAccountAdmin",
-    "roles/iam.serviceAccountUser",
     "roles/modelarmor.admin",
     "roles/secretmanager.admin",
     "roles/serviceusage.serviceUsageAdmin",
@@ -187,34 +198,57 @@ resource "google_project_iam_member" "apply" {
   member   = "serviceAccount:${google_service_account.github["apply"].email}"
 }
 
-# The main root grants project roles to the node and workload identities, so apply may change project
-# IAM, but an IAM condition limits it to these six roles. It cannot grant Owner or Editor, to itself
-# or anyone. Add a role here when the main root starts granting a new one.
+# Project-level roles are granted here, by a person, once. The main root grants roles only on its own
+# resources (bucket, secret, key, registry), so the apply identity needs no project IAM rights at all.
+resource "google_service_account" "nodes" {
+  for_each     = toset(var.environments)
+  account_id   = "${var.name}-${each.key}-nodes"
+  display_name = "GKE nodes for ${var.name}-${each.key}"
+}
+
 locals {
-  grantable_project_roles = [
-    "roles/aiplatform.user",
+  node_roles = [
     "roles/logging.logWriter",
-    "roles/modelarmor.user",
     "roles/monitoring.metricWriter",
     "roles/monitoring.viewer",
     "roles/stackdriver.resourceMetadata.writer",
   ]
 }
 
-resource "google_project_iam_member" "apply_project_iam" {
-  project = var.project_id
-  role    = "roles/resourcemanager.projectIamAdmin"
-  member  = "serviceAccount:${google_service_account.github["apply"].email}"
+# Workload Identity Federation for GKE: the agent's Kubernetes service account is itself the principal.
+locals {
+  node_grants     = { for pair in setproduct(var.environments, local.node_roles) : "${pair[0]} ${pair[1]}" => pair }
+  agent_principal = "principal://iam.googleapis.com/projects/${data.google_project.current.number}/locations/global/workloadIdentityPools/${var.project_id}.svc.id.goog/subject/ns/${var.agent_namespace}/sa/agent"
+}
 
-  condition {
-    title       = "only-workload-roles"
-    description = "May grant or revoke only the roles the blueprint gives its nodes and workloads"
-    expression  = "api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly(${jsonencode(local.grantable_project_roles)})"
-  }
+resource "google_project_iam_member" "nodes" {
+  for_each = local.node_grants
+  project  = var.project_id
+  role     = each.value[1]
+  member   = "serviceAccount:${google_service_account.nodes[each.value[0]].email}"
+}
+
+# Apply may run node pools as the node service account, and as no other account.
+resource "google_service_account_iam_member" "apply_uses_nodes" {
+  for_each           = google_service_account.nodes
+  service_account_id = each.value.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.github["apply"].email}"
+}
+
+resource "google_project_iam_member" "agent" {
+  for_each = toset(["roles/aiplatform.user", "roles/modelarmor.user"]) # Claude on Vertex AI; Model Armor
+  project  = var.project_id
+  role     = each.value
+  member   = local.agent_principal
 }
 
 output "state_bucket" {
   value = google_storage_bucket.state.name
+}
+
+output "node_service_accounts" {
+  value = { for env, sa in google_service_account.nodes : env => sa.email }
 }
 
 output "github_settings" {

@@ -16,7 +16,7 @@ resource "google_artifact_registry_repository_iam_member" "nodes_pull" {
   repository = google_artifact_registry_repository.images.name
   location   = var.region
   role       = "roles/artifactregistry.reader"
-  member     = "serviceAccount:${google_service_account.nodes.email}"
+  member     = "serviceAccount:${data.google_service_account.nodes.email}"
 }
 
 resource "google_storage_bucket" "models" {

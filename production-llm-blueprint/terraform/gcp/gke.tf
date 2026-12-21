@@ -2,21 +2,9 @@
 # policy, Workload Identity Federation, Binary Authorization, and secrets encrypted with our key.
 
 # Nodes run as their own service account with only the rights nodes need (not the default compute SA).
-resource "google_service_account" "nodes" {
-  account_id   = "${var.name}-${var.environment}-nodes"
-  display_name = "GKE nodes for ${local.prefix}"
-}
-
-resource "google_project_iam_member" "nodes" {
-  for_each = toset([
-    "roles/logging.logWriter",
-    "roles/monitoring.metricWriter",
-    "roles/monitoring.viewer",
-    "roles/stackdriver.resourceMetadata.writer",
-  ])
-  project = var.project_id
-  role    = each.value
-  member  = "serviceAccount:${google_service_account.nodes.email}"
+# The bootstrap (step 03) creates it and grants its project roles, so this root needs no project IAM.
+data "google_service_account" "nodes" {
+  account_id = "${local.prefix}-nodes"
 }
 
 resource "google_container_cluster" "main" {
@@ -37,7 +25,7 @@ resource "google_container_cluster" "main" {
   # for any node GKE creates outside our pools.
   initial_node_count = 0
   node_config {
-    service_account = google_service_account.nodes.email
+    service_account = data.google_service_account.nodes.email
     oauth_scopes    = ["https://www.googleapis.com/auth/cloud-platform"]
     workload_metadata_config {
       mode = "GKE_METADATA"
@@ -148,7 +136,7 @@ resource "google_container_node_pool" "cpu" {
 
   node_config {
     machine_type    = var.cpu_machine_type
-    service_account = google_service_account.nodes.email
+    service_account = data.google_service_account.nodes.email
     oauth_scopes    = local.node_scopes
     labels          = { workload = "cpu" }
 
@@ -181,7 +169,7 @@ resource "google_container_node_pool" "gpu" {
 
   node_config {
     machine_type    = var.gpu_machine_type
-    service_account = google_service_account.nodes.email
+    service_account = data.google_service_account.nodes.email
     oauth_scopes    = local.node_scopes
     labels          = { workload = "gpu" }
 

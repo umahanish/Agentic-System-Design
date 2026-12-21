@@ -53,8 +53,14 @@ The apply identity is the most powerful thing in the whole setup: anyone who can
 | | Plan identity | Apply identity | What it still cannot do |
 |---|---|---|---|
 | AWS | `ReadOnlyAccess` | `PowerUserAccess` (every service, no IAM) plus IAM only for roles and policies named `brightly-llm-*`, attaching only AWS `Amazon*` service policies or the project's own | Make any role an administrator, or touch IAM outside the project |
-| Azure | `Reader` on the workload resource group | `Contributor` and `Role Based Access Control Administrator` on that resource group only, with a condition that allows assigning just the five roles the workloads need | Change anything else in the subscription, or make anyone Owner |
-| Google Cloud | `roles/viewer` | Eleven named roles (GKE, network, KMS, Artifact Registry, Secret Manager, Model Armor, service accounts, storage, APIs), not Owner, plus project IAM admin with an IAM condition that allows granting only the six roles the nodes and workloads need | Grant Owner or Editor, delete the project, or change billing |
+| Azure | `Reader` on the workload resource group | A custom `brightly-llm-deployer` role that covers only the resource types the blueprint builds, plus `Role Based Access Control Administrator` with a condition that allows assigning just the five roles the workloads need, both on that resource group only | Change anything else in the subscription, use other resource types, or make anyone Owner |
+| Google Cloud | `roles/viewer` | Nine named roles (GKE, network, firewall, KMS, Artifact Registry, Secret Manager, Model Armor, storage, APIs), not Owner; it may run node pools as the node service account only | Grant any project role, create service accounts, delete the project, or change billing |
+
+On Google Cloud the bootstrap also creates each environment's node service account and grants the
+project-level roles (the nodes' logging and monitoring roles, and the agent's Vertex AI and Model Armor
+roles). A person does that once, so the pipeline never needs the right to change project IAM, which is
+the right that lets an identity make itself Owner. Add an environment to the bootstrap's
+`environments` list before you deploy it.
 
 On Azure the bootstrap creates the resource group (`brightly-llm-dev-rg` for `environment = "dev"`), and
 the main root only reads it: the pipeline works inside a group it cannot leave. Add an environment to

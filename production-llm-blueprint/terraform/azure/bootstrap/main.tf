@@ -146,7 +146,7 @@ resource "azurerm_role_assignment" "state" {
   principal_id         = azurerm_user_assigned_identity.github[each.key].principal_id
 }
 
-# Plan reads the workload resource groups; apply changes them. Nothing at subscription scope.
+# Plan reads the workload resource groups; apply changes them. No role assignment at subscription scope.
 resource "azurerm_role_assignment" "plan_reader" {
   for_each             = azurerm_resource_group.workload
   scope                = each.value.id
@@ -154,11 +154,39 @@ resource "azurerm_role_assignment" "plan_reader" {
   principal_id         = azurerm_user_assigned_identity.github["plan"].principal_id
 }
 
-resource "azurerm_role_assignment" "apply_contributor" {
-  for_each             = azurerm_resource_group.workload
-  scope                = each.value.id
-  role_definition_name = "Contributor"
-  principal_id         = azurerm_user_assigned_identity.github["apply"].principal_id
+# Not Contributor: a custom role that covers only the resource types the main root builds, the same list
+# as the resource providers you register in step 02. It holds no Microsoft.Authorization write rights;
+# role assignments go through the conditioned assignment below.
+resource "azurerm_role_definition" "deployer" {
+  name              = "${var.name}-deployer"
+  scope             = data.azurerm_subscription.current.id
+  description       = "Builds the Production LLM Blueprint inside its workload resource groups."
+  assignable_scopes = [for rg in azurerm_resource_group.workload : rg.id]
+
+  permissions {
+    actions = [
+      "Microsoft.Resources/subscriptions/resourceGroups/read",
+      "Microsoft.Authorization/*/read",
+      "Microsoft.ContainerService/*",
+      "Microsoft.ContainerRegistry/*",
+      "Microsoft.KeyVault/*",
+      "Microsoft.CognitiveServices/*",
+      "Microsoft.OperationalInsights/*",
+      "Microsoft.OperationsManagement/*",
+      "Microsoft.Insights/*",
+      "Microsoft.Network/*",
+      "Microsoft.ManagedIdentity/*",
+      "Microsoft.Storage/*",
+      "Microsoft.Consumption/*",
+    ]
+  }
+}
+
+resource "azurerm_role_assignment" "apply_deployer" {
+  for_each           = azurerm_resource_group.workload
+  scope              = each.value.id
+  role_definition_id = azurerm_role_definition.deployer.role_definition_resource_id
+  principal_id       = azurerm_user_assigned_identity.github["apply"].principal_id
 }
 
 # The main root gives workload identities their roles, so apply may manage role assignments, but only
