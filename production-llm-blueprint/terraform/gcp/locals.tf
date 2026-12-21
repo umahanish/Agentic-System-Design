@@ -6,6 +6,9 @@ locals {
   prefix = "${var.name}-${var.environment}"
   prod   = var.environment == "prod"
 
+  # The access-log bucket that terraform/gcp/bootstrap creates (same name formula).
+  log_bucket = "${var.name}-tfstate-logs-${var.project_id}"
+
   labels = {
     project     = var.name
     environment = var.environment

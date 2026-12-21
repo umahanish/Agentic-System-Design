@@ -38,12 +38,12 @@ lab). The repo's example rules are in `deploy/k8s/addons/alerts.yaml`.
 Tag or label everything with project, environment and owner (the Terraform does), so cost reports can
 split the bill by team and by tier.
 
-**Audit trail for the model files.** The models bucket on AWS and Google Cloud writes access logs to its
-own bucket (`terraform/aws/logging.tf`, the `access_logs` bucket in `terraform/gcp/data.tf`): which
-identity read or replaced which weights, and when. If a model ever behaves strangely, that is how you
-prove which file was served. On Azure, the storage account's diagnostic setting sends the same record
-to Log Analytics (`terraform/azure/data.tf`). The AWS and Google Cloud logs are kept for a year, then
-deleted; Log Analytics keeps them as long as the workspace's retention.
+**Audit trail for the model files.** The models bucket writes access logs somewhere its own users cannot
+change: on AWS a separate bucket (`terraform/aws/logging.tf`), on Google Cloud the project's log bucket
+that the bootstrap made (step 03), and on Azure the storage account's diagnostic setting sends them to
+Log Analytics (`terraform/azure/data.tf`). They show which identity read or replaced which weights, and
+when. If a model ever behaves strangely, that is how you prove which file was served. The bucket logs
+are kept for a year, then deleted; Log Analytics keeps them as long as the workspace's retention.
 
 ## Do it
 

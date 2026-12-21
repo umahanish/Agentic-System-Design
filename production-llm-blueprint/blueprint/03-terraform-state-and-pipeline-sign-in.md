@@ -75,7 +75,9 @@ change its settings or who can use it.
 
 Both state buckets on AWS and Google Cloud also write **access logs** to a bucket of their own: every read
 and write of the state, with who did it. State holds the shape of your whole platform, so you want that
-trail in an investigation, and nobody who can change the state can erase it.
+trail in an investigation, and nobody who can change the state can erase it. On Google Cloud that log
+bucket serves the whole project: the models bucket of each environment logs there too (keep them in the
+same region), and the log bucket records its own access as the last link in the chain.
 
 ### The plan gate (lab 2)
 

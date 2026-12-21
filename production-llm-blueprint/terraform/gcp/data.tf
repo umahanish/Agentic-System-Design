@@ -43,51 +43,14 @@ resource "google_storage_bucket" "models" {
     }
   }
 
+  # Usage logs go to the project's log bucket, which the bootstrap made (step 03), so nobody who can
+  # change this bucket can also erase its trail. It must be in the same region as this bucket.
   logging {
-    log_bucket        = google_storage_bucket.access_logs.name
-    log_object_prefix = "models"
+    log_bucket        = local.log_bucket
+    log_object_prefix = "${local.prefix}-models"
   }
 
   depends_on = [google_kms_crypto_key_iam_member.service_agents]
-}
-
-# Usage logs: who read or changed which object, and when, in a bucket of their own so nobody who can
-# change the models bucket can also erase its trail. Cloud Storage writes them as the
-# cloud-storage-analytics@google.com group, which needs to create objects here and nothing else.
-resource "google_storage_bucket" "access_logs" {
-  name                        = "${local.prefix}-access-logs-${var.project_id}"
-  location                    = var.region
-  uniform_bucket_level_access = true
-  public_access_prevention    = "enforced"
-  force_destroy               = !local.prod
-
-  versioning {
-    enabled = true # a deleted or overwritten log stays recoverable until the lifecycle rule removes it
-  }
-
-  lifecycle_rule {
-    condition {
-      age = 365
-    }
-    action {
-      type = "Delete"
-    }
-  }
-
-  lifecycle_rule {
-    condition {
-      days_since_noncurrent_time = 30
-    }
-    action {
-      type = "Delete"
-    }
-  }
-}
-
-resource "google_storage_bucket_iam_member" "access_logs_writer" {
-  bucket = google_storage_bucket.access_logs.name
-  role   = "roles/storage.objectCreator"
-  member = "group:cloud-storage-analytics@google.com"
 }
 
 # The secret exists here; its value never does. Add it from your terminal so it never lands in state:

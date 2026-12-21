@@ -78,14 +78,25 @@ resource "google_storage_bucket" "state" {
   }
 }
 
-# Usage logs: who read or changed which object, and when, in a bucket of their own so nobody who can
-# change the state bucket can also erase its trail. Cloud Storage writes them as the
-# cloud-storage-analytics@google.com group, which needs to create objects here and nothing else.
+# The project's usage-log bucket: who read or changed which object, and when, for the state bucket here
+# and the models bucket of every environment. Nobody who can change those buckets can erase their trail
+# here. Cloud Storage writes the logs as the cloud-storage-analytics@google.com group, which may only
+# create objects. As the last bucket in the chain it also logs its own access, and versioning keeps any
+# log that someone overwrites or deletes.
+locals {
+  log_bucket = "${var.name}-tfstate-logs-${var.project_id}"
+}
+
 resource "google_storage_bucket" "access_logs" {
-  name                        = "${var.name}-tfstate-logs-${var.project_id}"
+  name                        = local.log_bucket
   location                    = var.region
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
+
+  logging {
+    log_bucket        = local.log_bucket
+    log_object_prefix = "access-logs"
+  }
 
   versioning {
     enabled = true # a deleted or overwritten log stays recoverable until the lifecycle rule removes it
