@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" role="img" aria-label="Managed or self-hosted: where the monthly bills cross">
+<title>Managed or self-hosted: where the monthly bills cross</title>
+<rect x="0" y="0" width="900" height="470" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="450.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >Managed or self-hosted: where the monthly bills cross</text>
+<text x="450.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" >Lab 9, Brightly Bank's redacted turns. Illustrative prices: replace them with your own.</text>
+<line x1="100" y1="370" x2="840" y2="370" stroke="#94a3b8"/>
+<line x1="100" y1="100" x2="100" y2="370" stroke="#94a3b8"/>
+<clipPath id="reveal"><rect x="100" y="90" width="740" height="290"><animate attributeName="width" from="0" to="740" dur="2s" fill="freeze"/></rect></clipPath>
+<text x="90" y="86" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >dollars a month</text>
+<text x="100.0" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >0M</text>
+<text x="346.66666666666663" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >20M</text>
+<text x="593.3333333333333" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >40M</text>
+<text x="840.0" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >60M</text>
+<text x="470.0" y="412" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >turns a month</text>
+<text x="90" y="239.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="end" >$1.6M</text>
+<text x="90" y="104.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="end" >$3.1M</text>
+<polyline points="100.0,370.0 161.7,347.5 223.3,325.0 285.0,302.5 346.7,280.0 408.3,257.5 470.0,235.0 531.7,212.5 593.3,190.0 655.0,167.5 716.7,145.0 778.3,122.5 840.0,100.0" fill="none" stroke="#dc2626" stroke-width="3" clip-path="url(#reveal)"/>
+<rect x="120" y="108" width="14" height="4" fill="#dc2626"/>
+<text x="142" y="114" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >managed, no cache</text>
+<polyline points="100.0,370.0 161.7,358.8 223.3,347.7 285.0,336.5 346.7,325.4 408.3,314.2 470.0,303.0 531.7,291.9 593.3,280.7 655.0,269.6 716.7,258.4 778.3,247.2 840.0,236.1" fill="none" stroke="#f59e0b" stroke-width="3" clip-path="url(#reveal)"/>
+<rect x="120" y="130" width="14" height="4" fill="#f59e0b"/>
+<text x="142" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >managed, 70% cached</text>
+<polyline points="100.0,362.8 161.7,362.1 223.3,360.8 285.0,359.6 346.7,358.3 408.3,357.1 470.0,355.8 531.7,354.3 593.3,353.1 655.0,351.8 716.7,350.6 778.3,349.3 840.0,348.1" fill="none" stroke="#2563eb" stroke-width="3" clip-path="url(#reveal)"/>
+<rect x="120" y="152" width="14" height="4" fill="#2563eb"/>
+<text x="142" y="158" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="start" >self-hosted (GPUs + platform + people)</text>
+<line x1="732.7" y1="100" x2="732.7" y2="370" stroke="#0f172a" stroke-dasharray="4 4"/>
+<text x="732.7" y="92" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="middle" >Brightly today</text>
+<text x="450.0" y="430" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle" >With no cache the bills cross near 4.4M turns a month: on cost alone, self-hosting wins at Brightly's volume.</text>
+<text x="450.0" y="452" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Brightly still uses Claude for these turns: the open-weight model fails its golden suite (ADR-001). Cost decides only between options that pass.</text>
+</svg>

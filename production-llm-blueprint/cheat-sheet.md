@@ -16,9 +16,11 @@
 | Pipelines | IaC, MLOps, app; all reach the cluster through Git and Argo CD; third-party actions pinned by SHA |
 | Scale to 1M | Size from the busiest minute; agent on turns in flight, vLLM on queue; tokens a minute is the first limit |
 | Operate | SLOs with burn-rate alerts; every version on every trace; canary rules written first; teardown every lab day |
+| AI services | Managed by default; cloud-native per component for residency, own weights, or cost between options that pass the same evals; open interfaces, managed behind them; one AI gateway |
 
 ```bash
 python3 tools/size_for_1m.py                                   # customers -> pods, GPUs, tokens a minute
+python3 labs/lab09_service_tier.py --cached 0.9               # managed or self-hosted: where the bills cross
 python3 tools/plan_gate.py plan.json --environment prod        # lab 2's rules on a real plan
 python3 tools/check_manifests.py                               # render and check the overlays
 python3 tools/addons.py --cloud eks                          # pinned helm installs for the add-ons (step 06)

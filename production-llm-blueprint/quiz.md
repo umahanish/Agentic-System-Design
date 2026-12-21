@@ -1,6 +1,6 @@
 # Quiz: Production LLM Blueprint
 
-30 questions. The step each one tests is in brackets. Answers are at the end.
+36 questions. The step each one tests is in brackets. Answers are at the end.
 
 1. A team wants a model that "knows our products". What do you try first, second and third, and what decides when to stop? [01]
 2. Give one good and one weak reason to self-host an open-weight model next to a managed one. [01]
@@ -32,6 +32,13 @@
 28. When may an LLM judge gate a release? [12]
 29. 1 million customers: why is the quota for tokens a minute often the first limit you hit, and what are the three levers? [14]
 30. Why does vLLM scale on requests waiting and not on CPU or GPU use, and what does a long cold start force you to do? [14, lab 8]
+
+31. In one meeting "use the cloud-native AI services" means Bedrock and Foundry; in another it means vLLM on Kubernetes. How does this guide name each, and why write it in the ADR? [AI services]
+32. Give two facts that justify running a component cloud-native, and one reason that on its own does not. [AI services]
+33. A model is offered "in your region". Why is that not yet an answer for regulated data on any of the three clouds? [AI services]
+34. Lab 9 shows self-hosting far cheaper than Claude at Brightly's volume. Why does Brightly keep Claude for the redacted turns, and what would change that? [AI services, lab 9]
+35. Name four levers that lower a managed model's monthly bill before you consider self-hosting. [AI services]
+36. Why can Claude never be a cloud-native component, and what does that mean for an exit plan? [AI services]
 
 ## Answers
 
@@ -65,3 +72,9 @@
 28. After its scores agree with people's on a few dozen answers (about 80 to 90% or more), and again whenever the judge model changes.
 29. Every turn sends thousands of input tokens and the cluster scales but quota does not; at about 107 million input tokens a minute against a default of 2 million on Bedrock. Levers: prompt caching, routing simple turns to a small model, a quota increase asked for weeks ahead.
 30. GPU use is high long before users wait; the queue is what they feel. A long cold start forces more warm replicas (or a faster start: weights in the image, pre-pulled), trading money for latency.
+31. Managed: someone else runs it and you call it. Cloud-native: open-source parts you run on managed Kubernetes. The same words mean opposite designs, so a review can approve the wrong one.
+32. Residency the managed service cannot meet; your own weights at steady volume with a GPU team; cost between options that pass the same evals; a regulator's portability rule; control the service lacks. "No lock-in" alone is not enough: two stacks double the work.
+33. Where a request is processed depends on the deployment type or endpoint (Bedrock inference profile, Foundry deployment type, Agent Platform endpoint). A global one can process the request outside the country.
+34. The open-weight model fails the full golden suite (ADR-001, option B): a cheaper wrong answer is not an option. It changes if a cheaper option passes the same golden, safety and PII suites, or a provider processes Claude in-country.
+35. Prompt caching, routing simple turns to a small model, batch for work nobody waits for, shorter prompts and answers (better retrieval); then provisioned capacity for a steady base load.
+36. Its weights are not released, so a self-hosted model is a different model. The exit plan is an open interface (an OpenAI-compatible API through one gateway) and an eval gate ready to test the replacement.

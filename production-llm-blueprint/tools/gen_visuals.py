@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate the pictures for the Production LLM Blueprint (production-llm-blueprint/assets/) and the
-cloud equivalents table in cloud-map.md, from the data in this file.
+Generate the pictures for the Production LLM Blueprint (production-llm-blueprint/assets/), the
+cloud equivalents table in cloud-map.md and the AI services catalog in ai-services/catalog.md, from the
+data in this file and in ai_services.py.
 
 No third-party dependencies. Run from the repository root:
 
@@ -9,7 +10,8 @@ No third-party dependencies. Run from the repository root:
 
 It reuses the drawing helpers and colour palette from tools/gen_visuals.py (read-only), so these
 pictures match the rest of the repository. The autoscaling chart is computed from lab 8's reference
-solution, so it changes when the lab data changes. Edit the data here, never the generated files.
+solution and the break-even chart from lab 9's, so they change when the lab data changes. Edit the
+data here, never the generated files.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ MODULE = os.path.dirname(HERE)
 ROOT = os.path.dirname(MODULE)
 OUT_DIR = os.path.join(MODULE, "assets")
 CLOUD_MAP_MD = os.path.join(MODULE, "cloud-map.md")
+CATALOG_MD = os.path.join(MODULE, "ai-services", "catalog.md")
 sys.path.insert(0, HERE)
 
 # The repository's own drawing helpers have the same file name as this script: load them by path.
@@ -35,6 +38,8 @@ C, arrow_defs, story_flow, svg_doc, t = _repo.C, _repo.arrow_defs, _repo.story_f
 from _labs import lab  # noqa: E402
 
 sys.path.insert(0, os.path.join(MODULE, "labs"))
+import ai_services as AI  # noqa: E402
+import fixtures as F  # noqa: E402
 from fixtures import MORNING  # noqa: E402
 
 
@@ -117,31 +122,97 @@ CLOUD_MAP = [
 ]
 
 
-def cloud_map_svg():
-    cols = ["Building block", "AWS", "Azure", "Google Cloud"]
-    colors = [C["obs"], "#d97706", "#2563eb", "#16a34a"]
-    widths, row_h, top, left = [190, 270, 300, 290], 34, 96, 30
+def table_svg(title, subtitle, header, rows, widths, colors, footer):
+    """A table picture: coloured header cells, striped rows, one line per cell."""
+    row_h, top, left = 34, 96, 30
     width = left * 2 + sum(widths)
-    height = top + row_h * (len(CLOUD_MAP) + 1) + 50
-    body = [t(width / 2, 40, "The same blueprint on three clouds", 22, "bold"),
-            t(width / 2, 66, "Only the product names change. The Terraform roots and overlays follow this table.", 14,
-              "normal", "#475569")]
+    height = top + row_h * (len(rows) + 1) + 50
+    body = [t(width / 2, 40, title, 22, "bold"), t(width / 2, 66, subtitle, 14, "normal", "#475569")]
     x = left
-    for i, (name, w) in enumerate(zip(cols, widths)):
+    for i, (name, w) in enumerate(zip(header, widths)):
         body.append(f'<rect x="{x}" y="{top}" width="{w}" height="{row_h}" fill="{colors[i]}" fill-opacity="0.15" '
                     f'stroke="{colors[i]}"/>')
         body.append(t(x + 10, top + 22, name, 14, "bold", colors[i], "start"))
         x += w
-    for r, row in enumerate(CLOUD_MAP, 1):
+    for r, row in enumerate(rows, 1):
         x, y = left, top + r * row_h
         fill = "#f8fafc" if r % 2 else "#ffffff"
         for i, (cell, w) in enumerate(zip(row, widths)):
             body.append(f'<rect x="{x}" y="{y}" width="{w}" height="{row_h}" fill="{fill}" stroke="#e2e8f0"/>')
             body.append(t(x + 10, y + 22, cell, 12.5, "bold" if i == 0 else "normal", "#0f172a", "start"))
             x += w
-    body.append(t(width / 2, height - 18, "Checked 21 December 2026. Check again before you decide: services and regions change.",
-                  12, "normal", "#64748b"))
-    return svg_doc(width, height, "\n".join(body), "The same blueprint on three clouds")
+    body.append(t(width / 2, height - 18, footer, 12, "normal", "#64748b"))
+    return svg_doc(width, height, "\n".join(body), title)
+
+
+CLOUD_COLORS = ["#d97706", "#2563eb", "#16a34a"]  # AWS, Azure, Google Cloud
+CHECKED = "Checked 21 December 2026. Check again before you decide: services and regions change."
+
+
+def cloud_map_svg():
+    return table_svg("The same blueprint on three clouds",
+                     "Only the product names change. The Terraform roots and overlays follow this table.",
+                     ["Building block", "AWS", "Azure", "Google Cloud"], CLOUD_MAP, [190, 270, 300, 290],
+                     [C["obs"], *CLOUD_COLORS], CHECKED)
+
+
+def catalog_svg():
+    return table_svg("AI services on each cloud, and the cloud-native option",
+                     "Managed services in the middle columns; the open-source part that does the same job on any cloud on the right.",
+                     AI.CATALOG_HEADER, AI.CATALOG, [200, 250, 250, 250, 260],
+                     [C["obs"], *CLOUD_COLORS, C["agent"]], CHECKED)
+
+
+def break_even_svg():
+    """Lab 9: managed per-token bills against the self-hosted bill, as Brightly Bank's volume grows."""
+    lab09, r, p, extra = lab("lab09"), F.REDACTED, F.PRICES, F.SELFHOST_EXTRA
+    steps = [k * 5_000_000 for k in range(0, 13)]  # 0 to 60 million turns a month
+
+    def own(turns):
+        replicas = lab09.replicas_for(r["peak_out_per_s"] * turns / r["turns"], p["per_replica"])
+        return lab09.selfhost_cost(replicas, p["gpu_hourly"], extra["platform"], extra["people"])
+
+    series = [("managed, no cache", C["bad"], lambda n: lab09.token_cost(n, r["in"], r["out"], p["in"], p["out"])),
+              ("managed, 70% cached", C["tool"], lambda n: lab09.token_cost(n, r["in"], r["out"], p["in"], p["out"], 0.7)),
+              ("self-hosted (GPUs + platform + people)", C["agent"], own)]
+    width, height, left, top, chart_w, chart_h = 900, 470, 100, 100, 740, 270
+    top_cost = max(fn(steps[-1]) for _, _, fn in series)
+    base = top + chart_h
+
+    def xy(n, cost):
+        return left + chart_w * n / steps[-1], base - chart_h * cost / top_cost
+
+    body = [t(width / 2, 40, "Managed or self-hosted: where the monthly bills cross", 22, "bold"),
+            t(width / 2, 66, "Lab 9, Brightly Bank's redacted turns. Illustrative prices: replace them with your own.",
+              13, "normal", "#475569"),
+            f'<line x1="{left}" y1="{base}" x2="{left + chart_w}" y2="{base}" stroke="#94a3b8"/>',
+            f'<line x1="{left}" y1="{top}" x2="{left}" y2="{base}" stroke="#94a3b8"/>',
+            f'<clipPath id="reveal"><rect x="{left}" y="{top - 10}" width="{chart_w}" height="{chart_h + 20}">'
+            f'<animate attributeName="width" from="0" to="{chart_w}" dur="2s" fill="freeze"/></rect></clipPath>',
+            t(left - 10, top - 14, "dollars a month", 12, "normal", "#64748b", "end")]
+    for k in (0, 4, 8, 12):
+        x, _ = xy(steps[k], 0)
+        body.append(t(x, base + 20, f"{steps[k] / 1e6:.0f}M", 12, "normal", "#334155"))
+    body.append(t(left + chart_w / 2, base + 42, "turns a month", 12, "normal", "#64748b"))
+    for frac in (0.5, 1.0):
+        _, y = xy(0, top_cost * frac)
+        body.append(t(left - 10, y + 4, f"${top_cost * frac / 1e6:.1f}M", 12, "normal", "#334155", "end"))
+    for i, (name, color, fn) in enumerate(series):
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (xy(n, fn(n)) for n in steps))
+        body.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="3" clip-path="url(#reveal)"/>')
+        body.append(f'<rect x="{left + 20}" y="{top + 8 + i * 22}" width="14" height="4" fill="{color}"/>')
+        body.append(t(left + 42, top + 14 + i * 22, name, 12, "normal", "#334155", "start"))
+    cross = lab09.break_even_turns(r["in"], r["out"], p["in"], p["out"], own(r["turns"]))
+    x_now, _ = xy(r["turns"], 0)
+    body.extend([
+        f'<line x1="{x_now:.1f}" y1="{top}" x2="{x_now:.1f}" y2="{base}" stroke="#0f172a" stroke-dasharray="4 4"/>',
+        t(x_now, top - 8, "Brightly today", 12, "bold", "#0f172a"),
+        t(width / 2, height - 40, f"With no cache the bills cross near {cross / 1e6:.1f}M turns a month: "
+          "on cost alone, self-hosting wins at Brightly's volume.", 14, "bold", C["agent"]),
+        t(width / 2, height - 18, "Brightly still uses Claude for these turns: the open-weight model fails its golden "
+          "suite (ADR-001). Cost decides only between options that pass.", 12, "normal", "#64748b"),
+    ])
+    return svg_doc(width, height, "\n".join(body), "Managed or self-hosted: where the monthly bills cross")
 
 
 def autoscaling_svg():
@@ -178,6 +249,11 @@ def autoscaling_svg():
     return svg_doc(width, height, "\n".join(body), "GPU autoscaling: warm replicas against queue and cost")
 
 
+def tiers(rows):
+    """The guide's rows name a palette colour; story_flow wants the colour itself."""
+    return [dict(row, color=C[row["color"]]) for row in rows]
+
+
 LEGEND = "Packet = one user request. Each box lights up while the request is there."
 
 
@@ -204,18 +280,39 @@ PICTURES = {
                                         per_row=4),
     "cloud-map.svg": cloud_map_svg,
     "gpu-autoscaling.svg": autoscaling_svg,
+    "ai-services-spectrum.svg": lambda: flow("From fully managed to cloud-native",
+                                             "Each tier down gives you more control and gives you more to run",
+                                             tiers(AI.TIERS), "The dot moves from least control and least work to most of both.",
+                                             per_row=3),
+    "ai-services-decision.svg": lambda: flow("Managed or cloud-native: the questions, in order",
+                                             "Hard facts first, then money, then the team; write one ADR line per component",
+                                             tiers(AI.DECISION), "The dot is one component. Most stop at the first or second box.",
+                                             per_row=4),
+    "ai-services-catalog.svg": catalog_svg,
+    "ai-services-break-even.svg": break_even_svg,
 }
 
 
-def cloud_map_markdown() -> str:
-    lines = ["| Building block | AWS | Azure | Google Cloud |", "|---|---|---|---|"]
-    lines += [f"| **{b}** | {a} | {z} | {g} |" for b, a, z, g in CLOUD_MAP]
+def markdown_table(header, rows) -> str:
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    lines += ["| " + " | ".join([f"**{row[0]}**", *row[1:]]) + " |" for row in rows]
     return "\n".join(lines)
 
 
+def replace_block(text: str, marker: str, table: str) -> str:
+    return re.sub(rf"<!-- {marker}:start -->.*?<!-- {marker}:end -->",
+                  lambda m: f"<!-- {marker}:start -->\n{table}\n<!-- {marker}:end -->", text, flags=re.S)
+
+
 def with_table(text: str) -> str:
-    return re.sub(r"<!-- cloud-map:start -->.*?<!-- cloud-map:end -->",
-                  lambda m: f"<!-- cloud-map:start -->\n{cloud_map_markdown()}\n<!-- cloud-map:end -->", text, flags=re.S)
+    return replace_block(text, "cloud-map", markdown_table(["Building block", "AWS", "Azure", "Google Cloud"], CLOUD_MAP))
+
+
+def with_catalog(text: str) -> str:
+    return replace_block(text, "ai-catalog", markdown_table(AI.CATALOG_HEADER, AI.CATALOG))
+
+
+TABLES = [(CLOUD_MAP_MD, with_table), (CATALOG_MD, with_catalog)]
 
 
 def main():
@@ -224,12 +321,13 @@ def main():
         with open(os.path.join(OUT_DIR, name), "w", encoding="utf-8") as f:
             f.write(fn())
         print("wrote", f"production-llm-blueprint/assets/{name}")
-    if os.path.exists(CLOUD_MAP_MD):
-        with open(CLOUD_MAP_MD, encoding="utf-8") as f:
-            text = f.read()
-        with open(CLOUD_MAP_MD, "w", encoding="utf-8") as f:
-            f.write(with_table(text))
-        print("updated production-llm-blueprint/cloud-map.md")
+    for path, fill in TABLES:
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(fill(text))
+            print("updated", os.path.relpath(path, ROOT))
 
 
 if __name__ == "__main__":

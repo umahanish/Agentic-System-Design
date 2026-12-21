@@ -75,3 +75,50 @@ The same content as a table: [cloud-map.md](cloud-map.md).
 Lab 8, morning peak, 3-minute cold start: the largest queue for 1 to 8 warm replicas is 88, 84, 72, 52,
 28, 8, 0, 0 requests, and GPU minutes paid rise from 67 to 128. With a queue limit of 10, the smallest
 warm pool is 6 replicas.
+
+## AI services: from fully managed to cloud-native
+
+![Six tiers](assets/ai-services-spectrum.svg)
+
+| Tier | You run | Example |
+|---|---|---|
+| 1. SaaS assistant | Settings and data connections | Microsoft 365 Copilot, Gemini Enterprise, Amazon Quick Suite |
+| 2. Prebuilt AI APIs | The calls | Textract, Document Intelligence, Document AI |
+| 3. Models and agents as a service | Prompts, tools, agent code | Bedrock, Microsoft Foundry, Agent Platform |
+| 4. Managed ML platform | Your weights and training code | SageMaker AI, Azure Machine Learning, Agent Platform training |
+| 5. Cloud-native | Open-source parts on managed Kubernetes | vLLM, KServe, Qdrant on EKS, AKS, GKE |
+| 6. Your own VMs | Everything | GPU VMs or a data centre |
+
+## Managed or cloud-native: the questions, in order
+
+![The questions, in order](assets/ai-services-decision.svg)
+
+```mermaid
+flowchart LR
+    R{Data processed<br/>where it must be?} -- no --> CN[Cloud-native or<br/>managed ML in-country]
+    R -- yes --> W{Must run your<br/>own weights?}
+    W -- yes --> T{GPU team?}
+    T -- yes --> CN2[Cloud-native]
+    T -- no --> ML[Managed ML platform]
+    W -- no --> E{Cheaper option passes<br/>the same evals?}
+    E -- no --> M[Managed]
+    E -- yes --> C{Cheaper by more<br/>than the margin, and a GPU team?}
+    C -- yes --> CN3[Cloud-native for cost]
+    C -- no --> M
+```
+
+## AI services on each cloud
+
+![AI services catalog](assets/ai-services-catalog.svg)
+
+The same content as a table: [ai-services/catalog.md](ai-services/catalog.md).
+
+## Where the monthly bills cross
+
+![Break-even](assets/ai-services-break-even.svg)
+
+Lab 9, Brightly Bank's redacted turns, illustrative prices: per-token billing grows in a straight line with
+use; the self-hosted bill (53 GPU replicas, platform and on-call) is almost flat. With no prompt cache the
+two cross near 4.4 million turns a month; Brightly runs about 51 million. Claude still answers these turns,
+because the open-weight model fails the golden suite.
+

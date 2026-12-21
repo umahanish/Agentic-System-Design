@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1270" height="758" viewBox="0 0 1270 758" role="img" aria-label="AI services on each cloud, and the cloud-native option">
+<title>AI services on each cloud, and the cloud-native option</title>
+<rect x="0" y="0" width="1270" height="758" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="635.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >AI services on each cloud, and the cloud-native option</text>
+<text x="635.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Managed services in the middle columns; the open-source part that does the same job on any cloud on the right.</text>
+<rect x="30" y="96" width="200" height="34" fill="#475569" fill-opacity="0.15" stroke="#475569"/>
+<text x="40" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#475569" text-anchor="start" >Capability</text>
+<rect x="230" y="96" width="250" height="34" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="240" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#d97706" text-anchor="start" >AWS (managed)</text>
+<rect x="480" y="96" width="250" height="34" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="490" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="start" >Azure (managed)</text>
+<rect x="730" y="96" width="250" height="34" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="740" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#16a34a" text-anchor="start" >Google Cloud (managed)</text>
+<rect x="980" y="96" width="260" height="34" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="990" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="start" >Cloud-native (any cloud)</text>
+<rect x="30" y="130" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Model APIs</text>
+<rect x="230" y="130" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Amazon Bedrock</text>
+<rect x="480" y="130" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Foundry Models</text>
+<rect x="730" y="130" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Model Garden</text>
+<rect x="980" y="130" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >vLLM on GPU nodes</text>
+<rect x="30" y="164" width="200" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Claude</text>
+<rect x="230" y="164" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="240" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Bedrock (bedrock-mantle)</text>
+<rect x="480" y="164" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="490" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Microsoft Foundry</text>
+<rect x="730" y="164" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="740" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Agent Platform</text>
+<rect x="980" y="164" width="260" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="990" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Not possible: no open weights</text>
+<rect x="30" y="198" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Agent runtime</text>
+<rect x="230" y="198" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >AgentCore Runtime</text>
+<rect x="480" y="198" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Foundry Agent Service</text>
+<rect x="730" y="198" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Agent Runtime</text>
+<rect x="980" y="198" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >LangGraph or ADK in your pods</text>
+<rect x="30" y="232" width="200" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Agent memory</text>
+<rect x="230" y="232" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="240" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >AgentCore Memory</text>
+<rect x="480" y="232" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="490" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Agent Service memory</text>
+<rect x="730" y="232" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="740" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Memory Bank</text>
+<rect x="980" y="232" width="260" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="990" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Redis or PostgreSQL you run</text>
+<rect x="30" y="266" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Tool gateway (MCP)</text>
+<rect x="230" y="266" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >AgentCore Gateway</text>
+<rect x="480" y="266" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >API Management AI gateway</text>
+<rect x="730" y="266" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Agent Gateway</text>
+<rect x="980" y="266" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Envoy AI Gateway</text>
+<rect x="30" y="300" width="200" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >RAG, end to end</text>
+<rect x="230" y="300" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="240" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Bedrock Knowledge Bases</text>
+<rect x="480" y="300" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="490" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Foundry IQ</text>
+<rect x="730" y="300" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="740" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >RAG Engine</text>
+<rect x="980" y="300" width="260" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="990" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >LlamaIndex + pgvector</text>
+<rect x="30" y="334" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Enterprise search</text>
+<rect x="230" y="334" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Amazon Kendra</text>
+<rect x="480" y="334" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Azure AI Search</text>
+<rect x="730" y="334" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Search</text>
+<rect x="980" y="334" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >OpenSearch on Kubernetes</text>
+<rect x="30" y="368" width="200" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Vector store</text>
+<rect x="230" y="368" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="240" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >S3 Vectors, OpenSearch</text>
+<rect x="480" y="368" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="490" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Azure AI Search, Cosmos DB</text>
+<rect x="730" y="368" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="740" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Vector Search, AlloyDB AI</text>
+<rect x="980" y="368" width="260" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="990" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >pgvector, Qdrant, Milvus</text>
+<rect x="30" y="402" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Guardrails</text>
+<rect x="230" y="402" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Bedrock Guardrails</text>
+<rect x="480" y="402" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Azure AI Content Safety</text>
+<rect x="730" y="402" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Model Armor</text>
+<rect x="980" y="402" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >NeMo Guardrails, Llama Guard</text>
+<rect x="30" y="436" width="200" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Evaluation</text>
+<rect x="230" y="436" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="240" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Bedrock, AgentCore Evaluations</text>
+<rect x="480" y="436" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="490" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Foundry evaluations</text>
+<rect x="730" y="436" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="740" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Agent evaluation</text>
+<rect x="980" y="436" width="260" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="990" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >evals/ harness, promptfoo</text>
+<rect x="30" y="470" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Fine-tuning</text>
+<rect x="230" y="470" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Bedrock customization</text>
+<rect x="480" y="470" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Foundry fine-tuning</text>
+<rect x="730" y="470" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Model tuning</text>
+<rect x="980" y="470" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >LoRA with TRL on GPU nodes</text>
+<rect x="30" y="504" width="200" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Your own model, managed</text>
+<rect x="230" y="504" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="240" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >SageMaker AI</text>
+<rect x="480" y="504" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="490" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Azure Machine Learning</text>
+<rect x="730" y="504" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="740" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Custom training, Endpoints</text>
+<rect x="980" y="504" width="260" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="990" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >KServe, Ray, Kubeflow</text>
+<rect x="30" y="538" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Registry and pipelines</text>
+<rect x="230" y="538" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >SageMaker Model Registry</text>
+<rect x="480" y="538" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Azure ML registries</text>
+<rect x="730" y="538" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Model Registry, Pipelines</text>
+<rect x="980" y="538" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >MLflow, Argo Workflows</text>
+<rect x="30" y="572" width="200" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Reading documents</text>
+<rect x="230" y="572" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="240" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Amazon Textract</text>
+<rect x="480" y="572" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="490" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Document Intelligence</text>
+<rect x="730" y="572" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="740" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Document AI</text>
+<rect x="980" y="572" width="260" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="990" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Tesseract, Docling</text>
+<rect x="30" y="606" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Speech and translation</text>
+<rect x="230" y="606" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Transcribe, Polly, Translate</text>
+<rect x="480" y="606" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Azure Speech, Translator</text>
+<rect x="730" y="606" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Speech-to-Text, Translation</text>
+<rect x="980" y="606" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Whisper on GPU nodes</text>
+<rect x="30" y="640" width="200" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="662" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Accelerators</text>
+<rect x="230" y="640" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="240" y="662" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >NVIDIA, Trainium, Inferentia</text>
+<rect x="480" y="640" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="490" y="662" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >NVIDIA GPU VMs (NC, ND)</text>
+<rect x="730" y="640" width="250" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="740" y="662" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >NVIDIA GPUs, TPUs</text>
+<rect x="980" y="640" width="260" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="990" y="662" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >GPU node pools (step 05)</text>
+<rect x="30" y="674" width="200" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="696" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Agent tracing</text>
+<rect x="230" y="674" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="240" y="696" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >AgentCore Observability</text>
+<rect x="480" y="674" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="490" y="696" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Foundry tracing, App Insights</text>
+<rect x="730" y="674" width="250" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="740" y="696" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Agent observability</text>
+<rect x="980" y="674" width="260" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="990" y="696" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >OpenTelemetry, Grafana</text>
+<text x="635.0" y="740" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Checked 21 December 2026. Check again before you decide: services and regions change.</text>
+</svg>

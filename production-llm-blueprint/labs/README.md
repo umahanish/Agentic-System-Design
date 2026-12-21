@@ -1,6 +1,6 @@
 # Labs: Production LLM Blueprint
 
-Eight labs, one for each decision in the blueprint that is easy to get wrong and easy to test. They run
+Nine labs, one for each decision in the blueprint that is easy to get wrong and easy to test. They run
 offline with Python 3.10 or newer, standard library only: no cloud account, no API key, no cost.
 
 Each lab has three parts:
@@ -74,3 +74,12 @@ Step [14](../blueprint/14-scaling-to-1m-users.md). Write `desired_replicas`, `si
 `min_warm_for_slo` and `gpu_cost`.
 **Checkpoint:** run `python3 lab08_gpu_autoscaling.py --cold-start 6`. How many more warm GPUs does a
 slower start cost you, in dollars a day?
+
+## Lab 9: managed or cloud-native
+
+The [AI services guide](../ai-services/README.md). Write `token_cost`, `replicas_for`, `selfhost_cost`,
+`break_even_turns`, `choose` and `rank`. You will price Brightly Bank's redacted turns per token and on your
+own GPUs, find where the two monthly bills cross, code the order of questions (residency, own weights, the
+eval gate, money, team), and score three vector stores with a weighted matrix.
+**Checkpoint:** on cost alone self-hosting wins at Brightly's volume. Which fact in ADR-001 stops it, and
+what would you have to measure to change the decision?

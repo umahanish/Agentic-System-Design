@@ -39,7 +39,9 @@ Bedrock, Microsoft Foundry or Vertex AI), **serve an open-weight model** on thei
 stay in their control, and **adapt** a model (prompts, retrieval, a small fine-tuned adapter) when
 measurements show it helps. [Step 01](blueprint/01-decide-what-you-build.md) walks through that choice.
 Brightly Bank uses both: Claude for most turns, and a self-hosted model for the 5% of turns that carry
-card data and must stay in-country.
+card data and must stay in-country. For every other AI building block (agents, memory, retrieval,
+guardrails, documents, speech), the [AI services guide](ai-services/README.md) says when to use each
+cloud's managed service and when to run a cloud-native part yourself.
 
 ## The blueprint, one page per step
 
@@ -65,7 +67,7 @@ and a **best-practice checklist**. Read them in order the first time.
 | [15 Observability, SLOs and cost](blueprint/15-observability-slos-cost.md) | SLOs with burn-rate alerts, traces per turn, cost per conversation | |
 | [16 Go-live, operations and teardown](blueprint/16-go-live-and-teardown.md) | A readiness review, a canary with rules, runbooks, and a clean teardown | [Lab 1](labs/README.md#lab-1-cost-guard-and-teardown) |
 
-Also: [the same building blocks on each cloud](cloud-map.md) · [one request, end to end](blueprint/09-model-serving.md#one-request-end-to-end) · [capstone](capstone.md) · [quiz](quiz.md) · [trainer guide](trainer-guide.md) · [visual guide](visual-guide.md) · [cheat sheet](cheat-sheet.md) · [sources](sources.md)
+Also: [the same building blocks on each cloud](cloud-map.md) · [AI services: managed or cloud-native?](ai-services/README.md) · [one request, end to end](blueprint/09-model-serving.md#one-request-end-to-end) · [capstone](capstone.md) · [quiz](quiz.md) · [trainer guide](trainer-guide.md) · [visual guide](visual-guide.md) · [cheat sheet](cheat-sheet.md) · [sources](sources.md)
 
 ## Files
 
@@ -77,7 +79,8 @@ Also: [the same building blocks on each cloud](cloud-map.md) · [one request, en
 | [`evals/`](evals/) | The eval harness: golden, safety and PII suites, the gate, an LLM-judge helper | Yes, offline against the built-in model; runs against any OpenAI-compatible endpoint |
 | [`guardrails/`](guardrails/) | One function for Bedrock Guardrails, Prompt Shields and Model Armor, fail closed | Request and response shapes unit-tested offline; not called against a live cloud |
 | [`mlops/`](mlops/) | Dataset checks, a file-based model registry with lineage and promotion | Yes, offline |
-| [`labs/`](labs/README.md) | Eight labs with exercises, reference solutions, `check.py` and tests | Yes |
+| [`ai-services/`](ai-services/README.md) | Which AI services each cloud offers, and when to use them or cloud-native parts instead, with a page per cloud and a catalog | Lab 9 and the catalog table are checked offline; names checked against vendor pages on the date given |
+| [`labs/`](labs/README.md) | Nine labs with exercises, reference solutions, `check.py` and tests | Yes |
 | [`tools/`](tools/) | Plan gate, manifest checks, image pinning, the 1M-user sizing, picture generator | Yes |
 
 The starter agent gained one setting for this module: `LLM_PROVIDER` (`anthropic`, `bedrock`, `vertex`
@@ -93,6 +96,7 @@ python3 check.py lab01                   # then write exercises/lab01.py until t
 python3 ../evals/run_evals.py --target builtin                      # the eval gate: PROMOTE
 python3 ../evals/run_evals.py --target builtin --variant regressed  # a broken candidate: BLOCK
 python3 ../tools/size_for_1m.py          # customers to pods, GPUs and tokens a minute
+python3 lab09_service_tier.py            # managed or self-hosted: where the bills cross
 python3 ../run_all_checks.py             # every check in this module
 ```
 
@@ -133,6 +137,8 @@ By the end, a learner can:
 10. Build the IaC, MLOps and application pipelines and connect them through GitOps (step 13).
 11. Size a system for 1 million users, from customers to pods, GPUs and tokens a minute, and scale it (step 14).
 12. Run it: SLOs, traces, cost per conversation, a go-live review, and a clean teardown (steps 15, 16).
+13. Choose, per component, between a cloud's managed AI service and a cloud-native part you run, from
+    residency, your own weights, the eval gate, cost and the team, and record it as an ADR ([AI services guide](ai-services/README.md), lab 9).
 
 ## Where it fits
 

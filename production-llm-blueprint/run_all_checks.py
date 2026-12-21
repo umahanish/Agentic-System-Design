@@ -77,6 +77,9 @@ def pictures() -> None:
     text = (HERE / "cloud-map.md").read_text(encoding="utf-8")
     outcome(gen.with_table(text) == text, "cloud-map.md table matches the generator's data",
             f"run `python3 {TOOLS}/gen_visuals.py`.")
+    catalog = (HERE / "ai-services" / "catalog.md").read_text(encoding="utf-8")
+    outcome(gen.with_catalog(catalog) == catalog, "ai-services/catalog.md table matches the generator's data",
+            f"run `python3 {TOOLS}/gen_visuals.py`.")
 
 
 def eval_gate() -> None:
