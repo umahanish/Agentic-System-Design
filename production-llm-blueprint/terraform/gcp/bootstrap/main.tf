@@ -163,7 +163,7 @@ resource "google_project_iam_member" "plan_viewer" {
 # billing account, so a billing admin grants roles/billing.costsManager there (or set billing_account = "").
 # What each role covers: Artifact Registry, Cloud KMS, VPC with router and NAT, the firewall rules a
 # private GKE cluster needs, GKE, the node and workload service accounts (and running node pools as one),
-# the Model Armor template, project-level role bindings, Secret Manager, turning on APIs, and the bucket.
+# the Model Armor template, Secret Manager, turning on APIs, and the bucket. Project IAM is below.
 locals {
   apply_roles = toset([
     "roles/artifactregistry.admin",
@@ -174,7 +174,6 @@ locals {
     "roles/iam.serviceAccountAdmin",
     "roles/iam.serviceAccountUser",
     "roles/modelarmor.admin",
-    "roles/resourcemanager.projectIamAdmin",
     "roles/secretmanager.admin",
     "roles/serviceusage.serviceUsageAdmin",
     "roles/storage.admin",
@@ -186,6 +185,32 @@ resource "google_project_iam_member" "apply" {
   project  = var.project_id
   role     = each.value
   member   = "serviceAccount:${google_service_account.github["apply"].email}"
+}
+
+# The main root grants project roles to the node and workload identities, so apply may change project
+# IAM, but an IAM condition limits it to these six roles. It cannot grant Owner or Editor, to itself
+# or anyone. Add a role here when the main root starts granting a new one.
+locals {
+  grantable_project_roles = [
+    "roles/aiplatform.user",
+    "roles/logging.logWriter",
+    "roles/modelarmor.user",
+    "roles/monitoring.metricWriter",
+    "roles/monitoring.viewer",
+    "roles/stackdriver.resourceMetadata.writer",
+  ]
+}
+
+resource "google_project_iam_member" "apply_project_iam" {
+  project = var.project_id
+  role    = "roles/resourcemanager.projectIamAdmin"
+  member  = "serviceAccount:${google_service_account.github["apply"].email}"
+
+  condition {
+    title       = "only-workload-roles"
+    description = "May grant or revoke only the roles the blueprint gives its nodes and workloads"
+    expression  = "api.getAttribute('iam.googleapis.com/modifiedGrantsByRole', []).hasOnly(${jsonencode(local.grantable_project_roles)})"
+  }
 }
 
 output "state_bucket" {

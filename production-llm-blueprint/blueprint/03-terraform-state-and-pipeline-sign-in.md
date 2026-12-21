@@ -54,13 +54,18 @@ The apply identity is the most powerful thing in the whole setup: anyone who can
 |---|---|---|---|
 | AWS | `ReadOnlyAccess` | `PowerUserAccess` (every service, no IAM) plus IAM only for roles and policies named `brightly-llm-*`, attaching only AWS `Amazon*` service policies or the project's own | Make any role an administrator, or touch IAM outside the project |
 | Azure | `Reader` on the workload resource group | `Contributor` and `Role Based Access Control Administrator` on that resource group only, with a condition that allows assigning just the five roles the workloads need | Change anything else in the subscription, or make anyone Owner |
-| Google Cloud | `roles/viewer` | Twelve named roles (GKE, network, KMS, Artifact Registry, Secret Manager, Model Armor, service accounts, project IAM, storage, APIs), not Owner | Delete the project, change billing, or use APIs the blueprint does not |
+| Google Cloud | `roles/viewer` | Eleven named roles (GKE, network, KMS, Artifact Registry, Secret Manager, Model Armor, service accounts, storage, APIs), not Owner, plus project IAM admin with an IAM condition that allows granting only the six roles the nodes and workloads need | Grant Owner or Editor, delete the project, or change billing |
 
 On Azure the bootstrap creates the resource group (`brightly-llm-dev-rg` for `environment = "dev"`), and
 the main root only reads it: the pipeline works inside a group it cannot leave. Add an environment to
 the bootstrap's `environments` list before you deploy it. A subscription owner still does two things
 once by hand, because they are subscription-wide: registering the resource providers (step 02) and the
 bootstrap itself.
+
+On Google Cloud the trust itself is narrow too: the Workload Identity provider accepts tokens only from
+your repository (`attribute_condition`), each service account accepts only its own GitHub subject, and
+both identities may only read and write objects in the state bucket (`roles/storage.objectUser`), not
+change its settings or who can use it.
 
 Both state buckets on AWS and Google Cloud also write **access logs** to a bucket of their own: every read
 and write of the state, with who did it. State holds the shape of your whole platform, so you want that
