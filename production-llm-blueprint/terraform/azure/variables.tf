@@ -3,11 +3,6 @@ variable "subscription_id" {
   type        = string
 }
 
-variable "location" {
-  description = "Azure region. Choose it from data residency first, then latency (blueprint step 02)."
-  type        = string
-}
-
 variable "environment" {
   type    = string
   default = "dev"

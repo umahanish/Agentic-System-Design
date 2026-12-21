@@ -11,8 +11,8 @@ locals {
 resource "azurerm_user_assigned_identity" "workload" {
   for_each            = local.workloads
   name                = "${local.prefix}-${each.key}"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   tags                = local.tags
 }
 
@@ -32,6 +32,8 @@ resource "azurerm_role_assignment" "agent_content_safety" {
   principal_id         = azurerm_user_assigned_identity.workload["agent"].principal_id
 }
 
+# The pipeline may assign roles only inside the workload resource group (step 03). Keep the Foundry
+# resource in that group, or ask its owner to make this assignment if it lives somewhere else.
 resource "azurerm_role_assignment" "agent_foundry" {
   count                = var.foundry_account_id == "" ? 0 : 1
   scope                = var.foundry_account_id

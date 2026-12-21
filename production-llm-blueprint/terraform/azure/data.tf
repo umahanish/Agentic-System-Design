@@ -2,8 +2,8 @@
 
 resource "azurerm_container_registry" "main" {
   name                = "${local.compact}acr"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   sku                 = "Premium" # private endpoints, zone redundancy, retention
   admin_enabled       = false     # no shared username and password: Entra ID only
   # Hosted CI runners push over the internet in dev. In prod, push from runners inside the VNet.
@@ -18,8 +18,8 @@ resource "azurerm_container_registry" "main" {
 
 resource "azurerm_key_vault" "main" {
   name                       = "${local.compact}-kv"
-  location                   = azurerm_resource_group.main.location
-  resource_group_name        = azurerm_resource_group.main.name
+  location                   = data.azurerm_resource_group.main.location
+  resource_group_name        = data.azurerm_resource_group.main.name
   tenant_id                  = data.azurerm_client_config.current.tenant_id
   sku_name                   = "standard"
   rbac_authorization_enabled = true
@@ -36,8 +36,8 @@ resource "azurerm_key_vault" "main" {
 
 resource "azurerm_storage_account" "models" {
   name                              = "${local.compact}models"
-  location                          = azurerm_resource_group.main.location
-  resource_group_name               = azurerm_resource_group.main.name
+  location                          = data.azurerm_resource_group.main.location
+  resource_group_name               = data.azurerm_resource_group.main.name
   account_tier                      = "Standard"
   account_replication_type          = "ZRS"
   min_tls_version                   = "TLS1_2"
@@ -59,6 +59,20 @@ resource "azurerm_storage_account" "models" {
   }
 }
 
+# Access logs for the model files: every read, write and delete, with the identity that did it (step 15).
+resource "azurerm_monitor_diagnostic_setting" "models_blob" {
+  name                       = "access-logs"
+  target_resource_id         = "${azurerm_storage_account.models.id}/blobServices/default"
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+
+  dynamic "enabled_log" {
+    for_each = ["StorageRead", "StorageWrite", "StorageDelete"]
+    content {
+      category = enabled_log.value
+    }
+  }
+}
+
 resource "azurerm_storage_container" "models" {
   name                  = "models"
   storage_account_id    = azurerm_storage_account.models.id
@@ -68,8 +82,8 @@ resource "azurerm_storage_container" "models" {
 # Azure AI Content Safety: Prompt Shields and harm categories (step 10). Entra ID only, private only.
 resource "azurerm_cognitive_account" "content_safety" {
   name                          = "${local.prefix}-safety"
-  location                      = azurerm_resource_group.main.location
-  resource_group_name           = azurerm_resource_group.main.name
+  location                      = data.azurerm_resource_group.main.location
+  resource_group_name           = data.azurerm_resource_group.main.name
   kind                          = "ContentSafety"
   sku_name                      = "S0"
   custom_subdomain_name         = "${local.prefix}-safety" # needed for Entra ID tokens

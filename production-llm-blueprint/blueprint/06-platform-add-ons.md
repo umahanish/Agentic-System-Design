@@ -24,19 +24,37 @@ three clouds stay the same; swapping one for the managed version is a fine ADR.
 
 ## Do it
 
-Pin every chart. Find the current version, test it in dev, and write it in your install script:
+Every chart is pinned in [`k8s/platform/addons.yaml`](../k8s/platform/addons.yaml), in install order.
+Later add-ons use earlier ones: the monitoring stack first (KEDA and the SLOs read its Prometheus), then
+External Secrets, Kyverno, Istio ambient, KEDA, Envoy Gateway and Argo CD. Print the exact commands for
+your cluster and run them:
 
 ```bash
-helm repo add kyverno https://kyverno.github.io/kyverno/
-helm search repo kyverno/kyverno --versions | head -3        # pick a version, then pin it below
-helm install kyverno kyverno/kyverno -n kyverno --create-namespace --version <tested-version>
+python3 production-llm-blueprint/tools/addons.py --cloud eks      # or aks, gke
 ```
 
-Install in this order, because later ones use earlier ones: kube-prometheus-stack (namespace
-`monitoring`, release name `kube-prometheus-stack`), External Secrets (namespace `external-secrets`,
-service account `external-secrets`: the Terraform trusts exactly that name), Kyverno, Istio ambient (on
-GKE set the GKE platform value from Istio's platform prerequisites), KEDA, Envoy Gateway, Argo CD (namespace
-`argocd`), and on AKS the NVIDIA device plugin with a toleration for `nvidia.com/gpu`.
+| Add-on | Chart | Pinned version (21 December 2026) |
+|---|---|---|
+| kube-prometheus-stack | `prometheus-community/kube-prometheus-stack` | 80.0.0 |
+| External Secrets Operator | `external-secrets/external-secrets` | 2.15.0 |
+| Kyverno | `kyverno/kyverno` | 3.10.0 |
+| Istio ambient | `istio/base`, `istio/istiod`, `istio/cni`, `istio/ztunnel` | 1.32.2 |
+| KEDA | `kedacore/keda` | 2.21.2 |
+| Envoy Gateway | `oci://docker.io/envoyproxy/gateway-helm` | v1.9.1 |
+| Argo CD | `argo/argo-cd` | 9.1.0 |
+| NVIDIA device plugin (AKS only) | `nvdp/nvidia-device-plugin` | 0.19.2 |
+
+The names matter to later steps: release `kube-prometheus-stack` in namespace `monitoring` (the
+PodMonitor and KEDA find Prometheus by them), release `external-secrets` in namespace `external-secrets`
+(the Terraform trusts exactly that service account), release `envoy-gateway` (step 16 removes it), and
+namespace `argocd`. On GKE, add `--set global.platform=gke` to the Istio `cni` and `ztunnel` installs, as
+Istio's platform prerequisites say.
+
+**Why pinned versions:** a chart without `--version` installs whatever is newest that day, so two
+clusters built a week apart differ and an upgrade happens without anyone deciding it. The course's CI
+checks that every pinned version exists in its official repository (`addons.py --check`), but it does not
+install them: run them in dev first, then move the pin in a pull request like any other change. A bot such
+as Renovate or Dependabot can open those pull requests for you.
 
 On Azure, the External Secrets service account also needs the label and client-id annotation for Entra
 Workload ID (the client id is in `terraform output workload_client_ids`).
@@ -52,7 +70,7 @@ kubectl get clustersecretstore,clusterpolicy                  # after step 08's 
 ## Common mistakes
 
 - **Unpinned charts.** `helm install` without `--version` takes whatever is newest that day, and two
-  clusters built a week apart differ.
+  clusters built a week apart differ. Change a version in `addons.yaml`, never on the command line.
 - **Installing the policies before the controllers.** Kubernetes rejects a `ClusterPolicy` or a
   `ScaledObject` whose CRD does not exist yet.
 - **Kyverno in Enforce mode on day one with a typo in the signer subject.** Nothing starts. Start a new

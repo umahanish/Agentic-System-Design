@@ -1,7 +1,7 @@
 # Step 02: a budget on the resource group, with alerts before the bill surprises you.
 resource "azurerm_consumption_budget_resource_group" "monthly" {
   name              = "${local.prefix}-monthly"
-  resource_group_id = azurerm_resource_group.main.id
+  resource_group_id = data.azurerm_resource_group.main.id
   amount            = var.monthly_budget_usd
   time_grain        = "Monthly"
 

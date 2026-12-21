@@ -5,7 +5,7 @@ services ([cloud map](../cloud-map.md)).
 
 | Root | Builds | Step |
 |---|---|---|
-| `aws/bootstrap`, `azure/bootstrap`, `gcp/bootstrap` | State storage and GitHub OIDC identities (plan, apply). Apply once, from your terminal | [03](../blueprint/03-terraform-state-and-pipeline-sign-in.md) |
+| `aws/bootstrap`, `azure/bootstrap`, `gcp/bootstrap` | State storage with access logs, and GitHub OIDC identities (plan, apply) with only the rights the main root needs; on Azure also the workload resource group. Apply once, from your terminal | [03](../blueprint/03-terraform-state-and-pipeline-sign-in.md) |
 | `aws/` | VPC, EKS Auto Mode, Pod Identity roles, ECR, S3, KMS, Secrets Manager, Bedrock guardrail, budget | 02, 04, 05, 07 to 11 |
 | `azure/` | VNet, private endpoints and DNS, AKS with system, CPU and GPU pools, managed identities, ACR, Key Vault, Blob, Content Safety, budget | same |
 | `gcp/` | VPC, Cloud NAT, KMS, regional GKE with CPU and GPU pools, workload identity bindings, Artifact Registry, GCS, Secret Manager, Model Armor, budget | same |

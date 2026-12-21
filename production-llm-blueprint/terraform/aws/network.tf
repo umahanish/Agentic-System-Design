@@ -17,10 +17,13 @@ module "vpc" {
   one_nat_gateway_per_az = !var.single_nat_gateway
 
   # Flow logs: who talked to whom. You need them for incident response, not just for audits.
+  # The role and policy names start with the project name, because the pipeline may only manage those.
   enable_flow_log                                 = true
   create_flow_log_cloudwatch_log_group            = true
   create_flow_log_cloudwatch_iam_role             = true
   flow_log_cloudwatch_log_group_retention_in_days = 30
+  vpc_flow_log_iam_role_name                      = "${local.prefix}-vpc-flow-log"
+  vpc_flow_log_iam_policy_name                    = "${local.prefix}-vpc-flow-log"
 
   # Tags the AWS load balancer integration uses to find subnets.
   public_subnet_tags  = { "kubernetes.io/role/elb" = 1 }

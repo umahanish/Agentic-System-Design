@@ -1,7 +1,6 @@
 # Copy to terraform.tfvars (Git ignores it) and change the values.
 subscription_id = "00000000-0000-0000-0000-000000000000"
-location        = "qatarcentral"   # Doha. Check that the GPU size you need is offered here first.
-environment     = "dev"
+environment     = "dev"            # the bootstrap made the brightly-llm-dev-rg resource group (step 03)
 name            = "brightly-llm"
 owner           = "student-01"
 

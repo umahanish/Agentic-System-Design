@@ -171,18 +171,185 @@ resource "aws_iam_role_policy" "plan_state" {
   policy = data.aws_iam_policy_document.state_access.json
 }
 
-# The apply role can change the account, so only the protected environment may use it.
-# AdministratorAccess keeps the class simple. In a real company, replace it with a policy that
-# allows only the services in ../ and add a permissions boundary.
+# The apply role changes the account, so only the protected environment may use it. Least privilege:
+# PowerUserAccess covers the services in ../ but no IAM at all; the policy below adds IAM only for roles
+# and policies whose names start with var.name, and it may attach only AWS's Amazon* service policies or
+# this project's own. So the pipeline cannot make itself, or anything else, an administrator.
 resource "aws_iam_role" "apply" {
   name                 = "${var.name}-github-apply"
   assume_role_policy   = data.aws_iam_policy_document.trust_apply.json
   max_session_duration = 3600
 }
 
-resource "aws_iam_role_policy_attachment" "apply_admin" {
+resource "aws_iam_role_policy_attachment" "apply_power_user" {
   role       = aws_iam_role.apply.name
-  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+  policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
+}
+
+locals {
+  account_id       = data.aws_caller_identity.current.account_id
+  project_roles    = "arn:aws:iam::${local.account_id}:role/${var.name}-*"
+  project_policies = "arn:aws:iam::${local.account_id}:policy/${var.name}-*"
+}
+
+data "aws_iam_policy_document" "apply_iam" {
+  statement {
+    sid       = "ReadIam"
+    resources = [local.project_roles, local.project_policies, "arn:aws:iam::aws:policy/*"]
+    actions = [
+      "iam:GetRole",
+      "iam:GetRolePolicy",
+      "iam:GetPolicy",
+      "iam:GetPolicyVersion",
+      "iam:ListRolePolicies",
+      "iam:ListAttachedRolePolicies",
+      "iam:ListPolicyVersions",
+      "iam:ListInstanceProfilesForRole",
+      "iam:ListRoleTags",
+      "iam:ListPolicyTags",
+    ]
+  }
+  statement {
+    sid       = "ManageProjectRoles"
+    resources = [local.project_roles]
+    actions = [
+      "iam:CreateRole",
+      "iam:DeleteRole",
+      "iam:UpdateRole",
+      "iam:UpdateAssumeRolePolicy",
+      "iam:TagRole",
+      "iam:UntagRole",
+      "iam:PutRolePolicy",
+      "iam:DeleteRolePolicy",
+      "iam:DetachRolePolicy",
+      "iam:PassRole",
+    ]
+  }
+  statement {
+    sid       = "AttachOnlyServiceOrProjectPolicies"
+    actions   = ["iam:AttachRolePolicy"]
+    resources = [local.project_roles]
+    condition {
+      test     = "ArnLike"
+      variable = "iam:PolicyARN"
+      values   = ["arn:aws:iam::aws:policy/Amazon*", local.project_policies]
+    }
+  }
+  statement {
+    sid       = "ManageProjectPolicies"
+    resources = [local.project_policies]
+    actions = [
+      "iam:CreatePolicy",
+      "iam:DeletePolicy",
+      "iam:CreatePolicyVersion",
+      "iam:DeletePolicyVersion",
+      "iam:TagPolicy",
+      "iam:UntagPolicy",
+    ]
+  }
+  statement {
+    sid       = "ServiceLinkedRoles"
+    actions   = ["iam:CreateServiceLinkedRole"]
+    resources = ["arn:aws:iam::${local.account_id}:role/aws-service-role/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "apply_iam" {
+  name   = "project-iam-only"
+  role   = aws_iam_role.apply.id
+  policy = data.aws_iam_policy_document.apply_iam.json
+}
+
+# Server access logs: who read or changed which object, and when. Investigations need them, and
+# they live in their own bucket so nobody who can change the state bucket can also erase its trail.
+# Log delivery supports SSE-S3 only, so this bucket uses AES256 rather than the KMS key.
+resource "aws_s3_bucket" "access_logs" {
+  bucket = "${var.name}-tfstate-logs-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket_ownership_controls" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "access_logs" {
+  bucket                  = aws_s3_bucket.access_logs.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  rule {
+    id     = "expire-logs"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = 365
+    }
+  }
+}
+
+data "aws_iam_policy_document" "access_logs" {
+  statement {
+    sid       = "S3ServerAccessLogs"
+    effect    = "Allow"
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.access_logs.arn}/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["logging.s3.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = [aws_s3_bucket.state.arn]
+    }
+  }
+  statement {
+    sid       = "DenyInsecureTransport"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.access_logs.arn, "${aws_s3_bucket.access_logs.arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "access_logs" {
+  bucket = aws_s3_bucket.access_logs.id
+  policy = data.aws_iam_policy_document.access_logs.json
+}
+
+resource "aws_s3_bucket_logging" "state" {
+  bucket        = aws_s3_bucket.state.id
+  target_bucket = aws_s3_bucket.access_logs.id
+  target_prefix = "state/"
 }
 
 output "state_bucket" {

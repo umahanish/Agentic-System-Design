@@ -1,7 +1,10 @@
-# Step 03: run once, from your own terminal (az login first). It makes:
+# Step 03: run once, from your own terminal (az login first, as someone who may assign roles). It makes:
 #   1. a storage account and container for Terraform state (Entra ID only, versioned)
-#   2. two user-assigned identities that trust GitHub's OIDC tokens: "plan" for pull requests and
+#   2. the workload resource group for each environment, which the main root (terraform/azure) fills
+#   3. two user-assigned identities that trust GitHub's OIDC tokens: "plan" for pull requests and
 #      "apply" for the protected environment. GitHub never holds a client secret.
+# Least privilege: the pipeline's roles stop at those resource groups. It cannot touch anything else
+# in the subscription, and it may hand out only the five roles the main root assigns to workloads.
 terraform {
   required_version = ">= 1.10"
   required_providers {
@@ -43,6 +46,17 @@ variable "github_repository" {
 variable "apply_environment" {
   type    = string
   default = "production"
+}
+
+variable "environments" {
+  description = "One workload resource group per environment the main root deploys (its environment variable)."
+  type        = list(string)
+  default     = ["dev"]
+}
+
+variable "owner" {
+  type    = string
+  default = "platform-team"
 }
 
 data "azurerm_subscription" "current" {}
@@ -111,7 +125,20 @@ resource "azurerm_federated_identity_credential" "github" {
   subject                   = each.value
 }
 
-# Both read and write state; plan can only read the subscription, apply can change it.
+# The main root deploys into these. Making them here keeps the pipeline's roles inside them.
+resource "azurerm_resource_group" "workload" {
+  for_each = toset(var.environments)
+  name     = "${var.name}-${each.key}-rg"
+  location = var.location
+  tags = {
+    project     = var.name
+    environment = each.key
+    owner       = var.owner
+    managed_by  = "terraform-bootstrap"
+  }
+}
+
+# Both read and write state.
 resource "azurerm_role_assignment" "state" {
   for_each             = local.identities
   scope                = azurerm_storage_container.state.id
@@ -119,24 +146,58 @@ resource "azurerm_role_assignment" "state" {
   principal_id         = azurerm_user_assigned_identity.github[each.key].principal_id
 }
 
+# Plan reads the workload resource groups; apply changes them. Nothing at subscription scope.
 resource "azurerm_role_assignment" "plan_reader" {
-  scope                = data.azurerm_subscription.current.id
+  for_each             = azurerm_resource_group.workload
+  scope                = each.value.id
   role_definition_name = "Reader"
   principal_id         = azurerm_user_assigned_identity.github["plan"].principal_id
 }
 
 resource "azurerm_role_assignment" "apply_contributor" {
-  scope                = data.azurerm_subscription.current.id
+  for_each             = azurerm_resource_group.workload
+  scope                = each.value.id
   role_definition_name = "Contributor"
   principal_id         = azurerm_user_assigned_identity.github["apply"].principal_id
 }
 
-# The main root assigns roles to workload identities, so apply also needs to manage role assignments.
-# In a real company, limit this with a condition on which roles it may assign.
+# The main root gives workload identities their roles, so apply may manage role assignments, but only
+# for these five roles (an ABAC condition on the assignment). It cannot make anyone Owner.
+locals {
+  assignable_roles = [
+    "AcrPull",
+    "Cognitive Services User",
+    "Key Vault Secrets User",
+    "Network Contributor",
+    "Storage Blob Data Reader",
+  ]
+}
+
+data "azurerm_role_definition" "assignable" {
+  for_each = toset(local.assignable_roles)
+  name     = each.key
+  scope    = data.azurerm_subscription.current.id
+}
+
+locals {
+  role_guids = join(", ", [for r in data.azurerm_role_definition.assignable : basename(r.role_definition_id)])
+  only_assignable_roles = join(" AND ", [
+    "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.role_guids}}))",
+    "((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.role_guids}}))",
+  ])
+}
+
 resource "azurerm_role_assignment" "apply_rbac_admin" {
-  scope                = data.azurerm_subscription.current.id
+  for_each             = azurerm_resource_group.workload
+  scope                = each.value.id
   role_definition_name = "Role Based Access Control Administrator"
   principal_id         = azurerm_user_assigned_identity.github["apply"].principal_id
+  condition_version    = "2.0"
+  condition            = local.only_assignable_roles
+}
+
+output "workload_resource_groups" {
+  value = { for env, rg in azurerm_resource_group.workload : env => rg.name }
 }
 
 output "state_storage_account" {

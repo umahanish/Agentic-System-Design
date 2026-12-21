@@ -16,8 +16,7 @@ locals {
   }
 }
 
-resource "azurerm_resource_group" "main" {
-  name     = "${local.prefix}-rg"
-  location = var.location
-  tags     = local.tags
+# The bootstrap root (step 03) makes this resource group, so the pipeline's roles can stop at it.
+data "azurerm_resource_group" "main" {
+  name = "${local.prefix}-rg"
 }

@@ -113,6 +113,21 @@ def manifests() -> None:
             "run `python3 tools/check_manifests.py`: " + " | ".join(out.strip().splitlines()[-4:]))
 
 
+def addon_pins() -> None:
+    """Every add-on in k8s/platform/addons.yaml has an exact version, and step 06 shows the same ones."""
+    try:
+        import yaml
+    except ImportError:
+        general.record("SKIP", "Add-on charts pinned, and step 06 lists the same versions", "needs PyYAML")
+        return
+    charts = yaml.safe_load((HERE / "k8s" / "platform" / "addons.yaml").read_text(encoding="utf-8"))["charts"]
+    page = (HERE / "blueprint" / "06-platform-add-ons.md").read_text(encoding="utf-8")
+    code, out, _ = run(["tools/addons.py"])
+    unlisted = sorted({str(c["version"]) for c in charts} - set(re.findall(r"\| (v?\d+\.\d+\.\d+) \|", page)))
+    outcome(code == 0 and not unlisted, "Add-on charts pinned, and step 06 lists the same versions",
+            f"run `python3 tools/addons.py`: {out[-200:]}; versions missing from step 06's table: {unlisted}")
+
+
 def terraform_text() -> None:
     """Without Terraform installed: every root pins its versions and declares what it uses (CI validates)."""
     problems = []
@@ -135,7 +150,7 @@ def main() -> int:
     if sys.version_info < (3, 10):
         return 1
     for step in (general.unit_tests, general.lab_demos, labs_and_exercises, pictures, eval_gate, tools,
-                 manifests, terraform_text, general.links, general.mermaid):
+                 manifests, addon_pins, terraform_text, general.links, general.mermaid):
         step()
     failed = sum(r[0] == "FAIL" for r in general.results)
     total = len(general.results)

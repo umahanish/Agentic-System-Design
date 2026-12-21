@@ -21,6 +21,7 @@
 python3 tools/size_for_1m.py                                   # customers -> pods, GPUs, tokens a minute
 python3 tools/plan_gate.py plan.json --environment prod        # lab 2's rules on a real plan
 python3 tools/check_manifests.py                               # render and check the overlays
+python3 tools/addons.py --cloud eks                          # pinned helm installs for the add-ons (step 06)
 python3 evals/run_evals.py --base-url http://127.0.0.1:8000    # suites and the gate on an endpoint
 python3 mlops/registry.py show --registry mlops/registry.json  # what is where, and from what
 ```

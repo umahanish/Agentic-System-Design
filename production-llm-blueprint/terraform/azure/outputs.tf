@@ -3,7 +3,7 @@ output "cluster_name" {
 }
 
 output "kubeconfig_command" {
-  value = "az aks get-credentials -g ${azurerm_resource_group.main.name} -n ${azurerm_kubernetes_cluster.main.name} && kubelogin convert-kubeconfig -l azurecli"
+  value = "az aks get-credentials -g ${data.azurerm_resource_group.main.name} -n ${azurerm_kubernetes_cluster.main.name} && kubelogin convert-kubeconfig -l azurecli"
 }
 
 output "registry" {

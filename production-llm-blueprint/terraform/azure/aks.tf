@@ -1,8 +1,8 @@
 # Step 05: the Kubernetes cluster.
 resource "azurerm_log_analytics_workspace" "main" {
   name                = "${local.prefix}-logs"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   sku                 = "PerGB2018"
   retention_in_days   = 30
   tags                = local.tags
@@ -10,8 +10,8 @@ resource "azurerm_log_analytics_workspace" "main" {
 
 resource "azurerm_kubernetes_cluster" "main" {
   name                = "${local.prefix}-aks"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   dns_prefix          = local.prefix
   kubernetes_version  = var.kubernetes_version
   sku_tier            = "Standard" # financially backed API server uptime SLA

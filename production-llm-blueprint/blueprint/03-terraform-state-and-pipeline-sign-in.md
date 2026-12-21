@@ -31,6 +31,7 @@ account, trusted only for jobs in the protected `production` environment).
 cd production-llm-blueprint/terraform/aws/bootstrap          # or azure/bootstrap, gcp/bootstrap
 terraform init
 terraform apply -var region=me-central-1 -var github_repository=you/your-fork
+#   Azure: -var location=qatarcentral -var subscription_id=... (Doha; check the GPU size is offered there)
 terraform output                                              # names to put in GitHub
 ```
 
@@ -43,6 +44,27 @@ The `sub` claim GitHub sends looks like `repo:you/your-fork:pull_request` for a 
 ([GitHub: OIDC in AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws),
 [in Google Cloud](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-google-cloud-platform)).
 Matching the full subject is what stops a fork, another branch or another repository from using the role.
+
+### How much the pipeline may change (least privilege)
+
+The apply identity is the most powerful thing in the whole setup: anyone who can run a job in the
+`production` environment acts with its rights. So give it what the main root needs, and no more:
+
+| | Plan identity | Apply identity | What it still cannot do |
+|---|---|---|---|
+| AWS | `ReadOnlyAccess` | `PowerUserAccess` (every service, no IAM) plus IAM only for roles and policies named `brightly-llm-*`, attaching only AWS `Amazon*` service policies or the project's own | Make any role an administrator, or touch IAM outside the project |
+| Azure | `Reader` on the workload resource group | `Contributor` and `Role Based Access Control Administrator` on that resource group only, with a condition that allows assigning just the five roles the workloads need | Change anything else in the subscription, or make anyone Owner |
+| Google Cloud | `roles/viewer` | Twelve named roles (GKE, network, KMS, Artifact Registry, Secret Manager, Model Armor, service accounts, project IAM, storage, APIs), not Owner | Delete the project, change billing, or use APIs the blueprint does not |
+
+On Azure the bootstrap creates the resource group (`brightly-llm-dev-rg` for `environment = "dev"`), and
+the main root only reads it: the pipeline works inside a group it cannot leave. Add an environment to
+the bootstrap's `environments` list before you deploy it. A subscription owner still does two things
+once by hand, because they are subscription-wide: registering the resource providers (step 02) and the
+bootstrap itself.
+
+Both state buckets on AWS and Google Cloud also write **access logs** to a bucket of their own: every read
+and write of the state, with who did it. State holds the shape of your whole platform, so you want that
+trail in an investigation, and nobody who can change the state can erase it.
 
 ### The plan gate (lab 2)
 
@@ -77,5 +99,7 @@ python3 ../../tools/plan_gate.py plan.json --environment prod
 - [ ] Remote state, versioned, encrypted, locked, and the bucket protected from deletion
 - [ ] OIDC for every pipeline; no cloud keys in GitHub
 - [ ] Separate plan and apply identities; apply only from a protected environment with reviewers
+- [ ] The apply identity has only the rights the main root needs, and cannot grant itself more
+- [ ] Access logs on the state bucket, kept in a separate bucket
 - [ ] The plan gate runs on every plan, in the pipeline and on your laptop
 - [ ] Provider versions pinned with `~>` and a lock file committed (`.terraform.lock.hcl`)

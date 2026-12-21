@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Print, or check, the pinned Helm installs for the platform add-ons (blueprint step 06).
+
+    python3 production-llm-blueprint/tools/addons.py            # the helm commands, in install order
+    python3 production-llm-blueprint/tools/addons.py --cloud aks
+    python3 production-llm-blueprint/tools/addons.py --check    # CI: every pinned version exists
+
+The versions live in k8s/platform/addons.yaml. --check needs helm on the PATH and internet access; when a
+version is missing it prints the newest ones the repository has, so you can pick a tested one.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ADDONS = Path(__file__).resolve().parents[1] / "k8s" / "platform" / "addons.yaml"
+VERSION = re.compile(r"v?\d+\.\d+\.\d+")
+
+
+def load() -> list[dict]:
+    import yaml  # PyYAML
+    return yaml.safe_load(ADDONS.read_text(encoding="utf-8"))["charts"]
+
+
+def problems(charts: list[dict]) -> list[str]:
+    """Every chart needs a release, a repository, a chart, a namespace and an exact version."""
+    found = []
+    for c in charts:
+        missing = [k for k in ("release", "repo", "chart", "version", "namespace") if not c.get(k)]
+        if missing:
+            found.append(f"{c.get('release', '?')}: missing {', '.join(missing)}")
+        elif not VERSION.fullmatch(str(c["version"])):
+            found.append(f"{c['release']}: version {c['version']!r} is not an exact x.y.z version")
+    return found
+
+
+def repo_name(c: dict) -> str:
+    """The local name for the chart repository, as its own docs use it (repo_name in addons.yaml)."""
+    return c.get("repo_name") or re.sub(r"[^a-z0-9-]", "-", c["release"])
+
+
+def ref(c: dict) -> str:
+    """oci://host/path/chart, or <repo-name>/<chart> after helm repo add."""
+    return f"{c['repo']}/{c['chart']}" if c["repo"].startswith("oci://") else f"{repo_name(c)}/{c['chart']}"
+
+
+def commands(charts: list[dict], cloud: str) -> list[str]:
+    lines = sorted({f"helm repo add {repo_name(c)} {c['repo']}" for c in charts if not c["repo"].startswith("oci://")})
+    lines.append("helm repo update")
+    for c in charts:
+        if c.get("only") and c["only"] != cloud:
+            continue
+        sets = "".join(f" --set {shlex.quote(s)}" for s in c.get("set", []))
+        lines.append(f"helm upgrade --install {c['release']} {ref(c)} --version {c['version']} "
+                     f"-n {c['namespace']} --create-namespace --wait{sets}")
+    return lines
+
+
+def helm(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["helm", *args], capture_output=True, text=True, timeout=180)
+
+
+def check(charts: list[dict]) -> int:
+    for c in charts:
+        if not c["repo"].startswith("oci://"):
+            helm("repo", "add", "--force-update", repo_name(c), c["repo"])
+    helm("repo", "update")
+    failed = 0
+    for c in charts:
+        shown = helm("show", "chart", ref(c), "--version", str(c["version"]))
+        if shown.returncode == 0:
+            print(f"PASS {c['release']}: {ref(c)} {c['version']} exists")
+            continue
+        failed += 1
+        print(f"FAIL {c['release']}: {ref(c)} {c['version']} not found: {(shown.stderr or '').strip()[-200:]}")
+        if not c["repo"].startswith("oci://"):
+            newest = helm("search", "repo", ref(c), "--versions")
+            print("     newest:", " | ".join((newest.stdout or "").splitlines()[1:4]))
+    return 1 if failed else 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--cloud", choices=["eks", "aks", "gke"], default="eks")
+    ap.add_argument("--check", action="store_true", help="check that every pinned version exists (needs helm)")
+    a = ap.parse_args(argv)
+    charts = load()
+    found = problems(charts)
+    for p in found:
+        print("FAIL", p)
+    if found:
+        return 1
+    if a.check:
+        if not shutil.which("helm"):
+            print("SKIP add-on versions: needs helm on the PATH")
+            return 0
+        return check(charts)
+    print("\n".join(commands(charts, a.cloud)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

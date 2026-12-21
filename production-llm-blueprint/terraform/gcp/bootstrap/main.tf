@@ -56,9 +56,38 @@ resource "google_storage_bucket" "state" {
   versioning {
     enabled = true
   }
+  logging {
+    log_bucket        = google_storage_bucket.access_logs.name
+    log_object_prefix = "tfstate"
+  }
   lifecycle {
     prevent_destroy = true # losing state means Terraform forgets what it built
   }
+}
+
+# Usage logs: who read or changed which object, and when, in a bucket of their own so nobody who can
+# change the state bucket can also erase its trail. Cloud Storage writes them as the
+# cloud-storage-analytics@google.com group, which needs to create objects here and nothing else.
+resource "google_storage_bucket" "access_logs" {
+  name                        = "${var.name}-tfstate-logs-${var.project_id}"
+  location                    = var.region
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+
+  lifecycle_rule {
+    condition {
+      age = 365
+    }
+    action {
+      type = "Delete"
+    }
+  }
+}
+
+resource "google_storage_bucket_iam_member" "access_logs_writer" {
+  bucket = google_storage_bucket.access_logs.name
+  role   = "roles/storage.objectCreator"
+  member = "group:cloud-storage-analytics@google.com"
 }
 
 resource "google_iam_workload_identity_pool" "github" {

@@ -42,4 +42,4 @@ you rely on one.
 | Pipelines | Read through | Run against real accounts (they need your OIDC setup) |
 | `LLM_PROVIDER` in the starter agent | Unit test of the client chosen for each provider | Calls to Bedrock, Foundry or Vertex AI |
 | Prices | None are quoted as fact; lab 1 and the sizing use illustrative numbers you replace | |
-| Helm chart versions | None pinned here on purpose: pin the version you test | |
+| Helm chart versions | Pinned in `k8s/platform/addons.yaml`; CI checks that each version exists in its official repository | Installed together on a live cluster |

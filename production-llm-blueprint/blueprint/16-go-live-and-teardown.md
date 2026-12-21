@@ -54,9 +54,9 @@ network cannot be deleted (lab 1 shows why the order matters):
 kubectl -n argocd delete application brightly-bank
 kubectl delete -k production-llm-blueprint/k8s/overlays/aws --ignore-not-found     # your cloud
 kubectl get svc -A | grep LoadBalancer        # wait until none are left
-# 2. Remove what else made a cloud load balancer: the gateway and its controller (use your release name).
+# 2. Remove what else made a cloud load balancer: the gateway and its controller (step 06's release).
 kubectl delete -k deploy/k8s/gateway --ignore-not-found
-helm uninstall -n envoy-gateway-system <envoy-gateway-release>
+helm uninstall -n envoy-gateway-system envoy-gateway
 # 3. Destroy the main root. In prod, deletion protection and the plan gate stop this on purpose.
 cd production-llm-blueprint/terraform/aws && terraform destroy
 ```
@@ -65,8 +65,9 @@ Keep the `bootstrap/` roots (state and OIDC cost close to nothing) unless the co
 
 - **AWS:** check the region's EC2, load balancers, NAT gateways and EBS volumes are empty; KMS keys wait
   7 days before deletion in dev.
-- **Azure:** `az group list --tag project=brightly-llm`; Key Vault is soft-deleted for 90 days (purge
-  protection is on, so its name stays taken).
+- **Azure:** `az group list --tag project=brightly-llm`; the empty workload resource group stays until
+  you destroy `azure/bootstrap`. Key Vault is soft-deleted for 90 days (purge protection is on, so its
+  name stays taken).
 - **Google Cloud:** `gcloud compute instances list`, `gcloud compute forwarding-rules list`; the KMS key
   version is scheduled for destruction, never deleted at once.
 - **All:** the budget shows spend stopped the next day.

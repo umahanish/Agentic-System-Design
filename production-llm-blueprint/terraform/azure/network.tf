@@ -1,30 +1,30 @@
 # Step 04: the network. Nodes and private endpoints get their own subnets.
 resource "azurerm_virtual_network" "main" {
   name                = "${local.prefix}-vnet"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   address_space       = [var.vnet_cidr]
   tags                = local.tags
 }
 
 resource "azurerm_subnet" "nodes" {
   name                 = "aks-nodes"
-  resource_group_name  = azurerm_resource_group.main.name
+  resource_group_name  = data.azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [cidrsubnet(var.vnet_cidr, 4, 0)]
 }
 
 resource "azurerm_subnet" "endpoints" {
   name                 = "private-endpoints"
-  resource_group_name  = azurerm_resource_group.main.name
+  resource_group_name  = data.azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [cidrsubnet(var.vnet_cidr, 8, 16)]
 }
 
 resource "azurerm_network_security_group" "nodes" {
   name                = "${local.prefix}-nodes-nsg"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   tags                = local.tags
 }
 
@@ -35,8 +35,8 @@ resource "azurerm_subnet_network_security_group_association" "nodes" {
 
 resource "azurerm_network_security_group" "endpoints" {
   name                = "${local.prefix}-endpoints-nsg"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   tags                = local.tags
 }
 
@@ -54,7 +54,7 @@ resource "azurerm_private_dns_zone" "zones" {
     blob      = "privatelink.blob.core.windows.net"
   }
   name                = each.value
-  resource_group_name = azurerm_resource_group.main.name
+  resource_group_name = data.azurerm_resource_group.main.name
   tags                = local.tags
 }
 
@@ -78,8 +78,8 @@ locals {
 resource "azurerm_private_endpoint" "services" {
   for_each            = local.private_endpoints
   name                = "${local.prefix}-${each.key}-pe"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = data.azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
   subnet_id           = azurerm_subnet.endpoints.id
   tags                = local.tags
 
