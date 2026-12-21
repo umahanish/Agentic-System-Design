@@ -133,8 +133,10 @@ def check_one(c: dict) -> bool:
 def check(charts: list[dict]) -> int:
     charts = helm_charts(charts)
     add_repos(charts)
-    results = [check_one(c) for c in charts]
-    return 0 if all(results) else 1
+    failed = 0
+    for c in charts:  # check every chart, so one run lists every problem
+        failed += not check_one(c)
+    return 1 if failed else 0
 
 
 def main(argv=None) -> int:
