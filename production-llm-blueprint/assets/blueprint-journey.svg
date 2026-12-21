@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="886" height="762" viewBox="0 0 886 762" role="img" aria-label="The production LLM blueprint, step by step">
+<title>The production LLM blueprint, step by step</title>
+<rect x="0" y="0" width="886" height="762" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="443.0" y="42" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >The production LLM blueprint, step by step</text>
+<text x="443.0" y="70" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Sixteen steps from an empty cloud account to Brightly Bank in production</text>
+<line x1="216" y1="149.0" x2="246" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="426" y1="149.0" x2="456" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="636" y1="149.0" x2="666" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="758.0" y1="188" x2="758.0" y2="254" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="670" y1="297.0" x2="640" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="460" y1="297.0" x2="430" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="250" y1="297.0" x2="220" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="128.0" y1="336" x2="128.0" y2="402" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="216" y1="445.0" x2="246" y2="445.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="426" y1="445.0" x2="456" y2="445.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="636" y1="445.0" x2="666" y2="445.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="758.0" y1="484" x2="758.0" y2="550" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="670" y1="593.0" x2="640" y2="593.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="460" y1="593.0" x2="430" y2="593.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="250" y1="593.0" x2="220" y2="593.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<g>
+<rect x="40" y="110" width="176" height="78" rx="12" fill="#8b5cf6" fill-opacity="0.10" stroke="#8b5cf6" stroke-width="2"/>
+<rect x="36" y="106" width="184" height="86" rx="15" fill="#8b5cf6" fill-opacity="0.22" stroke="#8b5cf6" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.0625;0.0635;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="128.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#8b5cf6" text-anchor="middle" >Decide</text>
+<text x="128.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >API, self-host</text>
+<text x="128.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >or fine-tune</text>
+</g>
+<circle cx="54" cy="124" r="11" fill="#8b5cf6"/>
+<text x="54" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >1</text>
+<g>
+<rect x="250" y="110" width="176" height="78" rx="12" fill="#64748b" fill-opacity="0.10" stroke="#64748b" stroke-width="2"/>
+<rect x="246" y="106" width="184" height="86" rx="15" fill="#64748b" fill-opacity="0.22" stroke="#64748b" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0615;0.0625;0.1250;0.1260;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="338.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#64748b" text-anchor="middle" >Accounts</text>
+<text x="338.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >region, budget,</text>
+<text x="338.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >quotas</text>
+</g>
+<circle cx="264" cy="124" r="11" fill="#64748b"/>
+<text x="264" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >2</text>
+<g>
+<rect x="460" y="110" width="176" height="78" rx="12" fill="#475569" fill-opacity="0.10" stroke="#475569" stroke-width="2"/>
+<rect x="456" y="106" width="184" height="86" rx="15" fill="#475569" fill-opacity="0.22" stroke="#475569" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1240;0.1250;0.1875;0.1885;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="548.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#475569" text-anchor="middle" >Terraform</text>
+<text x="548.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >state + OIDC</text>
+<text x="548.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >for pipelines</text>
+</g>
+<circle cx="474" cy="124" r="11" fill="#475569"/>
+<text x="474" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >3</text>
+<g>
+<rect x="670" y="110" width="176" height="78" rx="12" fill="#0ea5e9" fill-opacity="0.10" stroke="#0ea5e9" stroke-width="2"/>
+<rect x="666" y="106" width="184" height="86" rx="15" fill="#0ea5e9" fill-opacity="0.22" stroke="#0ea5e9" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1865;0.1875;0.2500;0.2510;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="758.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Network</text>
+<text x="758.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >private subnets,</text>
+<text x="758.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >NAT, endpoints</text>
+</g>
+<circle cx="684" cy="124" r="11" fill="#0ea5e9"/>
+<text x="684" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >4</text>
+<g>
+<rect x="670" y="258" width="176" height="78" rx="12" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"/>
+<rect x="666" y="254" width="184" height="86" rx="15" fill="#2563eb" fill-opacity="0.22" stroke="#2563eb" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2490;0.2500;0.3125;0.3135;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="758.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle" >Cluster</text>
+<text x="758.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >EKS, AKS, GKE</text>
+<text x="758.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >+ GPU pools</text>
+</g>
+<circle cx="684" cy="272" r="11" fill="#2563eb"/>
+<text x="684" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >5</text>
+<g>
+<rect x="460" y="258" width="176" height="78" rx="12" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"/>
+<rect x="456" y="254" width="184" height="86" rx="15" fill="#2563eb" fill-opacity="0.22" stroke="#2563eb" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3115;0.3125;0.3750;0.3760;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="548.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle" >Add-ons</text>
+<text x="548.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >gateway, mesh,</text>
+<text x="548.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >policy, GitOps</text>
+</g>
+<circle cx="474" cy="272" r="11" fill="#2563eb"/>
+<text x="474" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >6</text>
+<g>
+<rect x="250" y="258" width="176" height="78" rx="12" fill="#0ea5e9" fill-opacity="0.10" stroke="#0ea5e9" stroke-width="2"/>
+<rect x="246" y="254" width="184" height="86" rx="15" fill="#0ea5e9" fill-opacity="0.22" stroke="#0ea5e9" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3740;0.3750;0.4375;0.4385;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="338.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Identity</text>
+<text x="338.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >sign-in, scopes,</text>
+<text x="338.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >workload ID</text>
+</g>
+<circle cx="264" cy="272" r="11" fill="#0ea5e9"/>
+<text x="264" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >7</text>
+<g>
+<rect x="40" y="258" width="176" height="78" rx="12" fill="#ef4444" fill-opacity="0.10" stroke="#ef4444" stroke-width="2"/>
+<rect x="36" y="254" width="184" height="86" rx="15" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4365;0.4375;0.5000;0.5010;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="128.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#ef4444" text-anchor="middle" >Zero trust</text>
+<text x="128.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >mTLS, default deny,</text>
+<text x="128.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >signed images</text>
+</g>
+<circle cx="54" cy="272" r="11" fill="#ef4444"/>
+<text x="54" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >8</text>
+<g>
+<rect x="40" y="406" width="176" height="78" rx="12" fill="#8b5cf6" fill-opacity="0.10" stroke="#8b5cf6" stroke-width="2"/>
+<rect x="36" y="402" width="184" height="86" rx="15" fill="#8b5cf6" fill-opacity="0.22" stroke="#8b5cf6" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4990;0.5000;0.5625;0.5635;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="128.0" y="432" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#8b5cf6" text-anchor="middle" >Serving</text>
+<text x="128.0" y="452" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >Claude on the cloud</text>
+<text x="128.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >+ vLLM on GPUs</text>
+</g>
+<circle cx="54" cy="420" r="11" fill="#8b5cf6"/>
+<text x="54" y="424.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >9</text>
+<g>
+<rect x="250" y="406" width="176" height="78" rx="12" fill="#ef4444" fill-opacity="0.10" stroke="#ef4444" stroke-width="2"/>
+<rect x="246" y="402" width="184" height="86" rx="15" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5615;0.5625;0.6250;0.6260;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="338.0" y="432" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#ef4444" text-anchor="middle" >Guardrails</text>
+<text x="338.0" y="452" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >four layers,</text>
+<text x="338.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >fail closed</text>
+</g>
+<circle cx="264" cy="420" r="11" fill="#ef4444"/>
+<text x="264" y="424.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >10</text>
+<g>
+<rect x="460" y="406" width="176" height="78" rx="12" fill="#16a34a" fill-opacity="0.10" stroke="#16a34a" stroke-width="2"/>
+<rect x="456" y="402" width="184" height="86" rx="15" fill="#16a34a" fill-opacity="0.22" stroke="#16a34a" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6240;0.6250;0.6875;0.6885;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="548.0" y="432" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle" >MLOps</text>
+<text x="548.0" y="452" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >data, adapt,</text>
+<text x="548.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >register</text>
+</g>
+<circle cx="474" cy="420" r="11" fill="#16a34a"/>
+<text x="474" y="424.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >11</text>
+<g>
+<rect x="670" y="406" width="176" height="78" rx="12" fill="#16a34a" fill-opacity="0.10" stroke="#16a34a" stroke-width="2"/>
+<rect x="666" y="402" width="184" height="86" rx="15" fill="#16a34a" fill-opacity="0.22" stroke="#16a34a" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6865;0.6875;0.7500;0.7510;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="758.0" y="432" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle" >Test the LLM</text>
+<text x="758.0" y="452" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >evals, red team,</text>
+<text x="758.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >load</text>
+</g>
+<circle cx="684" cy="420" r="11" fill="#16a34a"/>
+<text x="684" y="424.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >12</text>
+<g>
+<rect x="670" y="554" width="176" height="78" rx="12" fill="#475569" fill-opacity="0.10" stroke="#475569" stroke-width="2"/>
+<rect x="666" y="550" width="184" height="86" rx="15" fill="#475569" fill-opacity="0.22" stroke="#475569" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7490;0.7500;0.8125;0.8135;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="758.0" y="580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#475569" text-anchor="middle" >Pipelines</text>
+<text x="758.0" y="600" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >IaC, MLOps, app</text>
+<text x="758.0" y="616" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >by GitOps</text>
+</g>
+<circle cx="684" cy="568" r="11" fill="#475569"/>
+<text x="684" y="572.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >13</text>
+<g>
+<rect x="460" y="554" width="176" height="78" rx="12" fill="#14b8a6" fill-opacity="0.10" stroke="#14b8a6" stroke-width="2"/>
+<rect x="456" y="550" width="184" height="86" rx="15" fill="#14b8a6" fill-opacity="0.22" stroke="#14b8a6" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8115;0.8125;0.8750;0.8760;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="548.0" y="580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#14b8a6" text-anchor="middle" >Scale to 1M</text>
+<text x="548.0" y="600" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >capacity, queues,</text>
+<text x="548.0" y="616" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >quotas, cache</text>
+</g>
+<circle cx="474" cy="568" r="11" fill="#14b8a6"/>
+<text x="474" y="572.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >14</text>
+<g>
+<rect x="250" y="554" width="176" height="78" rx="12" fill="#475569" fill-opacity="0.10" stroke="#475569" stroke-width="2"/>
+<rect x="246" y="550" width="184" height="86" rx="15" fill="#475569" fill-opacity="0.22" stroke="#475569" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8740;0.8750;0.9375;0.9385;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="338.0" y="580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#475569" text-anchor="middle" >Observe</text>
+<text x="338.0" y="600" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >SLOs, traces,</text>
+<text x="338.0" y="616" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >cost per turn</text>
+</g>
+<circle cx="264" cy="568" r="11" fill="#475569"/>
+<text x="264" y="572.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >15</text>
+<g>
+<rect x="40" y="554" width="176" height="78" rx="12" fill="#db2777" fill-opacity="0.10" stroke="#db2777" stroke-width="2"/>
+<rect x="36" y="550" width="184" height="86" rx="15" fill="#db2777" fill-opacity="0.22" stroke="#db2777" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.9365;0.9375;0.9990;1.0000;1" dur="32.0s" repeatCount="indefinite"/></rect>
+<text x="128.0" y="580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#db2777" text-anchor="middle" >Go live</text>
+<text x="128.0" y="600" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >canary, runbook,</text>
+<text x="128.0" y="616" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >teardown</text>
+</g>
+<circle cx="54" cy="568" r="11" fill="#db2777"/>
+<text x="54" y="572.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >16</text>
+<circle r="8" fill="#0f172a" stroke="#ffffff" stroke-width="2"><animateMotion dur="32.0s" repeatCount="indefinite" calcMode="linear" values="202,124;202,124;412,124;412,124;622,124;622,124;832,124;832,124;832,272;832,272;622,272;622,272;412,272;412,272;202,272;202,272;202,420;202,420;412,420;412,420;622,420;622,420;832,420;832,420;832,568;832,568;622,568;622,568;412,568;412,568;202,568;202,568;202,568" keyTimes="0.0000;0.0437;0.0625;0.1062;0.1250;0.1688;0.1875;0.2313;0.2500;0.2938;0.3125;0.3563;0.3750;0.4188;0.4375;0.4813;0.5000;0.5437;0.5625;0.6062;0.6250;0.6687;0.6875;0.7312;0.7500;0.7937;0.8125;0.8562;0.8750;0.9187;0.9375;0.9812;1.0000"/></circle>
+<rect x="40" y="660" width="806" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.0625;0.0635;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 1: Most teams serve and adapt a model; few pretrain one.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0615;0.0625;0.1250;0.1260;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 2: Residency picks the region. A budget alerts before the GPU bill grows.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1240;0.1250;0.1875;0.1885;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 3: Remote, locked state. Pipelines sign in with OIDC: no cloud keys in GitHub.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1865;0.1875;0.2500;0.2510;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 4: Nodes have no public IPs. Cloud services are reached privately.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2490;0.2500;0.3125;0.3135;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 5: Private API server, three zones, a CPU pool and a GPU pool that can scale to zero.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3115;0.3125;0.3750;0.3760;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 6: Gateway, Istio ambient, Kyverno, KEDA, External Secrets, Prometheus, Argo CD.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3740;0.3750;0.4375;0.4385;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 7: Customers use OIDC tokens with scopes; pods use workload identity, not keys.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4365;0.4375;0.5000;0.5010;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 8: Every call proves who it is. Only signed images run. Secrets stay in the vault.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4990;0.5000;0.5625;0.5635;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 9: Managed Claude through the cloud, an open-weight model on vLLM where data must stay.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5615;0.5625;0.6250;0.6260;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 10: Gateway, agent, managed guardrail, tool gateway. A failed check blocks.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6240;0.6250;0.6875;0.6885;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 11: Check the data, adapt the model, register the bundle with its lineage.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6865;0.6875;0.7500;0.7510;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 12: Golden, safety and PII suites gate every release; load tests find the knee.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7490;0.7500;0.8125;0.8135;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 13: Three pipelines, one rule: Git is the truth, Argo CD makes the cluster match.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8115;0.8125;0.8750;0.8760;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 14: Users become requests a second, then pods, GPUs and tokens a minute.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8740;0.8750;0.9375;0.9385;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 15: SLOs with burn-rate alerts, traces per turn, cost per conversation.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.9365;0.9375;0.9990;1.0000;1" dur="32.0s" repeatCount="indefinite"/><text x="443.0" y="694" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 16: Canary with written rules, rollback in one revert, and a clean teardown.</text></g>
+<text x="443.0" y="748" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >The dot moves through the steps in order. Each step has its own page in blueprint/.</text>
+</svg>

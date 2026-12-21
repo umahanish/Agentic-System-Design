@@ -1,0 +1,33 @@
+# GPU nodes for vLLM on EKS Auto Mode (step 05). Karpenter starts a node when a GPU pod is pending and
+# removes it when it is empty, so an idle dev cluster pays for no GPU. Auto Mode's GPU images carry the
+# NVIDIA driver and device plugin. Check which instance families your region offers before you apply.
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: gpu
+spec:
+  template:
+    metadata:
+      labels:
+        workload: gpu
+    spec:
+      nodeClassRef:
+        group: eks.amazonaws.com
+        kind: NodeClass
+        name: default
+      requirements:
+        - key: eks.amazonaws.com/instance-family
+          operator: In
+          values: ["g6", "g6e"]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["on-demand"]      # spot GPUs can vanish mid-generation; use them for batch jobs only
+      taints:
+        - key: nvidia.com/gpu
+          effect: NoSchedule
+      expireAfter: 336h              # replace nodes every 14 days, so patches reach them
+  limits:
+    nvidia.com/gpu: 12               # a hard stop on spend: never more than 12 GPUs from this pool
+  disruption:
+    consolidationPolicy: WhenEmpty
+    consolidateAfter: 10m

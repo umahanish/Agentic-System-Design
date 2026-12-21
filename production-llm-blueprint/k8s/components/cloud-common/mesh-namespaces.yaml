@@ -1,0 +1,5 @@
+# Patch used by the component in this folder.
+# connection to and from them is mutual TLS with a workload identity (step 08).
+- op: add
+  path: /metadata/labels/istio.io~1dataplane-mode
+  value: ambient

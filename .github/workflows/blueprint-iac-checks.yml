@@ -1,0 +1,64 @@
+# Checks the Production LLM Blueprint's infrastructure code on each pull request that touches it.
+# Nothing here signs in to a cloud or applies anything: terraform runs with -backend=false, so it
+# downloads providers and modules and checks the code, and kubeconform checks the rendered manifests.
+name: blueprint-iac-checks
+on:
+  pull_request:
+    paths:
+      - "production-llm-blueprint/**"
+      - "deploy/k8s/**"
+      - "problem-to-production/deploy/k8s/**"
+      - ".github/workflows/blueprint-iac-checks.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TF_VERSION: "1.17.3"
+  KUSTOMIZE_VERSION: "v5.8.3"
+  KUBECONFORM_VERSION: "v0.8.0"
+  K8S_VERSION: "1.35.0"
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        root: [aws, aws/bootstrap, azure, azure/bootstrap, gcp, gcp/bootstrap]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Terraform (checksum verified)
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://releases.hashicorp.com/terraform/${TF_VERSION}"
+          curl -fsSLO "${base}/terraform_${TF_VERSION}_linux_amd64.zip"
+          curl -fsSLO "${base}/terraform_${TF_VERSION}_SHA256SUMS"
+          grep "linux_amd64.zip" "terraform_${TF_VERSION}_SHA256SUMS" | sha256sum -c -
+          unzip -q "terraform_${TF_VERSION}_linux_amd64.zip" -d "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: terraform fmt
+        working-directory: production-llm-blueprint/terraform/${{ matrix.root }}
+        run: terraform fmt -check -diff
+      - name: terraform init (no backend, no credentials)
+        working-directory: production-llm-blueprint/terraform/${{ matrix.root }}
+        run: terraform init -backend=false -input=false
+      - name: terraform validate
+        working-directory: production-llm-blueprint/terraform/${{ matrix.root }}
+        run: terraform validate
+
+  kubernetes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Install kustomize and kubeconform
+        run: |
+          go install "sigs.k8s.io/kustomize/kustomize/v5@${KUSTOMIZE_VERSION}"
+          go install "github.com/yannh/kubeconform/cmd/kubeconform@${KUBECONFORM_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Render and validate every overlay
+        run: python3 production-llm-blueprint/tools/check_manifests.py --kubeconform --kubernetes-version "$K8S_VERSION"

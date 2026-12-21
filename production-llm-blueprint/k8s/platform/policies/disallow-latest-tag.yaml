@@ -1,0 +1,23 @@
+# A floating tag such as :latest can change under a running Deployment. Require a pinned tag or digest.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow the latest tag
+    policies.kyverno.io/category: Supply chain
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-pinned-image
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+      validate:
+        message: "Pin the image to a version tag or, better, a digest (@sha256:...). ':latest' is not allowed."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest & *:* | *@sha256:*"

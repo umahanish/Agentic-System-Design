@@ -1,0 +1,3 @@
+# Copy to backend.hcl (Git ignores it), fill in, then: terraform init -backend-config=backend.hcl
+bucket = "brightly-llm-tfstate-my-project"   # from the bootstrap output state_bucket
+prefix = "llm-blueprint/dev"

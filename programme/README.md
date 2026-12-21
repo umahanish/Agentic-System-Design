@@ -50,6 +50,14 @@ four courses together. Take it after Agentic System Design, or alongside it. It 
 [trainer guide](../problem-to-production/trainer-guide.md), 32-question [quiz](../problem-to-production/quiz.md)
 and [capstone](../problem-to-production/capstone.md).
 
+A cloud build-out, the [Production LLM Blueprint](../production-llm-blueprint/README.md) (eight sessions
+of about 3 hours plus a capstone, advanced), deploys the same agent on AWS, Azure or Google Cloud in
+sixteen steps: Terraform, Kubernetes with GPUs, identity, zero trust, guardrails, MLOps, testing the LLM,
+three pipelines and scaling to 1 million users. Take it after Problem to Production stages 1 to 5. It has
+its own [trainer guide](../production-llm-blueprint/trainer-guide.md), 30-question
+[quiz](../production-llm-blueprint/quiz.md), [capstone](../production-llm-blueprint/capstone.md) and
+[learning objectives](../production-llm-blueprint/README.md#learning-objectives).
+
 The final step before job interviews is [Interview preparation](../interview-prep/README.md): 93
 scenario-based Agentic AI and ML questions with model answers for AI Architect and Forward Deployed
 Engineer roles at 4 to 8 years, with an answer framework, a [scoring rubric](../interview-prep/scoring-rubric.md),

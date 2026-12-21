@@ -1,0 +1,143 @@
+# Pipeline 2 of 3: the model (blueprint steps 11 and 12). It does not run from here.
+# To turn it on:  cp production-llm-blueprint/pipelines/mlops.yml .github/workflows/mlops.yml
+#
+# data check -> train or adapt -> package the model in an image -> sign it -> serve a candidate ->
+# evals and the eval gate (lab 6) -> register (lab 7) -> pull request that promotes the new digest.
+# A person reviews and merges that pull request; Argo CD then rolls it out as a canary (step 13).
+# The "train" job builds the course's tiny test model so the pipeline runs end to end at no cost.
+# Replace it with your managed training job (SageMaker, Azure Machine Learning or Vertex AI): every
+# other job stays the same. Pin every third-party action to a full commit SHA before you use it.
+name: mlops
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_version:
+        description: "Dataset version to train and evaluate on (a folder or object version id)"
+        required: true
+        default: "v1"
+      candidate_server:
+        description: "mock (fast, free) or vllm-cpu (real serving stack on CPU, slow)"
+        required: true
+        default: "mock"
+permissions:
+  contents: read
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+  BLUEPRINT: production-llm-blueprint
+jobs:
+  data-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Schema, duplicates, leakage into the eval set, card numbers and other PII
+        run: python3 $BLUEPRINT/mlops/check_dataset.py $BLUEPRINT/mlops/sample-data/train.jsonl --eval $BLUEPRINT/evals/datasets/golden.jsonl
+
+  train:
+    needs: data-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the model folder (replace with your fine-tuning job)
+        run: |
+          pip install numpy tokenizers safetensors
+          python3 problem-to-production/deploy/tiny-model/make_tiny_model.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model
+          path: problem-to-production/deploy/tiny-model/model
+
+  package:
+    needs: train
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write          # keyless signing with Sigstore uses the job's OIDC token
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: model
+          path: problem-to-production/deploy/tiny-model/model
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: problem-to-production/deploy/tiny-model
+          push: true
+          provenance: mode=max  # build provenance attestation
+          sbom: true
+          tags: ${{ env.REGISTRY }}/bank-model:${{ github.run_id }}
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign the image by digest
+        run: cosign sign --yes "${REGISTRY}/bank-model@${{ steps.push.outputs.digest }}"
+
+  evaluate:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start the candidate model server
+        run: |
+          if [ "${{ inputs.candidate_server }}" = "vllm-cpu" ]; then
+            docker run -d --name candidate -p 8000:8000 "${REGISTRY}/bank-model@${{ needs.package.outputs.digest }}"
+          else
+            python3 problem-to-production/deploy/mock-llm/server.py --port 8000 &
+          fi
+          python3 $BLUEPRINT/evals/wait_ready.py http://127.0.0.1:8000 --timeout 600
+      - name: Run every eval suite and apply the gate (lab 6)
+        run: |
+          python3 $BLUEPRINT/evals/run_evals.py --base-url http://127.0.0.1:8000 \
+            --model bank-selfhosted --baseline $BLUEPRINT/evals/baseline.json \
+            --report eval-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: eval-report.json
+
+  register-and-propose:
+    needs: [package, evaluate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: eval-report
+      - name: Register the version with its lineage (lab 7)
+        run: |
+          python3 $BLUEPRINT/mlops/registry.py register \
+            --registry $BLUEPRINT/mlops/registry.json \
+            --image-digest "${{ needs.package.outputs.digest }}" \
+            --dataset "${{ inputs.dataset_version }}" --eval-report eval-report.json \
+            --git-sha "${{ github.sha }}"
+      - name: Open a pull request that promotes the digest to staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="promote-model-${{ github.run_id }}"
+          git switch -c "$branch"
+          python3 $BLUEPRINT/mlops/registry.py promote --registry $BLUEPRINT/mlops/registry.json \
+            --digest "${{ needs.package.outputs.digest }}" --to staging --overlays $BLUEPRINT/k8s/overlays
+          git -c user.name=mlops-bot -c user.email=mlops-bot@users.noreply.github.com \
+            commit -am "Promote bank model ${{ needs.package.outputs.digest }} to staging"
+          git push -u origin "$branch"
+          gh pr create --fill --label model-promotion

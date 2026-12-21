@@ -1,0 +1,15 @@
+# Cloud-neutral platform objects that every overlay adds on top of the agent tier and the model tier.
+# They need these add-ons in the cluster first (blueprint step 06): Kyverno, Istio in ambient mode,
+# KEDA, External Secrets Operator and Prometheus. Each overlay in ../overlays pulls this folder in.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - policies/require-signed-images.yaml
+  - policies/disallow-latest-tag.yaml
+  - policies/require-requests-and-limits.yaml
+  - mesh/peer-authentication.yaml
+  - mesh/model-serving-authorization.yaml
+  - mesh/allow-hbone.yaml
+  - scaling/vllm-scaledobject.yaml
+  - scaling/vllm-podmonitor.yaml
+  - secrets/vllm-api-key.yaml

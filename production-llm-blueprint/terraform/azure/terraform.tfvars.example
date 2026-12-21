@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (Git ignores it) and change the values.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "qatarcentral"   # Doha. Check that the GPU size you need is offered here first.
+environment     = "dev"
+name            = "brightly-llm"
+owner           = "student-01"
+
+# Empty list = private API server (reach it through a VPN or a jump box). For a class lab, your IP.
+api_authorized_cidrs = ["203.0.113.10/32"]
+
+# Entra ID group whose members are cluster admins (Azure RBAC for Kubernetes).
+admin_group_object_ids = ["00000000-0000-0000-0000-000000000000"]
+
+gpu_vm_size        = "Standard_NC4as_T4_v3"   # small T4 GPU for class; check quota with: az vm list-usage
+monthly_budget_usd = 300
+budget_email       = "you@example.com"

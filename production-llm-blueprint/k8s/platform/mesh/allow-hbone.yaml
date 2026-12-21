@@ -1,0 +1,37 @@
+# In Istio ambient mode, traffic between meshed pods travels inside an mTLS tunnel (HBONE) on port 15008.
+# Kubernetes NetworkPolicy sees that port, not the app port, so default-deny namespaces must allow it.
+# Check Istio's "ambient and Kubernetes NetworkPolicy" guidance for your Istio version (probes, egress).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-hbone-from-agent
+  namespace: model-serving
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: model-server
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: agent-banking}
+      ports:
+        - {port: 15008, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-hbone-to-model
+  namespace: agent-banking
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: agent
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: model-serving}
+      ports:
+        - {port: 15008, protocol: TCP}
+        - {port: 8000, protocol: TCP}

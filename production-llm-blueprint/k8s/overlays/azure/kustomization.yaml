@@ -1,0 +1,54 @@
+# Brightly Bank on AKS. Render:  kustomize build production-llm-blueprint/k8s/overlays/azure
+# Before you apply: run the Terraform in ../../terraform/azure, install the add-ons (step 06), deploy
+# Claude in Microsoft Foundry (step 09), and replace the names and client ids below (terraform output).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../../deploy/k8s/overlays/banking
+  - ../../../../problem-to-production/deploy/k8s
+  - ../../platform
+  - secret-store.yaml
+  - foundry-key.yaml
+components:
+  - ../../components/cloud-common
+images:
+  - name: ghcr.io/your-org/agent-banking
+    newName: brightlyllmdevacr.azurecr.io/agent-banking
+    newTag: "0.1.0"
+  - name: registry.example.com/brightly/bank-model
+    newName: brightlyllmdevacr.azurecr.io/bank-model
+configMapGenerator:
+  - name: agent-config
+    namespace: agent-banking
+    behavior: merge
+    literals:
+      - LLM_PROVIDER=foundry
+      - FOUNDRY_AUTH=key
+      - ANTHROPIC_FOUNDRY_RESOURCE=brightly-foundry
+      - AGENT_MODEL=claude-sonnet-5-5
+      - FAST_MODEL=claude-haiku-5-5
+      - AGENT_USE_FALLBACKS=false
+patches:
+  - path: workload-identity.yaml
+    target: {kind: ServiceAccount}
+  - target: {kind: Deployment, name: agent}
+    patch: |-
+      # The Foundry key comes from Key Vault through External Secrets. Move to Entra ID tokens
+      # (FOUNDRY_AUTH=entra, image with azure-identity) to have no key at all.
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0
+        value:
+          name: ANTHROPIC_FOUNDRY_API_KEY
+          valueFrom:
+            secretKeyRef: {name: foundry, key: api-key}
+  - target: {kind: Deployment}
+    patch: |-
+      # Pods that use Entra Workload ID carry this label; the AKS webhook then injects the token.
+      - op: add
+        path: /spec/template/metadata/labels/azure.workload.identity~1use
+        value: "true"
+  - target: {kind: ExternalSecret, name: vllm-api-key}
+    patch: |-
+      - op: replace
+        path: /spec/data/0/remoteRef/key
+        value: vllm-api-key

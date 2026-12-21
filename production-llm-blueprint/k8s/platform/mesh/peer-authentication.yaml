@@ -1,0 +1,12 @@
+# Zero trust between services (step 08): every pod-to-pod connection in the mesh must use mutual TLS,
+# so each side proves its workload identity (its service account) with a certificate. Plain text is refused.
+# Istio in ambient mode does this in the node's ztunnel; the app containers do not change.
+# Put a namespace in the mesh with the label istio.io/dataplane-mode=ambient (the overlays do it).
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system   # in the root namespace it applies to the whole mesh
+spec:
+  mtls:
+    mode: STRICT

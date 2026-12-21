@@ -1,0 +1,66 @@
+# Step 06: Platform add-ons
+
+[Blueprint](../README.md) · previous: [05 Cluster](05-kubernetes-cluster.md) · next: [07 Identity](07-identity.md)
+
+**Goal:** install the shared services that every later step relies on, from their official Helm charts,
+each pinned to a version you tested.
+
+## What to install, and why
+
+| Add-on | Why the blueprint needs it | Used in step | Helm repository (official) |
+|---|---|---|---|
+| Envoy Gateway | HTTPS, token checks at the edge, shared per-user rate limits | 07, 14 | `oci://docker.io/envoyproxy/gateway-helm` |
+| Istio (ambient mode) | Mutual TLS and workload identity between pods, without sidecars | 08 | `https://istio-release.storage.googleapis.com/charts`, or `istioctl install --set profile=ambient` |
+| Kyverno | Admission policies: signed images only, no `:latest`, resources required | 08 | `https://kyverno.github.io/kyverno/` |
+| External Secrets Operator | Copies secrets from the cloud's vault into Kubernetes Secrets | 08 | `https://charts.external-secrets.io` |
+| KEDA | Scales vLLM on its queue, not on CPU | 14 | `https://kedacore.github.io/charts` |
+| kube-prometheus-stack | Prometheus, Alertmanager, Grafana; metrics for KEDA and SLOs | 14, 15 | `https://prometheus-community.github.io/helm-charts` |
+| Argo CD | GitOps: the cluster follows Git | 13 | `https://argoproj.github.io/argo-helm` |
+| NVIDIA device plugin | Makes GPUs schedulable (AKS only; EKS Auto Mode and GKE include it) | 05 | `https://nvidia.github.io/k8s-device-plugin` |
+
+Each cloud also offers managed versions of some of these (for example the AWS Load Balancer Controller
+in Auto Mode, GKE Gateway, Azure Monitor managed Prometheus). The blueprint uses the portable ones so the
+three clouds stay the same; swapping one for the managed version is a fine ADR.
+
+## Do it
+
+Pin every chart. Find the current version, test it in dev, and write it in your install script:
+
+```bash
+helm repo add kyverno https://kyverno.github.io/kyverno/
+helm search repo kyverno/kyverno --versions | head -3        # pick a version, then pin it below
+helm install kyverno kyverno/kyverno -n kyverno --create-namespace --version <tested-version>
+```
+
+Install in this order, because later ones use earlier ones: kube-prometheus-stack (namespace
+`monitoring`, release name `kube-prometheus-stack`), External Secrets (namespace `external-secrets`,
+service account `external-secrets`: the Terraform trusts exactly that name), Kyverno, Istio ambient (on
+GKE set the GKE platform value from Istio's platform prerequisites), KEDA, Envoy Gateway, Argo CD (namespace
+`argocd`), and on AKS the NVIDIA device plugin with a toleration for `nvidia.com/gpu`.
+
+On Azure, the External Secrets service account also needs the label and client-id annotation for Entra
+Workload ID (the client id is in `terraform output workload_client_ids`).
+
+## Check it worked
+
+```bash
+kubectl get pods -A | grep -vE 'Running|Completed'            # nothing left starting or failing
+kubectl get crd | grep -E 'kyverno|keda|external-secrets|istio|argoproj|monitoring.coreos'
+kubectl get clustersecretstore,clusterpolicy                  # after step 08's overlay is applied
+```
+
+## Common mistakes
+
+- **Unpinned charts.** `helm install` without `--version` takes whatever is newest that day, and two
+  clusters built a week apart differ.
+- **Installing the policies before the controllers.** Kubernetes rejects a `ClusterPolicy` or a
+  `ScaledObject` whose CRD does not exist yet.
+- **Kyverno in Enforce mode on day one with a typo in the signer subject.** Nothing starts. Start a new
+  policy in `Audit`, read the reports, then switch to `Enforce`.
+
+## Best-practice checklist
+
+- [ ] Every chart pinned, and the versions written in Git
+- [ ] Add-ons installed by Argo CD from Git once it runs (one more Application per add-on)
+- [ ] Each add-on with its own namespace and service account; cloud rights only through workload identity
+- [ ] Upgrades of add-ons tested in dev first, like any other change

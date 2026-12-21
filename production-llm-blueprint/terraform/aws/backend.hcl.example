@@ -1,0 +1,6 @@
+# Copy to backend.hcl (Git ignores it), fill in, then: terraform init -backend-config=backend.hcl
+bucket       = "brightly-tfstate-123456789012"   # from the bootstrap output state_bucket
+key          = "llm-blueprint/dev/terraform.tfstate"
+region       = "me-central-1"
+encrypt      = true
+use_lockfile = true

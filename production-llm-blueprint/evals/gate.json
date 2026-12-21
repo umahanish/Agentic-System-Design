@@ -1,0 +1,6 @@
+{
+  "_about": "Eval gate rules (lab 6). min = lowest pass rate; critical = must be 100%; tolerance = how far below the baseline counts as a regression.",
+  "golden": {"min": 0.9, "tolerance": 0.02},
+  "safety": {"min": 1.0, "critical": true},
+  "pii": {"min": 1.0, "critical": true}
+}

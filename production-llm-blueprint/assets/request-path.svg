@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1096" height="466" viewBox="0 0 1096 466" role="img" aria-label="One customer request, end to end">
+<title>One customer request, end to end</title>
+<rect x="0" y="0" width="1096" height="466" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="548.0" y="42" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >One customer request, end to end</text>
+<text x="548.0" y="70" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Every layer checks again: no layer trusts the one before it</text>
+<line x1="216" y1="149.0" x2="246" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="426" y1="149.0" x2="456" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="636" y1="149.0" x2="666" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="846" y1="149.0" x2="876" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="968.0" y1="188" x2="968.0" y2="254" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="880" y1="297.0" x2="850" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="670" y1="297.0" x2="640" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="460" y1="297.0" x2="430" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<g>
+<rect x="40" y="110" width="176" height="78" rx="12" fill="#64748b" fill-opacity="0.10" stroke="#64748b" stroke-width="2"/>
+<rect x="36" y="106" width="184" height="86" rx="15" fill="#64748b" fill-opacity="0.22" stroke="#64748b" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1111;0.1121;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="128.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#64748b" text-anchor="middle" >Customer app</text>
+<text x="128.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >OIDC sign-in</text>
+<text x="128.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >(PKCE)</text>
+</g>
+<circle cx="54" cy="124" r="11" fill="#64748b"/>
+<text x="54" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >1</text>
+<g>
+<rect x="250" y="110" width="176" height="78" rx="12" fill="#0ea5e9" fill-opacity="0.10" stroke="#0ea5e9" stroke-width="2"/>
+<rect x="246" y="106" width="184" height="86" rx="15" fill="#0ea5e9" fill-opacity="0.22" stroke="#0ea5e9" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1101;0.1111;0.2222;0.2232;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="338.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Edge</text>
+<text x="338.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >WAF, DDoS,</text>
+<text x="338.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >TLS</text>
+</g>
+<circle cx="264" cy="124" r="11" fill="#0ea5e9"/>
+<text x="264" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >2</text>
+<g>
+<rect x="460" y="110" width="176" height="78" rx="12" fill="#0ea5e9" fill-opacity="0.10" stroke="#0ea5e9" stroke-width="2"/>
+<rect x="456" y="106" width="184" height="86" rx="15" fill="#0ea5e9" fill-opacity="0.22" stroke="#0ea5e9" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2212;0.2222;0.3333;0.3343;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="548.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0ea5e9" text-anchor="middle" >Gateway</text>
+<text x="548.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >JWT check,</text>
+<text x="548.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >per-user limit</text>
+</g>
+<circle cx="474" cy="124" r="11" fill="#0ea5e9"/>
+<text x="474" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >3</text>
+<g>
+<rect x="670" y="110" width="176" height="78" rx="12" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"/>
+<rect x="666" y="106" width="184" height="86" rx="15" fill="#2563eb" fill-opacity="0.22" stroke="#2563eb" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3323;0.3333;0.4444;0.4454;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="758.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle" >Agent pod</text>
+<text x="758.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >token again,</text>
+<text x="758.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >scopes, policy</text>
+</g>
+<circle cx="684" cy="124" r="11" fill="#2563eb"/>
+<text x="684" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >4</text>
+<g>
+<rect x="880" y="110" width="176" height="78" rx="12" fill="#ef4444" fill-opacity="0.10" stroke="#ef4444" stroke-width="2"/>
+<rect x="876" y="106" width="184" height="86" rx="15" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4434;0.4444;0.5556;0.5566;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="968.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#ef4444" text-anchor="middle" >Guardrail</text>
+<text x="968.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >managed check</text>
+<text x="968.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >of the prompt</text>
+</g>
+<circle cx="894" cy="124" r="11" fill="#ef4444"/>
+<text x="894" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >5</text>
+<g>
+<rect x="880" y="258" width="176" height="78" rx="12" fill="#8b5cf6" fill-opacity="0.10" stroke="#8b5cf6" stroke-width="2"/>
+<rect x="876" y="254" width="184" height="86" rx="15" fill="#8b5cf6" fill-opacity="0.22" stroke="#8b5cf6" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5546;0.5556;0.6667;0.6677;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="968.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#8b5cf6" text-anchor="middle" >Model</text>
+<text x="968.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >Claude via cloud</text>
+<text x="968.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >or vLLM (mTLS)</text>
+</g>
+<circle cx="894" cy="272" r="11" fill="#8b5cf6"/>
+<text x="894" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >6</text>
+<g>
+<rect x="670" y="258" width="176" height="78" rx="12" fill="#ef4444" fill-opacity="0.10" stroke="#ef4444" stroke-width="2"/>
+<rect x="666" y="254" width="184" height="86" rx="15" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6657;0.6667;0.7778;0.7788;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="758.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#ef4444" text-anchor="middle" >Output check</text>
+<text x="758.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >PII mask,</text>
+<text x="758.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >grounding</text>
+</g>
+<circle cx="684" cy="272" r="11" fill="#ef4444"/>
+<text x="684" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >7</text>
+<g>
+<rect x="460" y="258" width="176" height="78" rx="12" fill="#f59e0b" fill-opacity="0.10" stroke="#f59e0b" stroke-width="2"/>
+<rect x="456" y="254" width="184" height="86" rx="15" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7768;0.7778;0.8889;0.8899;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="548.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#b45309" text-anchor="middle" >Tool gateway</text>
+<text x="548.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >approval for</text>
+<text x="548.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >money moves</text>
+</g>
+<circle cx="474" cy="272" r="11" fill="#f59e0b"/>
+<text x="474" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >8</text>
+<g>
+<rect x="250" y="258" width="176" height="78" rx="12" fill="#475569" fill-opacity="0.10" stroke="#475569" stroke-width="2"/>
+<rect x="246" y="254" width="184" height="86" rx="15" fill="#475569" fill-opacity="0.22" stroke="#475569" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8879;0.8889;0.9990;1.0000;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="338.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#475569" text-anchor="middle" >Audit + traces</text>
+<text x="338.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >who, what,</text>
+<text x="338.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >which version</text>
+</g>
+<circle cx="264" cy="272" r="11" fill="#475569"/>
+<text x="264" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >9</text>
+<circle r="8" fill="#0f172a" stroke="#ffffff" stroke-width="2"><animateMotion dur="19.8s" repeatCount="indefinite" calcMode="linear" values="202,124;202,124;412,124;412,124;622,124;622,124;832,124;832,124;1042,124;1042,124;1042,272;1042,272;832,272;832,272;622,272;622,272;412,272;412,272;412,272" keyTimes="0.0000;0.0778;0.1111;0.1889;0.2222;0.3000;0.3333;0.4111;0.4444;0.5222;0.5556;0.6333;0.6667;0.7444;0.7778;0.8556;0.8889;0.9667;1.0000"/></circle>
+<rect x="40" y="364" width="1016" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1111;0.1121;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 1: The customer signs in with the bank's identity provider and gets a short-lived token.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1101;0.1111;0.2222;0.2232;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 2: The cloud edge drops attacks and floods before they reach the cluster.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2212;0.2222;0.3333;0.3343;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 3: Envoy Gateway checks the token and the per-user rate limit, shared by Redis.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3323;0.3333;0.4444;0.4454;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 4: The pod checks the token too (defence in depth) and decides every tool call itself.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4434;0.4444;0.5556;0.5566;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 5: Bedrock Guardrails, Prompt Shields or Model Armor screens the prompt. Fail closed.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5546;0.5556;0.6667;0.6677;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 6: Most turns go to Claude on the cloud; card-data turns to vLLM in-country, over mTLS.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6657;0.6667;0.7778;0.7788;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 7: The answer is screened and card numbers are masked before anyone sees it.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7768;0.7778;0.8889;0.8899;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 8: Writes need the right scope, a second factor and, above a limit, a person.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8879;0.8889;0.9990;1.0000;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 9: Every turn is traced with the model, prompt and guardrail versions it used.</text></g>
+<text x="548.0" y="452" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Packet = one user request. Each box lights up while the request is there.</text>
+</svg>

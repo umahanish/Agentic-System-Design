@@ -1,0 +1,10 @@
+# Never commit state, plans, credentials or your own variable values.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+*.auto.tfvars
+terraform.tfvars
+backend.hcl

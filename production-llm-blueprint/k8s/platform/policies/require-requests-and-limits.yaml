@@ -1,0 +1,30 @@
+# Scaling (step 14) and fairness: the scheduler and the autoscalers can only plan with requests set, and
+# one runaway pod must not starve the rest. Every container in the app namespaces declares both.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-requests-and-limits
+  annotations:
+    policies.kyverno.io/title: Require CPU and memory requests and a memory limit
+    policies.kyverno.io/category: Reliability
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: requests-and-memory-limit
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaces: ["agent-banking", "model-serving"]
+      validate:
+        message: "Set resources.requests.cpu, resources.requests.memory and resources.limits.memory."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  requests:
+                    cpu: "?*"
+                    memory: "?*"
+                  limits:
+                    memory: "?*"

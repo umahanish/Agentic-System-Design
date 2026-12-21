@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars (Git ignores it) and change the values.
+project_id  = "my-project-id"
+region      = "me-central1"   # Doha. Check that the GPU type you need is offered in its zones.
+environment = "dev"
+name        = "brightly-llm"
+owner       = "student-01"
+
+# Empty list = private control-plane endpoint only. For a class lab, your own IP.
+api_authorized_cidrs = ["203.0.113.10/32"]
+
+gpu_machine_type     = "g2-standard-8"
+gpu_accelerator_type = "nvidia-l4"
+gpu_zones            = ["me-central1-a"]   # only zones that offer the GPU; check with gcloud compute accelerator-types list
+
+# Optional: a budget needs your billing account id (Billing > Account management).
+billing_account    = ""
+monthly_budget_usd = 300

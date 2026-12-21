@@ -1,0 +1,92 @@
+# Pipeline 3 of 3: the application (blueprint step 13). It does not run from here.
+# To turn it on:  cp production-llm-blueprint/pipelines/app-deploy.yml .github/workflows/app-deploy.yml
+#
+# test (unit tests, mock evals, rendered manifests) -> build -> scan -> SBOM -> sign -> update the
+# GitOps overlay by digest in a pull request. Argo CD deploys what main says; Argo Rollouts or a
+# mesh traffic split moves traffic to it in steps (canary) and rolls back on failed checks.
+# The keyless signature's subject is this workflow file on main: that is what Kyverno checks
+# (k8s/platform/policies/require-signed-images.yaml). Pin third-party actions to full commit SHAs.
+name: app-deploy
+on:
+  push:
+    branches: [main]
+    paths: ["implementations/**"]
+  pull_request:
+    paths: ["implementations/**", "production-llm-blueprint/k8s/**", "production-llm-blueprint/evals/**"]
+permissions:
+  contents: read
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/agent-banking
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r implementations/requirements.txt pyyaml
+      - run: cd implementations && python -m unittest discover tests
+      - run: cd implementations && python run.py --domain banking --mock --evals
+      - name: Guardrail and safety evals (offline)
+        run: python3 production-llm-blueprint/evals/run_evals.py --target builtin --report eval-report.json
+      - name: Manifests render and pass the blueprint checks
+        run: python3 production-llm-blueprint/tools/check_manifests.py
+
+  build-sign:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: implementations
+          file: implementations/domains/banking/Dockerfile
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+      - name: Scan for known vulnerabilities (fail on critical and high)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ steps.push.outputs.digest }}
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+      - uses: sigstore/cosign-installer@v3
+      - run: cosign sign --yes "${IMAGE}@${{ steps.push.outputs.digest }}"
+
+  propose-deploy:
+    needs: build-sign
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pin the new digest in every cloud overlay and open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.build-sign.outputs.digest }}
+        run: |
+          branch="deploy-agent-${GITHUB_SHA::12}"
+          git switch -c "$branch"
+          python3 production-llm-blueprint/tools/set_image.py --overlays production-llm-blueprint/k8s/overlays \
+            --name ghcr.io/your-org/agent-banking --digest "$DIGEST"
+          git -c user.name=deploy-bot -c user.email=deploy-bot@users.noreply.github.com \
+            commit -am "Deploy agent-banking $DIGEST"
+          git push -u origin "$branch"
+          gh pr create --fill --label deploy

@@ -1,0 +1,4 @@
+# Patch used by the component in this folder.
+# workload identity, so it needs no ANTHROPIC_API_KEY and no "anthropic" Secret.
+- op: remove
+  path: /spec/template/spec/containers/0/env/0

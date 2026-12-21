@@ -19,14 +19,42 @@ FALLBACK_MODELS = {"claude-sonnet-5-5", "claude-fable-5-2"}
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
+PROVIDERS = ("anthropic", "bedrock", "vertex", "foundry")
+
+
+def make_client(settings: Settings, sdk: Any = None) -> Any:
+    """The SDK client for settings.llm_provider. Each one exposes the same messages.create().
+
+    anthropic: ANTHROPIC_API_KEY or an `ant auth login` profile.
+    bedrock:   AWS credentials from the environment (EKS Pod Identity in the cluster), model ids
+               such as anthropic.claude-sonnet-5-5.
+    vertex:    Google Application Default Credentials (Workload Identity Federation for GKE).
+    foundry:   ANTHROPIC_FOUNDRY_RESOURCE plus ANTHROPIC_FOUNDRY_API_KEY, or FOUNDRY_AUTH=entra.
+    """
+    if sdk is None:
+        import anthropic as sdk  # imported here so the mock works without the package installed
+    provider = settings.llm_provider
+    if provider == "anthropic":
+        return sdk.Anthropic(max_retries=3)
+    if provider == "bedrock":
+        return sdk.AnthropicBedrockMantle(aws_region=settings.aws_region or None)
+    if provider == "vertex":
+        return sdk.AnthropicVertex(project_id=settings.vertex_project_id, region=settings.vertex_region)
+    if provider == "foundry":
+        if settings.foundry_auth == "entra":
+            from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+
+            tokens = get_bearer_token_provider(DefaultAzureCredential(), "https://ai.azure.com/.default")
+            return sdk.AnthropicFoundry(azure_ad_token_provider=tokens)
+        return sdk.AnthropicFoundry()
+    raise ValueError(f"LLM_PROVIDER must be one of {', '.join(PROVIDERS)}, not {provider!r}")
+
+
 class ClaudeLLM:
-    """Calls the Messages API with the anthropic Python SDK."""
+    """Calls the Messages API with the anthropic Python SDK, on the Claude API or a cloud platform."""
 
-    def __init__(self, settings: Settings):
-        import anthropic  # imported here so the mock works without the package installed
-
-        # Credentials come from the environment: ANTHROPIC_API_KEY or an `ant auth login` profile.
-        self.client = anthropic.Anthropic(max_retries=3)
+    def __init__(self, settings: Settings, sdk: Any = None):
+        self.client = make_client(settings, sdk)
         self.settings = settings
 
     def create(self, *, model: str, system: str, messages: list[dict[str, Any]],
@@ -40,7 +68,8 @@ class ClaudeLLM:
             tools=tools,
             output_config={"effort": effort},
         )
-        if self.settings.use_fallbacks and model in FALLBACK_MODELS:
+        # The server-side fallback is a Claude API feature; the cloud platforms do not offer it.
+        if self.settings.llm_provider == "anthropic" and self.settings.use_fallbacks and model in FALLBACK_MODELS:
             # If the model declines for a safety reason, the API can retry on a fallback model in the same call.
             return self.client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks="default", **kwargs)
         return self.client.messages.create(**kwargs)

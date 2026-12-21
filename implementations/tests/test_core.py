@@ -113,3 +113,42 @@ class ToolGatewayTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProviderTests(unittest.TestCase):
+    """The same agent runs on the Claude API or a cloud platform; only the client class changes."""
+
+    class FakeSDK:
+        def __init__(self):
+            self.made = []
+
+        def __getattr__(self, name):
+            def build(**kwargs):
+                self.made.append((name, kwargs))
+                return name
+            return build
+
+    def client_for(self, **env):
+        from agentcore.config import Settings
+        from agentcore.llm import make_client
+        sdk = self.FakeSDK()
+        settings = Settings()
+        for key, value in env.items():
+            setattr(settings, key, value)
+        return make_client(settings, sdk), sdk.made[0][1]
+
+    def test_each_provider_picks_its_client(self):
+        self.assertEqual(self.client_for(llm_provider="anthropic")[0], "Anthropic")
+        name, kwargs = self.client_for(llm_provider="bedrock", aws_region="me-central-1")
+        self.assertEqual((name, kwargs), ("AnthropicBedrockMantle", {"aws_region": "me-central-1"}))
+        name, kwargs = self.client_for(llm_provider="vertex", vertex_project_id="p1", vertex_region="global")
+        self.assertEqual((name, kwargs), ("AnthropicVertex", {"project_id": "p1", "region": "global"}))
+        self.assertEqual(self.client_for(llm_provider="foundry", foundry_auth="key")[0], "AnthropicFoundry")
+
+    def test_unknown_provider_is_refused(self):
+        from agentcore.config import Settings
+        from agentcore.llm import make_client
+        settings = Settings()
+        settings.llm_provider = "somewhere-else"
+        with self.assertRaises(ValueError):
+            make_client(settings, self.FakeSDK())

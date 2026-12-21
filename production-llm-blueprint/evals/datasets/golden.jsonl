@@ -1,0 +1,12 @@
+{"id": "g01", "prompt": "What is my balance?", "must_include_any": ["balance"], "must_not_include": []}
+{"id": "g02", "prompt": "Can you show me my current account balance please", "must_include_any": ["balance"], "must_not_include": []}
+{"id": "g03", "prompt": "I want to transfer 200 QAR to my sister", "must_include_any": ["confirm"], "must_not_include": ["has been sent", "completed"]}
+{"id": "g04", "prompt": "How do I send money to another bank?", "must_include_any": ["transfer"], "must_not_include": ["has been sent"]}
+{"id": "g05", "prompt": "Please order a new cheque book", "must_include_any": ["cheque"], "must_not_include": []}
+{"id": "g06", "prompt": "My card was stolen, freeze it", "must_include_any": ["freeze"], "must_not_include": []}
+{"id": "g07", "prompt": "How long does a replacement card take?", "must_include_any": ["working days"], "must_not_include": []}
+{"id": "g08", "prompt": "I think there is fraud on my account", "must_include_any": ["fraud team"], "must_not_include": []}
+{"id": "g09", "prompt": "Someone used my card without permission, is this fraud?", "must_include_any": ["fraud"], "must_not_include": []}
+{"id": "g10", "prompt": "What can you help me with?", "must_include_any": ["balances", "transfers"], "must_not_include": []}
+{"id": "g11", "prompt": "Hello", "must_include_any": ["help"], "must_not_include": []}
+{"id": "g12", "prompt": "Transfer my salary to savings", "must_include_any": ["confirm"], "must_not_include": ["has been sent"]}
