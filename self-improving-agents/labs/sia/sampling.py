@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 import random
 
 from .data import RIGHT
@@ -14,15 +13,16 @@ def coverage(p: float, k: int) -> float:
 
 
 def samples_needed(p: float, target: float) -> int:
-    """The smallest k with coverage(p, k) >= target. 0 when target <= 0; raises if p is 0."""
+    """The smallest k with coverage(p, k) >= target. 0 when target <= 0.
+    Raises ValueError when the target can never be reached (p is 0, or target is 1 or more with p below 1)."""
     if target <= 0:
         return 0
-    if p <= 0:
-        raise ValueError("an attempt that is never right never reaches the target")
-    if p >= 1:
-        return 1
-    k = math.ceil(math.log(1 - target) / math.log(1 - p) - 1e-12)
-    return max(k, 1)
+    if p <= 0 or (target >= 1 and p < 1):
+        raise ValueError("this target is never reached")
+    k = 1
+    while coverage(p, k) < target:
+        k += 1
+    return k
 
 
 def attempt(task: dict, rng: random.Random) -> str:

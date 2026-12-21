@@ -3,31 +3,21 @@ replace its body with a TODO. Run after you change a solution:
 
     python3 self-improving-agents/tools/make_exercises.py
 
-Uses the same `strip()` as Inference Engineering, so every module's exercises look alike.
+Uses the Machine Learning Foundations generator, so every module's exercises look alike.
 """
 
 import importlib.util
 from pathlib import Path
 
-MODULE = Path(__file__).resolve().parent.parent
-LABS = MODULE / "labs"
+LABS = Path(__file__).resolve().parents[1] / "labs"
 _spec = importlib.util.spec_from_file_location(
-    "ie_make_exercises", MODULE.parent / "inference-engineering" / "tools" / "make_exercises.py")
+    "mlf_make_exercises", LABS.parents[1] / "ml-foundations" / "tools" / "make_exercises.py")
 _shared = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_shared)
-
-
-def exercise_text(solution: Path) -> str:
-    """The exercise file for one solution file."""
-    return _shared.strip(solution.read_text(encoding="utf-8").replace('"""Lab', '"""Exercise for lab', 1))
-
-
-def main() -> None:
-    for src in sorted((LABS / "solutions").glob("lab*.py")):
-        out = LABS / "exercises" / src.name
-        out.write_text(exercise_text(src), encoding="utf-8")
-        print("wrote", out.relative_to(MODULE.parent))
+exercise_text = _shared.exercise_text
 
 
 if __name__ == "__main__":
-    main()
+    for solution in sorted((LABS / "solutions").glob("lab*.py")):
+        (LABS / "exercises" / solution.name).write_text(exercise_text(solution), encoding="utf-8")
+        print("wrote exercises/" + solution.name)

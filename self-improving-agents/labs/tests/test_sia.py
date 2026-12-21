@@ -39,7 +39,8 @@ class TestSampling(unittest.TestCase):
             sampling.samples_needed(0.0, 0.5)
 
     def test_attempts_are_repeatable_and_near_the_formula(self):
-        self.assertEqual(sampling.attempts(T7, 8, 3), sampling.attempts(T7, 8, 3))
+        first, again = sampling.attempts(T7, 8, 3), sampling.attempts(T7, 8, 3)
+        self.assertEqual(first, again)
         self.assertAlmostEqual(sampling.empirical_coverage(T7, 8), sampling.coverage(T7["p"], 8), delta=0.06)
 
 

@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from .sampling import coverage
+import random
+
+from .data import RIGHT
+from .sampling import attempts, coverage
+from .select import majority_vote
 
 
 def marginal_gain(p: float, k: int) -> float:
@@ -23,34 +27,30 @@ def expected_solved(ps: list[float], ks: list[int]) -> float:
     return sum(coverage(p, k) for p, k in zip(ps, ks))
 
 
+def _ship(answers: list[str], passed: list[bool], stop_on_pass: bool) -> tuple[str | None, int]:
+    """What one task ships under a policy, and how many attempts it used."""
+    if stop_on_pass:
+        first = next((i for i, ok in enumerate(passed) if ok), None)
+        return (None, len(answers)) if first is None else (answers[first], first + 1)
+    kept = [a for a, ok in zip(answers, passed) if ok]
+    return (majority_vote(kept) if kept else None), len(answers)
+
+
 def run_policy(tasks: list[dict], ks: list[int], tests: dict, stop_on_pass: bool, trials: int = 300) -> dict:
     """Simulate a policy over many trials. Each task gets up to ks[i] attempts.
     stop_on_pass=False: make all attempts at once, then vote among those that pass the tests.
     stop_on_pass=True: attempt one at a time and ship the first attempt the tests pass.
     Returns averages per trial: tasks shipped right, shipped wrong, not shipped, attempts used."""
-    import random
-    from .data import RIGHT
-    from .sampling import attempts
-    from .select import majority_vote
-    right = wrong = none = used = 0
+    tally = {"right": 0, "wrong": 0, "not_shipped": 0, "attempts": 0}
     for seed in range(trials):
         for task, k in zip(tasks, ks):
-            ans = attempts(task, k, seed)
+            answers = attempts(task, k, seed)
             rng = random.Random(f"tests-{task['id']}-{seed}")
-            passed = [rng.random() < (tests["tpr"] if a == RIGHT else tests["fpr"]) for a in ans]
-            if stop_on_pass:
-                first = next((i for i, ok in enumerate(passed) if ok), None)
-                used += k if first is None else first + 1
-                shipped = None if first is None else ans[first]
-            else:
-                used += k
-                kept = [a for a, ok in zip(ans, passed) if ok]
-                shipped = majority_vote(kept) if kept else None
+            passed = [rng.random() < (tests["tpr"] if a == RIGHT else tests["fpr"]) for a in answers]
+            shipped, used = _ship(answers, passed, stop_on_pass)
+            tally["attempts"] += used
             if shipped is None:
-                none += 1
-            elif shipped == RIGHT:
-                right += 1
+                tally["not_shipped"] += 1
             else:
-                wrong += 1
-    return {"right": right / trials, "wrong": wrong / trials, "not_shipped": none / trials,
-            "attempts": used / trials}
+                tally["right" if shipped == RIGHT else "wrong"] += 1
+    return {key: value / trials for key, value in tally.items()}

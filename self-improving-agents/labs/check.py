@@ -8,12 +8,22 @@
 from __future__ import annotations
 
 import argparse
-import importlib
-import math
+import importlib.util
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+
+# The checking engine (match numbers to 6 significant figures, print a Fix: line) is shared with
+# the Machine Learning Foundations labs. Load it by path, then point it at this module's CASES.
+_spec = importlib.util.spec_from_file_location("mlf_check", HERE.parents[1] / "ml-foundations" / "labs" / "check.py")
+_engine = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_engine)
+_theirs = str(Path(_spec.origin).parent)
+sys.path[:] = [str(HERE)] + [p for p in sys.path if p not in (str(HERE), _theirs)]  # our exercises/ and solutions/
+
+BRIEF = ("system", "be brief")
+RED_CAR = ("user", "red car")
 
 # lab -> [(function, args, expected, fix)]. Numbers match to 6 significant figures; tuples and lists item by item.
 TREE = {"s": [("a", 0.6), ("b", 0.4)], "a": [("c", 0.9), ("d", 0.5)], "b": [("e", 0.3)]}
@@ -77,16 +87,16 @@ CASES = {
     ],
     "lab07": [
         ("tokens", ("my booking is QX7H2P",), 4, "One token per word: len(text.split())."),
-        ("fit_context", ([("system", "be brief"), ("user", "a b c"), ("user", "d")], 3),
-         ([("system", "be brief"), ("user", "d")], [("user", "a b c")]), "Archive the oldest non-system message until it fits."),
-        ("fit_context", ([("system", "be brief"), ("user", "a")], 10),
-         ([("system", "be brief"), ("user", "a")], []), "Already fits: archive nothing."),
+        ("fit_context", ([BRIEF, ("user", "a b c"), ("user", "d")], 3),
+         ([BRIEF, ("user", "d")], [("user", "a b c")]), "Archive the oldest non-system message until it fits."),
+        ("fit_context", ([BRIEF, ("user", "a")], 10),
+         ([BRIEF, ("user", "a")], []), "Already fits: archive nothing."),
         ("fit_context", ([("system", "a b c d")], 2), ([("system", "a b c d")], []),
          "Never archive the system message, even when it alone is over budget."),
         ("recall", ([("user", "my bag"), ("user", "my booking QX7")], "booking QX7", 1), ["my booking QX7"],
          "Score each archived text by shared lowercase words; keep the top k."),
-        ("recall", ([("user", "red car"), ("user", "red bus")], "red", 2), ["red car", "red bus"], "Ties: older first."),
-        ("recall", ([("user", "red car")], "blue", 2), [], "Skip messages that share no words."),
+        ("recall", ([RED_CAR, ("user", "red bus")], "red", 2), ["red car", "red bus"], "Ties: older first."),
+        ("recall", ([RED_CAR], "blue", 2), [], "Skip messages that share no words."),
     ],
     "lab08": [
         ("chain_success", (0.95, 20), 0.358486, "p ** n: every step must succeed."),
@@ -105,44 +115,10 @@ CASES = {
 }
 
 
-def matches(got, want) -> bool:
-    """Equal, with numbers compared to 6 significant figures and sequences item by item."""
-    if isinstance(want, (list, tuple)):
-        return isinstance(got, (list, tuple)) and len(got) == len(want) and all(map(matches, got, want))
-    if isinstance(want, bool) or isinstance(got, bool):
-        return got is want
-    if isinstance(want, (int, float)):
-        return isinstance(got, (int, float)) and math.isclose(got, want, rel_tol=1e-6, abs_tol=1e-6)
-    return got == want
-
-
-def describe_call(name: str, args: tuple) -> str:
-    shown = ", ".join("f" if callable(x) else repr(x) for x in args)
-    return f"{name}({shown})"
-
-
 def check(lab: str, solution: bool = False) -> bool:
     """Run every case for one lab. True when all pass."""
-    package = "solutions" if solution else "exercises"
-    module = importlib.import_module(f"{package}.{lab}")
-    passed = True
-    for name, args, want, fix in CASES[lab]:
-        call = describe_call(name, args)
-        try:
-            got = getattr(module, name)(*args)
-        except NotImplementedError:
-            print(f"  TODO  {name}() in {package}/{lab}.py is not written yet")
-            return False
-        except Exception as exc:  # noqa: BLE001 - show the learner their own error
-            print(f"  FAIL  {call} raised {type(exc).__name__}: {exc}\n        Fix: {fix}")
-            passed = False
-            continue
-        if matches(got, want):
-            print(f"  pass  {call} -> {got!r}")
-        else:
-            print(f"  FAIL  {call} -> {got!r}, expected {want!r}\n        Fix: {fix}")
-            passed = False
-    return passed
+    _engine.CASES = CASES
+    return _engine.check(lab, solution)
 
 
 def main(argv=None) -> int:
@@ -151,15 +127,11 @@ def main(argv=None) -> int:
     ap.add_argument("--solution", action="store_true", help="check the reference answer instead")
     opts = ap.parse_args(argv)
     labs = sorted(CASES) if opts.lab == "all" else [opts.lab]
-    unknown = [lab for lab in labs if lab not in CASES]
-    if unknown:
+    if any(lab not in CASES for lab in labs):
         ap.error(f"unknown lab {opts.lab!r}: choose lab01 to lab09, or all")
-    ok = 0
-    for lab in labs:
-        print(f"{lab} ({'reference solution' if opts.solution else 'your exercise'})")
-        ok += check(lab, opts.solution)
-    print(f"\n{ok} of {len(labs)} labs pass." + ("" if ok == len(labs) else " Read the TODO and Fix lines above."))
-    return 0 if ok == len(labs) else 1
+    passed = sum(check(lab, opts.solution) for lab in labs)
+    print(f"\n{passed} of {len(labs)} labs pass." + ("" if passed == len(labs) else " Read the TODO and Fix lines above."))
+    return 0 if passed == len(labs) else 1
 
 
 if __name__ == "__main__":
