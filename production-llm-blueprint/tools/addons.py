@@ -57,7 +57,8 @@ def commands(charts: list[dict], cloud: str) -> list[str]:
     for c in charts:
         if c.get("only") and c["only"] != cloud:
             continue
-        sets = "".join(f" --set {shlex.quote(s)}" for s in c.get("set", []))
+        values = c.get("set", []) + (c.get("set_gke", []) if cloud == "gke" else [])
+        sets = "".join(f" --set {shlex.quote(v)}" for v in values)
         lines.append(f"helm upgrade --install {c['release']} {ref(c)} --version {c['version']} "
                      f"-n {c['namespace']} --create-namespace --wait{sets}")
     return lines

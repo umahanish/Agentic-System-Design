@@ -21,30 +21,31 @@ charts:
     chart: kyverno
     version: "3.10.0"
     namespace: kyverno
-  # Istio ambient mode is four charts. On GKE, add --set global.platform=gke to cni and ztunnel
-  # (Istio's platform prerequisites).
+  # Istio ambient mode is four charts (istio.io: Install with Helm). On GKE, --cloud gke adds
+  # global.platform=gke to the cni chart, as Istio's platform prerequisites ask.
   - release: istio-base
-    repo: https://istio-release.storage.googleapis.com/charts
+    repo: https://blob.istio.io/istio-release/charts
     repo_name: istio
     chart: base
     version: "1.32.2"
     namespace: istio-system
   - release: istiod
-    repo: https://istio-release.storage.googleapis.com/charts
+    repo: https://blob.istio.io/istio-release/charts
     repo_name: istio
     chart: istiod
     version: "1.32.2"
     namespace: istio-system
     set: [profile=ambient]
   - release: istio-cni
-    repo: https://istio-release.storage.googleapis.com/charts
+    repo: https://blob.istio.io/istio-release/charts
     repo_name: istio
     chart: cni
     version: "1.32.2"
     namespace: istio-system
     set: [profile=ambient]
+    set_gke: [global.platform=gke]
   - release: ztunnel
-    repo: https://istio-release.storage.googleapis.com/charts
+    repo: https://blob.istio.io/istio-release/charts
     repo_name: istio
     chart: ztunnel
     version: "1.32.2"

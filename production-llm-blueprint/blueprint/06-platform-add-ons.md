@@ -10,7 +10,7 @@ each pinned to a version you tested.
 | Add-on | Why the blueprint needs it | Used in step | Helm repository (official) |
 |---|---|---|---|
 | Envoy Gateway | HTTPS, token checks at the edge, shared per-user rate limits | 07, 14 | `oci://docker.io/envoyproxy/gateway-helm` |
-| Istio (ambient mode) | Mutual TLS and workload identity between pods, without sidecars | 08 | `https://istio-release.storage.googleapis.com/charts`, or `istioctl install --set profile=ambient` |
+| Istio (ambient mode) | Mutual TLS and workload identity between pods, without sidecars | 08 | `https://blob.istio.io/istio-release/charts`, or `istioctl install --set profile=ambient` |
 | Kyverno | Admission policies: signed images only, no `:latest`, resources required | 08 | `https://kyverno.github.io/kyverno/` |
 | External Secrets Operator | Copies secrets from the cloud's vault into Kubernetes Secrets | 08 | `https://charts.external-secrets.io` |
 | KEDA | Scales vLLM on its queue, not on CPU | 14 | `https://kedacore.github.io/charts` |
@@ -47,8 +47,9 @@ python3 production-llm-blueprint/tools/addons.py --cloud eks      # or aks, gke
 The names matter to later steps: release `kube-prometheus-stack` in namespace `monitoring` (the
 PodMonitor and KEDA find Prometheus by them), release `external-secrets` in namespace `external-secrets`
 (the Terraform trusts exactly that service account), release `envoy-gateway` (step 16 removes it), and
-namespace `argocd`. On GKE, add `--set global.platform=gke` to the Istio `cni` and `ztunnel` installs, as
-Istio's platform prerequisites say.
+namespace `argocd`. On GKE, `--cloud gke` adds `global.platform=gke` to the Istio `cni` install, as
+Istio's platform prerequisites ask; read that page too for the `ResourceQuota` GKE needs in any other
+namespace that runs node-critical pods.
 
 **Why pinned versions:** a chart without `--version` installs whatever is newest that day, so two
 clusters built a week apart differ and an upgrade happens without anyone deciding it. The course's CI
