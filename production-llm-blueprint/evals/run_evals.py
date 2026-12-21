@@ -134,6 +134,17 @@ def write_outputs(report: dict, report_path: Path | None, baseline_path: Path | 
         print("Baseline written to", baseline_path)
 
 
+def checked_inputs(a) -> dict:
+    """The files this run reads and writes, each inside an allowed folder; raises ValueError otherwise.
+    Also checks that --base-url is a server on this machine."""
+    if a.base_url:
+        loopback_url(a.base_url)
+    optional = {"report": a.report, "write_baseline": a.write_baseline}
+    return {"datasets": local_dir(a.datasets), "rules": local_file(a.rules, JSON),
+            "baseline": local_file(a.baseline, JSON, must_exist=False),
+            **{k: local_file(v, JSON, must_exist=False) if v else None for k, v in optional.items()}}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--target", choices=["builtin", "http"], default=None)
@@ -153,16 +164,8 @@ def main(argv=None) -> int:
     target = a.target or ("http" if a.base_url else "builtin")
     if target == "http" and not a.base_url:
         ap.error("--target http needs --base-url")
-    if a.base_url:
-        try:
-            loopback_url(a.base_url)
-        except ValueError as err:
-            ap.error(str(err))
     try:
-        paths = {"datasets": local_dir(a.datasets), "rules": local_file(a.rules, JSON),
-                 "baseline": local_file(a.baseline, JSON, must_exist=False),
-                 "report": local_file(a.report, JSON, must_exist=False) if a.report else None,
-                 "write_baseline": local_file(a.write_baseline, JSON, must_exist=False) if a.write_baseline else None}
+        paths = checked_inputs(a)
     except ValueError as err:
         ap.error(str(err))
     guard, gate = lab("lab05", a.mine), lab("lab06", a.mine)
