@@ -62,7 +62,7 @@ New to the maths behind it all? The **[Machine Learning Foundations module](ml-f
 
 Want an agent that gets better answers while it runs? The **[Self-Improving Agents module](self-improving-agents/README.md)** turns the ideas of Stanford's CS329A course (Self-Improving AI Agents) into practice for agent builders: repeated sampling and what coverage costs, choosing the answer (why a majority vote fails and a strict check wins), combining weak verifiers and checking steps, repair loops with execution feedback, planning as search, self-improvement loops and reward hacking, memory with paging and recall, and measuring long tasks by time horizon and pairwise grading. Eight lessons with animated pictures and nine offline labs; the last shares an attempt budget across a coding agent's tasks and stops as soon as the tests pass.
 
-![How an agent improves itself at run time](self-improving-agents/assets/self-improving-loop.svg)
+![Self-improving agents: eight ideas, one picture each](self-improving-agents/assets/self-improving-poster.svg)
 
 Ready to take an agent from an idea to millions of users? The **[Problem to Production playbook](problem-to-production/README.md)** walks the Brightly Bank agent through eight stages (requirements, planning, design, sandbox, development, preprod, production readiness and go-live), each opening with a real incident and ending with an exit gate. It adds what the other modules leave out: serving an open-weight model with vLLM in Docker, an enterprise model through a gateway, zero trust, SLOs and burn-rate alerts, load testing, canary rollout and rollback, with templates, a worked example, eight offline labs, a quiz and a capstone.
 

@@ -2,7 +2,7 @@
 
 How an agent gets better answers **while it runs**: make several attempts, check them, pick well, repair from feedback, search instead of guessing, remember what matters, learn only from checked work, and be measured on whole tasks. Eight lessons for IT professionals who build or review agentic systems, each with an animated picture, the one formula behind it, and an offline lab.
 
-![How an agent improves itself at run time](assets/self-improving-loop.svg)
+![Self-improving agents: eight ideas, one picture each](assets/self-improving-poster.svg)
 
 > **Why this matters for agents.** A model call is a sample, not an answer. Teams that ship reliable agents spend extra compute on purpose (retries, tests, search) and spend it where it pays. The hard part is rarely generating a right answer: it is **knowing which answer is right**. Every lesson here comes back to the check you trust, because the check sets the ceiling.
 
@@ -10,6 +10,7 @@ How an agent gets better answers **while it runs**: make several attempts, check
 |---|---|
 | **Level** | Practitioner |
 | **Audience** | Engineers, architects and technical leads who build, review or buy agentic AI systems |
+| **Pictures** | An animated picture for each lesson, a [one-page poster](assets/self-improving-poster.svg) and a [map of the loop](assets/self-improving-loop.svg); all in the [visual guide](visual-guide.md) |
 | **Prerequisites** | Python basics. Helpful: lessons 4 to 6 of [Machine Learning Foundations](../ml-foundations/README.md) (Bayes, logistic regression, entropy) |
 | **Time** | One day (about 7 hours with labs), or three 2.5-hour sessions. See the [trainer guide](trainer-guide.md) |
 | **Runs on** | Python 3.10 or newer, standard library only, no API key, no network, no GPU |
@@ -77,6 +78,8 @@ flowchart LR
     E["8 Evaluate whole tasks<br/>time horizon, pairwise"] -.-> OUT
     B["Lab 9: spend attempts<br/>where they help"] -.-> S
 ```
+
+![How an agent improves itself at run time](assets/self-improving-loop.svg)
 
 ## What is in this folder
 

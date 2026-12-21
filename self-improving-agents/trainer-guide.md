@@ -6,7 +6,7 @@ For a trainer teaching IT professionals who build or review agentic AI systems. 
 
 1. Run the pre-flight from the repository root: `python3 self-improving-agents/run_all_checks.py`. Every line should say `PASS` (the Mermaid check may say `SKIP`).
 2. Ask learners to run `python3 self-improving-agents/labs/lab01_repeated_sampling.py` before the day.
-3. Open the [visual guide](visual-guide.md) in a browser. The pictures animate on GitHub and in any browser; put the [loop map](assets/self-improving-loop.svg) on screen as people arrive.
+3. Open the [visual guide](visual-guide.md) in a browser. The pictures animate on GitHub and in any browser; put the [poster](assets/self-improving-poster.svg) on screen as people arrive, and use the [loop map](assets/self-improving-loop.svg) to open the day.
 4. Prepare one live example: a question Claude sometimes gets wrong (a tricky date or unit conversion works well), to ask in five new chats during lesson 1.
 
 ## Timing (one day, about 7 hours)
