@@ -46,6 +46,7 @@ Panel, lt, path_length, dot, seg, later = _mlf.Panel, _mlf.lt, _mlf.path_length,
 hbars, short, side_panel, para, picture = _mlf.hbars, _mlf.short, _mlf.side_panel, _mlf.para, _mlf.picture
 
 UNIT_TESTS = "unit tests"
+ANY_RIGHT, VOTE, CHECKED_VOTE = "some attempt right", "majority vote", "vote among passing"
 NEUTRAL = "#94a3b8"
 
 
@@ -125,7 +126,7 @@ def selection_picture():
     rows = []
     for tk in shown:
         r = select.selection_rates(tk, 64, VERIFIERS[UNIT_TESTS], trials=150)
-        for key, label in (("coverage", "some attempt right"), ("vote", "majority vote"), ("check", "vote among passing")):
+        for key, label in (("coverage", ANY_RIGHT), ("vote", VOTE), ("check", CHECKED_VOTE)):
             rows.append((f"{tk['id']} {label}", r[key], key))
     out.append(hbars(40, 134, 520, rows, 1.0, lambda k: colors[k], label_w=210, bar_h=17, gap=10,
                      timing=(0.05, 0.035), fmt="{:.2f}", size=12))
@@ -136,7 +137,7 @@ def selection_picture():
             para(side_x + 22, side_y + 176, "Unit tests (pass 90% of right answers, 5% of wrong ones) recover most of it.", 38, 12, MUTED),
             para(side_x + 22, side_y + 240, "T8: so few attempts are right that the tests' 5% false passes win the vote: the check sets the ceiling.", 38, 12, MUTED),
             legend(side_x + 22, side_y + 330, [("some attempt right (coverage)", colors["coverage"]),
-                                               ("majority vote", colors["vote"]), ("vote among passing", colors["check"])])]
+                                               (VOTE, colors["vote"]), (CHECKED_VOTE, colors["check"])])]
     return picture(2, "Choosing the answer", "pick = vote among the attempts that pass a check", "\n".join(out), "\n".join(side),
                    "Majority vote fails on a popular mistake. A strict check closes most of the gap; a loose one barely helps.")
 
@@ -438,8 +439,8 @@ def tile_coverage(p):
 def tile_selection(p):
     t7 = next(tk for tk in TASKS if tk["id"] == "T7")
     r = select.selection_rates(t7, 64, VERIFIERS[UNIT_TESTS], trials=150)
-    rows = [("some attempt right", r["coverage"], "coverage"), ("majority vote", r["vote"], "vote"),
-            ("vote among passing", r["check"], "check")]
+    rows = [(ANY_RIGHT, r["coverage"], "coverage"), (VOTE, r["vote"], "vote"),
+            (CHECKED_VOTE, r["check"], "check")]
     colors = {"coverage": NEUTRAL, "vote": C["guard"], "check": C["data"]}
     return (t(p.x, p.y + 10, "T7, 64 attempts", 12, "bold", INK, "start")
             + hbars(p.x - 6, p.y + 26, p.w + 6, rows, 1.0, lambda k: colors[k], label_w=136, bar_h=22, gap=14,
@@ -514,7 +515,7 @@ def tile_horizon(p):
 
 POSTER = [
     ("Repeated sampling", "1 − (1 − p)^k", "Retries and parallel attempts", tile_coverage),
-    ("Choosing the answer", "vote among passing", "A strict check beats the vote", tile_selection),
+    ("Choosing the answer", CHECKED_VOTE, "A strict check beats the vote", tile_selection),
     ("Weak verifiers", "log-odds += log(TPR/FPR)", "Weigh each check; check steps", tile_verifiers),
     ("Learning from feedback", "1 − (1 − p₀)(1 − q)^r", "Repair with the error, then stop", tile_feedback),
     ("Planning as search", "keep the best w plans", "Search plans, let a check pick", tile_search),
