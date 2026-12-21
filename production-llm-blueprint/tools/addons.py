@@ -107,27 +107,34 @@ def rendered_as_expected(c: dict) -> bool:
     return not missing
 
 
+def add_repos(charts: list[dict]) -> None:
+    for c in charts:
+        if c["repo"].startswith(OCI):
+            continue
+        added = helm("repo", "add", "--force-update", repo_name(c), c["repo"])
+        if added.returncode:
+            print(f"WARN cannot add {repo_name(c)} ({c['repo']}): {(added.stderr or '').strip()[-300:]}")
+    helm("repo", "update")
+
+
+def check_one(c: dict) -> bool:
+    """True when the pinned version exists and, with values, renders as expected."""
+    shown = helm("show", "chart", ref(c), "--version", str(c["version"]))
+    if shown.returncode == 0:
+        print(f"PASS {c['release']}: {ref(c)} {c['version']} exists")
+        return not c.get("values") or rendered_as_expected(c)
+    print(f"FAIL {c['release']}: {ref(c)} {c['version']} not found: {(shown.stderr or '').strip()[-200:]}")
+    if not c["repo"].startswith(OCI):
+        newest = helm("search", "repo", ref(c), "--versions")
+        print("     newest:", " | ".join((newest.stdout or "").splitlines()[1:4]))
+    return False
+
+
 def check(charts: list[dict]) -> int:
     charts = helm_charts(charts)
-    for c in charts:
-        if not c["repo"].startswith(OCI):
-            added = helm("repo", "add", "--force-update", repo_name(c), c["repo"])
-            if added.returncode:
-                print(f"WARN cannot add {repo_name(c)} ({c['repo']}): {(added.stderr or '').strip()[-300:]}")
-    helm("repo", "update")
-    failed = 0
-    for c in charts:
-        shown = helm("show", "chart", ref(c), "--version", str(c["version"]))
-        if shown.returncode == 0:
-            print(f"PASS {c['release']}: {ref(c)} {c['version']} exists")
-            failed += bool(c.get("values")) and not rendered_as_expected(c)
-            continue
-        failed += 1
-        print(f"FAIL {c['release']}: {ref(c)} {c['version']} not found: {(shown.stderr or '').strip()[-200:]}")
-        if not c["repo"].startswith(OCI):
-            newest = helm("search", "repo", ref(c), "--versions")
-            print("     newest:", " | ".join((newest.stdout or "").splitlines()[1:4]))
-    return 1 if failed else 0
+    add_repos(charts)
+    results = [check_one(c) for c in charts]
+    return 0 if all(results) else 1
 
 
 def main(argv=None) -> int:
