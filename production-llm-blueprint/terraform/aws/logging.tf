@@ -86,9 +86,3 @@ resource "aws_s3_bucket_policy" "access_logs" {
   bucket = aws_s3_bucket.access_logs.id
   policy = data.aws_iam_policy_document.access_logs.json
 }
-
-resource "aws_s3_bucket_logging" "models" {
-  bucket        = aws_s3_bucket.models.id
-  target_bucket = aws_s3_bucket.access_logs.id
-  target_prefix = "models/"
-}

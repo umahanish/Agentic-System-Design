@@ -50,6 +50,13 @@ resource "aws_s3_bucket" "models" {
   force_destroy = !local.prod
 }
 
+# Access logs go to their own bucket (logging.tf), so the trail survives a change to this one.
+resource "aws_s3_bucket_logging" "models" {
+  bucket        = aws_s3_bucket.models.id
+  target_bucket = aws_s3_bucket.access_logs.id
+  target_prefix = "models/"
+}
+
 resource "aws_s3_bucket_ownership_controls" "models" {
   bucket = aws_s3_bucket.models.id
   rule {

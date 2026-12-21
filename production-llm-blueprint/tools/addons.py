@@ -21,6 +21,7 @@ from pathlib import Path
 
 ADDONS = Path(__file__).resolve().parents[1] / "k8s" / "platform" / "addons.yaml"
 VERSION = re.compile(r"v?\d+\.\d+\.\d+")
+OCI = "oci://"  # charts served from an OCI registry need no `helm repo add`
 
 
 def load() -> list[dict]:
@@ -47,11 +48,11 @@ def repo_name(c: dict) -> str:
 
 def ref(c: dict) -> str:
     """oci://host/path/chart, or <repo-name>/<chart> after helm repo add."""
-    return f"{c['repo']}/{c['chart']}" if c["repo"].startswith("oci://") else f"{repo_name(c)}/{c['chart']}"
+    return f"{c['repo']}/{c['chart']}" if c["repo"].startswith(OCI) else f"{repo_name(c)}/{c['chart']}"
 
 
 def commands(charts: list[dict], cloud: str) -> list[str]:
-    lines = sorted({f"helm repo add {repo_name(c)} {c['repo']}" for c in charts if not c["repo"].startswith("oci://")})
+    lines = sorted({f"helm repo add {repo_name(c)} {c['repo']}" for c in charts if not c["repo"].startswith(OCI)})
     lines.append("helm repo update")
     for c in charts:
         if c.get("only") and c["only"] != cloud:
@@ -68,8 +69,10 @@ def helm(*args: str) -> subprocess.CompletedProcess:
 
 def check(charts: list[dict]) -> int:
     for c in charts:
-        if not c["repo"].startswith("oci://"):
-            helm("repo", "add", "--force-update", repo_name(c), c["repo"])
+        if not c["repo"].startswith(OCI):
+            added = helm("repo", "add", "--force-update", repo_name(c), c["repo"])
+            if added.returncode:
+                print(f"WARN cannot add {repo_name(c)} ({c['repo']}): {(added.stderr or '').strip()[-300:]}")
     helm("repo", "update")
     failed = 0
     for c in charts:
@@ -79,7 +82,7 @@ def check(charts: list[dict]) -> int:
             continue
         failed += 1
         print(f"FAIL {c['release']}: {ref(c)} {c['version']} not found: {(shown.stderr or '').strip()[-200:]}")
-        if not c["repo"].startswith("oci://"):
+        if not c["repo"].startswith(OCI):
             newest = helm("search", "repo", ref(c), "--versions")
             print("     newest:", " | ".join((newest.stdout or "").splitlines()[1:4]))
     return 1 if failed else 0

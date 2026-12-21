@@ -61,9 +61,22 @@ resource "google_storage_bucket" "access_logs" {
   public_access_prevention    = "enforced"
   force_destroy               = !local.prod
 
+  versioning {
+    enabled = true # a deleted or overwritten log stays recoverable until the lifecycle rule removes it
+  }
+
   lifecycle_rule {
     condition {
       age = 365
+    }
+    action {
+      type = "Delete"
+    }
+  }
+
+  lifecycle_rule {
+    condition {
+      days_since_noncurrent_time = 30
     }
     action {
       type = "Delete"
