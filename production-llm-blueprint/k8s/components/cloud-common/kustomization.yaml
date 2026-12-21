@@ -1,0 +1,11 @@
+# Changes every cloud overlay makes: both app namespaces join the Istio ambient mesh (mTLS, step 08)
+# and vLLM runs on the GPU node pool that Terraform labelled workload=gpu (step 05).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - path: mesh-namespaces.yaml
+    target: {kind: Namespace, name: agent-banking}
+  - path: mesh-namespaces.yaml
+    target: {kind: Namespace, name: model-serving}
+  - path: vllm-gpu-nodes.yaml
+    target: {kind: Deployment, name: vllm}

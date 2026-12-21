@@ -1,0 +1,6 @@
+# Every service account in the overlay gets the client id of its own managed identity
+# (terraform output workload_client_ids). Replace the placeholder; one id per service account.
+- op: add
+  path: /metadata/annotations
+  value:
+    azure.workload.identity/client-id: 00000000-0000-0000-0000-000000000000

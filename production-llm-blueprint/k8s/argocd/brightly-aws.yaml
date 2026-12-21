@@ -1,0 +1,25 @@
+# GitOps (step 13): Argo CD keeps the cluster equal to this folder in Git. A merge to main is a deploy;
+# a revert is a rollback. Nobody runs kubectl apply against production by hand.
+# Change repoURL to your fork. Apply once:  kubectl apply -n argocd -f brightly-aws.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: brightly-bank
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/agentic-system-design.git
+    targetRevision: main
+    path: production-llm-blueprint/k8s/overlays/aws
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true        # objects removed from Git are removed from the cluster
+      selfHeal: true     # a manual change in the cluster is put back to what Git says
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff: {duration: 10s, factor: 2, maxDuration: 3m}

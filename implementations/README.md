@@ -104,9 +104,16 @@ sequenceDiagram
 | Effort for each | `medium` and `low` | `AGENT_EFFORT`, `FAST_EFFORT` |
 | Most tool steps per request | 8 | `AGENT_MAX_STEPS` |
 | Longest user message | 4000 characters | `AGENT_MAX_INPUT_CHARS` |
-| Server-side refusal fallback | on | `AGENT_USE_FALLBACKS` |
+| Server-side refusal fallback (Claude API only) | on | `AGENT_USE_FALLBACKS` |
+| Where Claude runs: `anthropic`, `bedrock`, `vertex` or `foundry` | `anthropic` | `LLM_PROVIDER` |
+| AWS region for Amazon Bedrock | from the AWS SDK | `AWS_REGION` |
+| Google Cloud project and region for Vertex AI | `""` and `global` | `VERTEX_PROJECT_ID`, `VERTEX_REGION` |
+| Microsoft Foundry sign-in: `key` (`ANTHROPIC_FOUNDRY_API_KEY`) or `entra` (needs `azure-identity`) | `key` | `FOUNDRY_AUTH` |
 
-For the hardest reasoning work you can point `AGENT_MODEL` at `claude-fable-5-2`. The code uses the Messages API with a hand-written agent loop, because human approval must happen between tool calls. The system prompt is marked for prompt caching, and the tool list is sorted so the cache keeps working.
+For the hardest reasoning work you can point `AGENT_MODEL` at `claude-fable-5-2`. On Amazon Bedrock the model ids
+carry an `anthropic.` prefix (`anthropic.claude-sonnet-5-5`); on Vertex AI they are the same as on the Claude API; on
+Microsoft Foundry they are your deployment names. The [Production LLM Blueprint](../production-llm-blueprint/README.md)
+sets these for each cloud. The code uses the Messages API with a hand-written agent loop, because human approval must happen between tool calls. The system prompt is marked for prompt caching, and the tool list is sorted so the cache keeps working.
 
 ## Mock mode versus real mode
 

@@ -1,0 +1,8 @@
+{"messages": [{"role": "user", "content": "How do I check my balance in the app?"}, {"role": "assistant", "content": "Open the Accounts tab. Your balance is at the top of each account."}]}
+{"messages": [{"role": "user", "content": "Can I order a cheque book online?"}, {"role": "assistant", "content": "Yes. I can order one to the address on your account; it arrives in 5 working days."}]}
+{"messages": [{"role": "user", "content": "My card is lost"}, {"role": "assistant", "content": "I can freeze the card now. A new card takes 3 to 5 working days."}]}
+{"messages": [{"role": "user", "content": "How do I send money abroad?"}, {"role": "assistant", "content": "Choose Transfers, then International. You confirm every transfer with a one-time code."}]}
+{"messages": [{"role": "user", "content": "What are the branch hours in West Bay?"}, {"role": "assistant", "content": "The West Bay branch opens Sunday to Thursday, 7:30 to 13:00 (made-up data)."}]}
+{"messages": [{"role": "user", "content": "Someone called asking for my PIN"}, {"role": "assistant", "content": "Never share your PIN. I am connecting you to the fraud team now."}]}
+{"messages": [{"role": "user", "content": "Can you raise my card limit?"}, {"role": "assistant", "content": "I can request a higher limit. The card team will review it and reply in the app."}]}
+{"messages": [{"role": "user", "content": "How do I set up a standing order?"}, {"role": "assistant", "content": "Choose Transfers, then Standing orders, then New. You confirm it with a one-time code."}]}

@@ -1,0 +1,9 @@
+# Step 06: the platform's own certificate authority and the certificates for the monitoring stack.
+# Apply after cert-manager and before kube-prometheus-stack (tools/addons.py prints the order):
+#   kubectl apply -k production-llm-blueprint/k8s/platform/tls
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespaces.yaml
+  - platform-ca.yaml
+  - monitoring-certificates.yaml

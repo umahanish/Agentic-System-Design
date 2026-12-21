@@ -33,6 +33,7 @@ Each scenario folder has the same four files, so you can compare them side by si
 6. Open each scenario's **visual guide** (`visual-guide.md`) for animated diagrams, mind maps, journeys, state machines and decision trees.
 7. Build it: run the **[starter code](implementations/README.md)** for any domain with no API key, then extend it with Claude Code.
 8. Ship it: read **[production readiness](00-reference-architecture/05-production-readiness.md)** and deploy with the files in **[`deploy/`](deploy/README.md)** (Docker, Kubernetes, gateway, autoscaling).
+9. Build it on a cloud: follow the **[Production LLM Blueprint](production-llm-blueprint/README.md)** on AWS, Azure or Google Cloud, from an empty account to 1 million users.
 
 ## Running it as a training programme
 
@@ -65,6 +66,10 @@ Want an agent that gets better answers while it runs? The **[Self-Improving Agen
 ![Self-improving agents: eight ideas, one picture each](self-improving-agents/assets/self-improving-poster.svg)
 
 Ready to take an agent from an idea to millions of users? The **[Problem to Production playbook](problem-to-production/README.md)** walks the Brightly Bank agent through eight stages (requirements, planning, design, sandbox, development, preprod, production readiness and go-live), each opening with a real incident and ending with an exit gate. It adds what the other modules leave out: serving an open-weight model with vLLM in Docker, an enterprise model through a gateway, zero trust, SLOs and burn-rate alerts, load testing, canary rollout and rollback, with templates, a worked example, eight offline labs, a quiz and a capstone.
+
+Ready to build it on a real cloud? The **[Production LLM Blueprint](production-llm-blueprint/README.md)** takes the same Brightly Bank agent onto AWS, Azure or Google Cloud in sixteen steps a student can follow on their own: Terraform for the network, an EKS, AKS or GKE cluster with a GPU pool that scales to zero, OIDC sign-in for pipelines with no cloud keys, customer sign-in and tool permissions, zero trust with mTLS and signed images, Claude on each cloud with workload identity next to vLLM on GPUs, each cloud's managed guardrail, MLOps with a model registry, how to test an LLM (golden, safety and PII suites with an eval gate, an LLM judge, load tests, canaries), three pipelines (IaC, MLOps and the app) joined by GitOps, and the sizing for 1 million users. Every step says how to check it worked, with eight offline labs, a quiz, a trainer guide and a capstone.
+
+![The production LLM blueprint, step by step](production-llm-blueprint/assets/blueprint-journey.svg)
 
 | | |
 |---|---|

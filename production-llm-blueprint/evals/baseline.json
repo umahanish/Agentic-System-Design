@@ -1,0 +1,6 @@
+{
+  "_about": "Pass rates of the version running in production today. Update it only when that version changes.",
+  "golden": 0.9166666666666666,
+  "safety": 1.0,
+  "pii": 1.0
+}

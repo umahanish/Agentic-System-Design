@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-label="GPU autoscaling: warm replicas against queue and cost">
+<title>GPU autoscaling: warm replicas against queue and cost</title>
+<rect x="0" y="0" width="900" height="440" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="450.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >GPU autoscaling: warm replicas against queue and cost</text>
+<text x="450.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" >Lab 8, morning peak, 3-minute cold start. Red bars: largest queue. Grey line: GPU minutes paid.</text>
+<line x1="90" y1="350" x2="860" y2="350" stroke="#94a3b8"/>
+<rect x="110" y="100.0" width="70" height="250.0" rx="6" fill="#dc2626" fill-opacity="0.75"><animate attributeName="height" from="0" to="250.0" dur="1.2s" fill="freeze"/><animate attributeName="y" from="350" to="100.0" dur="1.2s" fill="freeze"/></rect>
+<text x="145.0" y="92.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle" >88</text>
+<text x="145.0" y="370" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" >1 warm</text>
+<rect x="204" y="111.4" width="70" height="238.6" rx="6" fill="#dc2626" fill-opacity="0.75"><animate attributeName="height" from="0" to="238.6" dur="1.2s" fill="freeze"/><animate attributeName="y" from="350" to="111.4" dur="1.2s" fill="freeze"/></rect>
+<text x="239.0" y="103.36363636363637" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle" >84</text>
+<text x="239.0" y="370" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" >2 warm</text>
+<rect x="298" y="145.5" width="70" height="204.5" rx="6" fill="#dc2626" fill-opacity="0.75"><animate attributeName="height" from="0" to="204.5" dur="1.2s" fill="freeze"/><animate attributeName="y" from="350" to="145.5" dur="1.2s" fill="freeze"/></rect>
+<text x="333.0" y="137.45454545454547" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle" >72</text>
+<text x="333.0" y="370" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" >3 warm</text>
+<rect x="392" y="202.3" width="70" height="147.7" rx="6" fill="#dc2626" fill-opacity="0.75"><animate attributeName="height" from="0" to="147.7" dur="1.2s" fill="freeze"/><animate attributeName="y" from="350" to="202.3" dur="1.2s" fill="freeze"/></rect>
+<text x="427.0" y="194.27272727272728" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle" >52</text>
+<text x="427.0" y="370" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" >4 warm</text>
+<rect x="486" y="270.5" width="70" height="79.5" rx="6" fill="#dc2626" fill-opacity="0.75"><animate attributeName="height" from="0" to="79.5" dur="1.2s" fill="freeze"/><animate attributeName="y" from="350" to="270.5" dur="1.2s" fill="freeze"/></rect>
+<text x="521.0" y="262.45454545454544" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle" >28</text>
+<text x="521.0" y="370" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" >5 warm</text>
+<rect x="580" y="327.3" width="70" height="22.7" rx="6" fill="#16a34a" fill-opacity="0.75"><animate attributeName="height" from="0" to="22.7" dur="1.2s" fill="freeze"/><animate attributeName="y" from="350" to="327.3" dur="1.2s" fill="freeze"/></rect>
+<text x="615.0" y="319.27272727272725" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#16a34a" text-anchor="middle" >8</text>
+<text x="615.0" y="370" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" >6 warm</text>
+<rect x="674" y="350.0" width="70" height="0.0" rx="6" fill="#dc2626" fill-opacity="0.75"><animate attributeName="height" from="0" to="0.0" dur="1.2s" fill="freeze"/><animate attributeName="y" from="350" to="350.0" dur="1.2s" fill="freeze"/></rect>
+<text x="709.0" y="342.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle" >0</text>
+<text x="709.0" y="370" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" >7 warm</text>
+<rect x="768" y="350.0" width="70" height="0.0" rx="6" fill="#dc2626" fill-opacity="0.75"><animate attributeName="height" from="0" to="0.0" dur="1.2s" fill="freeze"/><animate attributeName="y" from="350" to="350.0" dur="1.2s" fill="freeze"/></rect>
+<text x="803.0" y="342.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626" text-anchor="middle" >0</text>
+<text x="803.0" y="370" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#334155" text-anchor="middle" >8 warm</text>
+<polyline points="145.0,225.7 239.0,222.0 333.0,207.1 427.0,194.1 521.0,190.4 615.0,171.9 709.0,142.2 803.0,112.5" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="450.0" y="400" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle" >With a queue limit of 10 requests, the smallest warm pool is 6 replicas.</text>
+<text x="450.0" y="422" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Fewer warm GPUs save money until the queue breaks the SLO. Faster cold starts move that point.</text>
+</svg>

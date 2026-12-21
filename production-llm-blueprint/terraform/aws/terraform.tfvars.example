@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars (Git ignores it) and change the values.
+region      = "me-central-1"     # UAE. AWS has no Qatar region; write the choice down as an ADR.
+environment = "dev"
+name        = "brightly-llm"
+owner       = "student-01"
+
+# Empty list = private API endpoint only (use a VPN or bastion). For a class lab, put your own IP here.
+api_public_cidrs = ["203.0.113.10/32"]
+
+# People who may run kubectl as cluster admin (IAM role or user ARNs).
+cluster_admin_arns = ["arn:aws:iam::123456789012:role/Admin"]
+
+single_nat_gateway = true        # dev: one NAT to save money. prod: false (one per zone)
+monthly_budget_usd = 300
+budget_email       = "you@example.com"
+
+# Claude on Amazon Bedrock (bedrock-mantle endpoint). Leave as is unless your ADR says otherwise.
+bedrock_model_ids = ["anthropic.claude-sonnet-5-5", "anthropic.claude-haiku-5-5"]

@@ -1,0 +1,37 @@
+# Scaling the model tier (step 14). CPU use says little about a GPU model server; the queue says it all.
+# KEDA reads vLLM's own metric of requests waiting for a slot and adds replicas before people wait.
+# minReplicaCount 3 keeps one replica per zone; dev overlays may lower it to save money.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: vllm
+  namespace: model-serving
+spec:
+  scaleTargetRef:
+    name: vllm
+  minReplicaCount: 3
+  maxReplicaCount: 12
+  pollingInterval: 15
+  cooldownPeriod: 600          # GPUs are slow to start: do not give one back after a short lull
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 600
+          policies:
+            - {type: Pods, value: 1, periodSeconds: 300}
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - {type: Pods, value: 2, periodSeconds: 60}
+  triggers:
+    - type: prometheus
+      metadata:
+        # HTTPS, checked against the platform CA (k8s/platform/tls). The mesh encrypts the call as well.
+        serverAddress: https://prometheus-operated.monitoring.svc:9090
+        authModes: tls
+        query: sum(vllm:num_requests_waiting{namespace="model-serving"})
+        threshold: "4"          # about 4 waiting requests per replica; tune it from the load test (step 14)
+      authenticationRef:
+        name: prometheus-tls
+        kind: ClusterTriggerAuthentication

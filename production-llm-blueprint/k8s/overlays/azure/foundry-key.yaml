@@ -1,0 +1,19 @@
+# The Foundry API key for the agent, copied from Key Vault. Add it to the vault from your terminal:
+#   az keyvault secret set --vault-name <vault> --name foundry-api-key --value "<key from the Foundry portal>"
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: foundry
+  namespace: agent-banking
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: cloud-secrets
+  target:
+    name: foundry
+    creationPolicy: Owner
+  data:
+    - secretKey: api-key
+      remoteRef:
+        key: foundry-api-key

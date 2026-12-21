@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1096" height="466" viewBox="0 0 1096 466" role="img" aria-label="Three pipelines, one way to production">
+<title>Three pipelines, one way to production</title>
+<rect x="0" y="0" width="1096" height="466" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="548.0" y="42" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >Three pipelines, one way to production</text>
+<text x="548.0" y="70" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Infrastructure, model and application changes all reach the cluster through Git</text>
+<line x1="216" y1="149.0" x2="246" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="426" y1="149.0" x2="456" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="636" y1="149.0" x2="666" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="846" y1="149.0" x2="876" y2="149.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="968.0" y1="188" x2="968.0" y2="254" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="880" y1="297.0" x2="850" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="670" y1="297.0" x2="640" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="460" y1="297.0" x2="430" y2="297.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<g>
+<rect x="40" y="110" width="176" height="78" rx="12" fill="#64748b" fill-opacity="0.10" stroke="#64748b" stroke-width="2"/>
+<rect x="36" y="106" width="184" height="86" rx="15" fill="#64748b" fill-opacity="0.22" stroke="#64748b" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1111;0.1121;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="128.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#64748b" text-anchor="middle" >Pull request</text>
+<text x="128.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >code, IaC or</text>
+<text x="128.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >model change</text>
+</g>
+<circle cx="54" cy="124" r="11" fill="#64748b"/>
+<text x="54" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >1</text>
+<g>
+<rect x="250" y="110" width="176" height="78" rx="12" fill="#475569" fill-opacity="0.10" stroke="#475569" stroke-width="2"/>
+<rect x="246" y="106" width="184" height="86" rx="15" fill="#475569" fill-opacity="0.22" stroke="#475569" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1101;0.1111;0.2222;0.2232;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="338.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#475569" text-anchor="middle" >Checks</text>
+<text x="338.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >fmt, validate,</text>
+<text x="338.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >tests, scans</text>
+</g>
+<circle cx="264" cy="124" r="11" fill="#475569"/>
+<text x="264" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >2</text>
+<g>
+<rect x="460" y="110" width="176" height="78" rx="12" fill="#ef4444" fill-opacity="0.10" stroke="#ef4444" stroke-width="2"/>
+<rect x="456" y="106" width="184" height="86" rx="15" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2212;0.2222;0.3333;0.3343;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="548.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#ef4444" text-anchor="middle" >Plan + gate</text>
+<text x="548.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >plan gate (lab 2),</text>
+<text x="548.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >eval gate (lab 6)</text>
+</g>
+<circle cx="474" cy="124" r="11" fill="#ef4444"/>
+<text x="474" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >3</text>
+<g>
+<rect x="670" y="110" width="176" height="78" rx="12" fill="#db2777" fill-opacity="0.10" stroke="#db2777" stroke-width="2"/>
+<rect x="666" y="106" width="184" height="86" rx="15" fill="#db2777" fill-opacity="0.22" stroke="#db2777" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3323;0.3333;0.4444;0.4454;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="758.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#db2777" text-anchor="middle" >Review</text>
+<text x="758.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >people approve</text>
+<text x="758.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >the environment</text>
+</g>
+<circle cx="684" cy="124" r="11" fill="#db2777"/>
+<text x="684" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >4</text>
+<g>
+<rect x="880" y="110" width="176" height="78" rx="12" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"/>
+<rect x="876" y="106" width="184" height="86" rx="15" fill="#2563eb" fill-opacity="0.22" stroke="#2563eb" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4434;0.4444;0.5556;0.5566;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="968.0" y="136" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle" >Apply / build</text>
+<text x="968.0" y="156" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >terraform apply,</text>
+<text x="968.0" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >build, SBOM</text>
+</g>
+<circle cx="894" cy="124" r="11" fill="#2563eb"/>
+<text x="894" y="128.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >5</text>
+<g>
+<rect x="880" y="258" width="176" height="78" rx="12" fill="#16a34a" fill-opacity="0.10" stroke="#16a34a" stroke-width="2"/>
+<rect x="876" y="254" width="184" height="86" rx="15" fill="#16a34a" fill-opacity="0.22" stroke="#16a34a" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5546;0.5556;0.6667;0.6677;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="968.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle" >Sign + register</text>
+<text x="968.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >cosign, registry</text>
+<text x="968.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >(lab 7)</text>
+</g>
+<circle cx="894" cy="272" r="11" fill="#16a34a"/>
+<text x="894" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >6</text>
+<g>
+<rect x="670" y="258" width="176" height="78" rx="12" fill="#475569" fill-opacity="0.10" stroke="#475569" stroke-width="2"/>
+<rect x="666" y="254" width="184" height="86" rx="15" fill="#475569" fill-opacity="0.22" stroke="#475569" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6657;0.6667;0.7778;0.7788;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="758.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#475569" text-anchor="middle" >GitOps PR</text>
+<text x="758.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >pin the digest</text>
+<text x="758.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >in the overlay</text>
+</g>
+<circle cx="684" cy="272" r="11" fill="#475569"/>
+<text x="684" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >7</text>
+<g>
+<rect x="460" y="258" width="176" height="78" rx="12" fill="#2563eb" fill-opacity="0.10" stroke="#2563eb" stroke-width="2"/>
+<rect x="456" y="254" width="184" height="86" rx="15" fill="#2563eb" fill-opacity="0.22" stroke="#2563eb" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7768;0.7778;0.8889;0.8899;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="548.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="middle" >Argo CD</text>
+<text x="548.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >cluster = Git</text>
+</g>
+<circle cx="474" cy="272" r="11" fill="#2563eb"/>
+<text x="474" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >8</text>
+<g>
+<rect x="250" y="258" width="176" height="78" rx="12" fill="#16a34a" fill-opacity="0.10" stroke="#16a34a" stroke-width="2"/>
+<rect x="246" y="254" width="184" height="86" rx="15" fill="#16a34a" fill-opacity="0.22" stroke="#16a34a" stroke-width="3" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8879;0.8889;0.9990;1.0000;1" dur="19.8s" repeatCount="indefinite"/></rect>
+<text x="338.0" y="284" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle" >Canary</text>
+<text x="338.0" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >5% -&gt; 25% -&gt; 100%,</text>
+<text x="338.0" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#334155" text-anchor="middle" >auto rollback</text>
+</g>
+<circle cx="264" cy="272" r="11" fill="#16a34a"/>
+<text x="264" y="276.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" >9</text>
+<circle r="8" fill="#0f172a" stroke="#ffffff" stroke-width="2"><animateMotion dur="19.8s" repeatCount="indefinite" calcMode="linear" values="202,124;202,124;412,124;412,124;622,124;622,124;832,124;832,124;1042,124;1042,124;1042,272;1042,272;832,272;832,272;622,272;622,272;412,272;412,272;412,272" keyTimes="0.0000;0.0778;0.1111;0.1889;0.2222;0.3000;0.3333;0.4111;0.4444;0.5222;0.5556;0.6333;0.6667;0.7444;0.7778;0.8556;0.8889;0.9667;1.0000"/></circle>
+<rect x="40" y="364" width="1016" height="56" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0000;0.0010;0.1111;0.1121;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 1: Every change starts as a pull request: infrastructure, model or application.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1101;0.1111;0.2222;0.2232;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 2: Format, validate, unit tests, mock evals, Checkov, Trivy. Nothing reaches a cloud yet.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2212;0.2222;0.3333;0.3343;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 3: The plan gate and the eval gate turn review rules into code.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3323;0.3333;0.4444;0.4454;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 4: A person reads the plan and the eval report and approves the protected environment.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4434;0.4444;0.5556;0.5566;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 5: Terraform applies the reviewed plan; images are built with an SBOM and provenance.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5546;0.5556;0.6667;0.6677;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 6: Images are signed keylessly; model bundles are registered with their lineage.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6657;0.6667;0.7778;0.7788;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 7: A bot opens a pull request that pins the new digest. Merging it is the deploy.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7768;0.7778;0.8889;0.8899;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 8: Argo CD makes the cluster match main. Kyverno refuses anything unsigned.</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8879;0.8889;0.9990;1.0000;1" dur="19.8s" repeatCount="indefinite"/><text x="548.0" y="398" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#0f172a" text-anchor="middle" >Step 9: Traffic moves in steps while the SLOs hold; a failed check rolls back by itself.</text></g>
+<text x="548.0" y="452" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >The dot is one change. It reaches production only through Git and the gates.</text>
+</svg>

@@ -1,0 +1,33 @@
+# Supply chain (step 08): only images that your own CI pipeline signed with Sigstore keyless signing
+# may run in the agent and model namespaces. A stolen registry password is no longer enough to ship code.
+# Change the subject to your own repository's workflow before you apply this.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-signed-images
+  annotations:
+    policies.kyverno.io/title: Require images signed by our CI
+    policies.kyverno.io/category: Supply chain
+spec:
+  validationFailureAction: Enforce
+  webhookTimeoutSeconds: 15
+  background: false
+  rules:
+    - name: verify-cosign-keyless
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaces: ["agent-banking", "model-serving"]
+      verifyImages:
+        - imageReferences: ["*"]
+          mutateDigest: true      # rewrite tags to digests, so what was checked is what runs
+          verifyDigest: true
+          required: true
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: "https://token.actions.githubusercontent.com"
+                    subject: "https://github.com/your-org/your-repo/.github/workflows/app-deploy.yml@refs/heads/main"
+                    rekor:
+                      url: "https://rekor.sigstore.dev"

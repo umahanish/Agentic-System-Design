@@ -1,0 +1,17 @@
+# Values for prometheus-adapter (step 14), on top of deploy/k8s/addons/prometheus-adapter-rules.yaml:
+# it reads Prometheus over HTTPS and checks the certificate against the platform CA (step 06).
+prometheus:
+  url: https://prometheus-operated.monitoring.svc
+  port: 9090
+extraArguments:
+  - --prometheus-ca-file=/etc/prometheus-tls/ca.crt
+  - --prometheus-client-tls-cert-file=/etc/prometheus-tls/tls.crt
+  - --prometheus-client-tls-key-file=/etc/prometheus-tls/tls.key
+extraVolumes:
+  - name: prometheus-tls
+    secret:
+      secretName: prometheus-adapter-tls
+extraVolumeMounts:
+  - name: prometheus-tls
+    mountPath: /etc/prometheus-tls
+    readOnly: true

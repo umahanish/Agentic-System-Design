@@ -1,0 +1,20 @@
+# Who may call the self-hosted model: only the banking agent's service account, by its mTLS identity.
+# This sits on top of the NetworkPolicy in problem-to-production/deploy/k8s: the network policy says
+# which pods may connect; this says which verified identity may. Both must allow a call.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: vllm-allow-agent-only
+  namespace: model-serving
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: model-server
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/agent-banking/sa/agent"]
+      to:
+        - operation:
+            ports: ["8000"]

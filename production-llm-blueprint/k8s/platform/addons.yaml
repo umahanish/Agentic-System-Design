@@ -1,0 +1,108 @@
+# Step 06: the platform add-ons, each pinned to one chart version, in install order.
+# Change a version only after it has run in dev. CI checks that every version here exists in its
+# official repository (blueprint-iac-checks, job helm-pins). Print the install commands with:
+#   python3 production-llm-blueprint/tools/addons.py
+charts:
+  # cert-manager issues and renews the TLS certificates inside the cluster (Prometheus, KEDA, Grafana).
+  - release: cert-manager
+    repo: https://charts.jetstack.io
+    repo_name: jetstack
+    chart: cert-manager
+    version: "v1.19.2"
+    namespace: cert-manager
+    set: [crds.enabled=true]
+  # Not a chart: the platform CA and the monitoring certificates, applied before the monitoring stack.
+  - release: platform-tls
+    apply: production-llm-blueprint/k8s/platform/tls
+  - release: kube-prometheus-stack
+    repo: https://prometheus-community.github.io/helm-charts
+    repo_name: prometheus-community
+    chart: kube-prometheus-stack
+    version: "80.0.0"
+    namespace: monitoring
+    values: [production-llm-blueprint/k8s/platform/monitoring/kube-prometheus-stack-values.yaml]
+    # CI renders the chart with these values and checks that these lines appear (addons.py --check).
+    expect:
+      - "url: https://prometheus-operated.monitoring.svc:9090"
+      - "scheme: https"
+      - "name: prometheus-tls"
+  # Serves agent_inflight_requests to the agent's HPA (step 14), reading Prometheus over HTTPS.
+  - release: prometheus-adapter
+    repo: https://prometheus-community.github.io/helm-charts
+    repo_name: prometheus-community
+    chart: prometheus-adapter
+    version: "5.2.0"
+    namespace: monitoring
+    values:
+      - deploy/k8s/addons/prometheus-adapter-rules.yaml
+      - production-llm-blueprint/k8s/platform/monitoring/prometheus-adapter-values.yaml
+    expect:
+      - "--prometheus-url=https://prometheus-operated.monitoring.svc:9090"
+      - "--prometheus-ca-file=/etc/prometheus-tls/ca.crt"
+  - release: external-secrets
+    repo: https://charts.external-secrets.io
+    repo_name: external-secrets
+    chart: external-secrets
+    version: "2.15.0"
+    namespace: external-secrets
+  - release: kyverno
+    repo: https://kyverno.github.io/kyverno/
+    repo_name: kyverno
+    chart: kyverno
+    version: "3.10.0"
+    namespace: kyverno
+  # Istio ambient mode is four charts (istio.io: Install with Helm). On GKE, --cloud gke adds
+  # global.platform=gke to the cni chart, as Istio's platform prerequisites ask.
+  - release: istio-base
+    repo: https://blob.istio.io/istio-release/charts
+    repo_name: istio
+    chart: base
+    version: "1.32.2"
+    namespace: istio-system
+  - release: istiod
+    repo: https://blob.istio.io/istio-release/charts
+    repo_name: istio
+    chart: istiod
+    version: "1.32.2"
+    namespace: istio-system
+    set: [profile=ambient]
+  - release: istio-cni
+    repo: https://blob.istio.io/istio-release/charts
+    repo_name: istio
+    chart: cni
+    version: "1.32.2"
+    namespace: istio-system
+    set: [profile=ambient]
+    set_gke: [global.platform=gke]
+  - release: ztunnel
+    repo: https://blob.istio.io/istio-release/charts
+    repo_name: istio
+    chart: ztunnel
+    version: "1.32.2"
+    namespace: istio-system
+  - release: keda
+    repo: https://kedacore.github.io/charts
+    repo_name: kedacore
+    chart: keda
+    version: "2.21.2"
+    namespace: keda
+  - release: envoy-gateway
+    repo: oci://docker.io/envoyproxy
+    chart: gateway-helm
+    version: "v1.9.1"
+    namespace: envoy-gateway-system
+  - release: argocd
+    repo: https://argoproj.github.io/argo-helm
+    repo_name: argo
+    chart: argo-cd
+    version: "9.1.0"
+    namespace: argocd
+  # AKS only: EKS Auto Mode and GKE install the GPU device plugin themselves.
+  - release: nvidia-device-plugin
+    repo: https://nvidia.github.io/k8s-device-plugin
+    repo_name: nvdp
+    chart: nvidia-device-plugin
+    version: "0.19.2"
+    namespace: nvidia-device-plugin
+    only: aks
+    set: ["tolerations[0].key=nvidia.com/gpu", "tolerations[0].operator=Exists", "tolerations[0].effect=NoSchedule"]

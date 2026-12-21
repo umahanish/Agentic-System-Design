@@ -1,0 +1,5 @@
+# Patch used by the component in this folder.
+- op: replace
+  path: /spec/template/spec/nodeSelector
+  value:
+    workload: gpu

@@ -1,0 +1,90 @@
+# Checks the Production LLM Blueprint's infrastructure code on each pull request that touches it.
+# Nothing here signs in to a cloud or applies anything: terraform runs with -backend=false, so it
+# downloads providers and modules and checks the code, and kubeconform checks the rendered manifests.
+name: blueprint-iac-checks
+on:
+  pull_request:
+    paths:
+      - "production-llm-blueprint/**"
+      - "deploy/k8s/**"
+      - "problem-to-production/deploy/k8s/**"
+      - ".github/workflows/blueprint-iac-checks.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TF_VERSION: "1.17.3"
+  KUSTOMIZE_VERSION: "v5.8.3"
+  KUBECONFORM_VERSION: "v0.8.0"
+  K8S_VERSION: "1.35.0"
+  HELM_VERSION: "v3.19.0"
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        root: [aws, aws/bootstrap, azure, azure/bootstrap, gcp, gcp/bootstrap]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Terraform (checksum verified)
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://releases.hashicorp.com/terraform/${TF_VERSION}"
+          curl --proto "=https" --tlsv1.2 -fsSLO "${base}/terraform_${TF_VERSION}_linux_amd64.zip"
+          curl --proto "=https" --tlsv1.2 -fsSLO "${base}/terraform_${TF_VERSION}_SHA256SUMS"
+          grep "linux_amd64.zip" "terraform_${TF_VERSION}_SHA256SUMS" | sha256sum -c -
+          unzip -q "terraform_${TF_VERSION}_linux_amd64.zip" -d "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: terraform fmt
+        working-directory: production-llm-blueprint/terraform/${{ matrix.root }}
+        run: terraform fmt -check -diff
+      - name: terraform init (no backend, no credentials)
+        working-directory: production-llm-blueprint/terraform/${{ matrix.root }}
+        run: terraform init -backend=false -input=false
+      - name: terraform validate
+        working-directory: production-llm-blueprint/terraform/${{ matrix.root }}
+        run: terraform validate
+
+  kubernetes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kustomize and kubeconform (checksums verified)
+        run: |
+          cd "$RUNNER_TEMP"
+          get() { local url="$1"; curl --proto "=https" --tlsv1.2 -fsSLO "$url"; }
+          k="https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}"
+          get "${k}/kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz"
+          get "${k}/checksums.txt"
+          grep " kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz$" checksums.txt | sha256sum -c -
+          c="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}"
+          get "${c}/kubeconform-linux-amd64.tar.gz"
+          get "${c}/CHECKSUMS"
+          grep " kubeconform-linux-amd64.tar.gz$" CHECKSUMS | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" -C "$RUNNER_TEMP/bin" kustomize
+          tar -xzf kubeconform-linux-amd64.tar.gz -C "$RUNNER_TEMP/bin" kubeconform
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Render and validate every overlay
+        run: python3 production-llm-blueprint/tools/check_manifests.py --kubeconform --kubernetes-version "$K8S_VERSION"
+
+  helm-pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Helm (checksum verified)
+        run: |
+          cd "$RUNNER_TEMP"
+          file="helm-${HELM_VERSION}-linux-amd64.tar.gz"
+          curl --proto "=https" --tlsv1.2 -fsSLO "https://get.helm.sh/${file}"
+          curl --proto "=https" --tlsv1.2 -fsSLO "https://get.helm.sh/${file}.sha256sum"
+          sha256sum -c "${file}.sha256sum"
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$file" -C "$RUNNER_TEMP/bin" --strip-components=1 linux-amd64/helm
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Every pinned add-on chart version exists
+        run: python3 production-llm-blueprint/tools/addons.py --check

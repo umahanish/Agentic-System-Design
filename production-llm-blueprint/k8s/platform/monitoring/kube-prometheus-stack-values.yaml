@@ -1,0 +1,46 @@
+# Values for kube-prometheus-stack (step 06): Prometheus serves HTTPS with the certificate from
+# ../tls, and everything that reads it (Prometheus itself, Grafana, KEDA) checks that certificate
+# against the platform CA. Nothing in the cluster talks to Prometheus in plain text.
+prometheus:
+  prometheusSpec:
+    web:
+      tlsConfig:
+        cert:
+          secret:
+            name: prometheus-tls
+            key: tls.crt
+        keySecret:
+          name: prometheus-tls
+          key: tls.key
+  # Prometheus scrapes its own metrics over HTTPS too.
+  serviceMonitor:
+    scheme: https
+    tlsConfig:
+      serverName: prometheus-operated.monitoring.svc
+      ca:
+        secret:
+          name: prometheus-tls
+          key: ca.crt
+
+grafana:
+  # Replace the chart's default data source (plain http) with one that uses HTTPS and checks the CA.
+  sidecar:
+    datasources:
+      defaultDatasourceEnabled: false
+  extraSecretMounts:
+    - name: prometheus-ca
+      secretName: grafana-prometheus-tls
+      mountPath: /etc/grafana/prometheus-ca
+      readOnly: true
+  additionalDataSources:
+    - name: Prometheus
+      type: prometheus
+      uid: prometheus
+      access: proxy
+      isDefault: true
+      url: https://prometheus-operated.monitoring.svc:9090
+      jsonData:
+        tlsAuthWithCACert: true
+        serverName: prometheus-operated.monitoring.svc
+      secureJsonData:
+        tlsCACert: $__file{/etc/grafana/prometheus-ca/ca.crt}

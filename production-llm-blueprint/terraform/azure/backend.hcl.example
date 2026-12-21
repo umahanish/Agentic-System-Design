@@ -1,0 +1,6 @@
+# Copy to backend.hcl (Git ignores it), fill in, then: terraform init -backend-config=backend.hcl
+resource_group_name  = "brightly-llm-tfstate"
+storage_account_name = "brightlytfstate1234"   # from the bootstrap output
+container_name       = "tfstate"
+key                  = "llm-blueprint/dev.tfstate"
+use_azuread_auth     = true

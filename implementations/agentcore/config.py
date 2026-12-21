@@ -28,3 +28,11 @@ class Settings:
     # Server-side refusal fallback (beta). Only used on models that support it.
     use_fallbacks: bool = field(default_factory=lambda: _env_bool("AGENT_USE_FALLBACKS", True))
     audit_path: str = field(default_factory=lambda: os.getenv("AGENT_AUDIT_PATH", "audit.jsonl"))
+    # Where Claude runs: "anthropic" (Claude API), "bedrock" (Amazon Bedrock), "vertex" (Google Cloud
+    # Vertex AI) or "foundry" (Microsoft Foundry). On the clouds, credentials come from workload identity.
+    llm_provider: str = field(default_factory=lambda: os.getenv("LLM_PROVIDER", "anthropic"))
+    aws_region: str = field(default_factory=lambda: os.getenv("AWS_REGION", ""))
+    vertex_project_id: str = field(default_factory=lambda: os.getenv("VERTEX_PROJECT_ID", ""))
+    vertex_region: str = field(default_factory=lambda: os.getenv("VERTEX_REGION", "global"))
+    # "key" reads ANTHROPIC_FOUNDRY_API_KEY; "entra" uses workload identity (needs azure-identity).
+    foundry_auth: str = field(default_factory=lambda: os.getenv("FOUNDRY_AUTH", "key"))

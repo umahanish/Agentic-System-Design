@@ -1,0 +1,134 @@
+# Pipeline 1 of 3: infrastructure as code (blueprint step 13). It does not run from here.
+# To turn it on:  cp production-llm-blueprint/pipelines/iac.yml .github/workflows/iac.yml
+#
+# Pull request: format, validate, static security scan, plan, and the plan gate (lab 2) for each cloud.
+# Merge to main: plan again and apply, but only after a reviewer approves the "production" environment.
+# Sign-in is OpenID Connect everywhere (bootstrap, step 03): GitHub holds no cloud keys.
+# Before you use it: pin every third-party action to a full commit SHA, and delete the clouds you do not use.
+name: iac
+on:
+  pull_request:
+    paths: ["production-llm-blueprint/terraform/**"]
+  push:
+    branches: [main]
+    paths: ["production-llm-blueprint/terraform/**"]
+permissions:
+  contents: read
+concurrency:
+  group: iac-${{ github.ref }}
+  cancel-in-progress: false     # never cancel an apply half way through
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write           # lets the job ask GitHub for an OIDC token
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [aws, azure, gcp]
+    defaults:
+      run:
+        working-directory: production-llm-blueprint/terraform/${{ matrix.cloud }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - name: Static security scan (Checkov)
+        run: pipx run checkov -d . --framework terraform --quiet --soft-fail-on LOW
+      - name: Sign in to AWS
+        if: matrix.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Sign in to Azure
+        if: matrix.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign in to Google Cloud
+        if: matrix.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_PLAN_SA }}
+      - name: Write backend and variables from repository variables (no secrets in them)
+        env:
+          BACKEND_HCL: ${{ vars[format('TF_BACKEND_{0}', matrix.cloud)] }}
+          TFVARS: ${{ vars[format('TF_VARS_{0}', matrix.cloud)] }}
+        run: |
+          printf '%s\n' "$BACKEND_HCL" > backend.hcl
+          printf '%s\n' "$TFVARS" > terraform.tfvars
+      - run: terraform init -backend-config=backend.hcl
+      - run: terraform validate
+      - run: terraform plan -lock-timeout=5m -out=tfplan
+      - name: Plan gate (lab 2 rules): no public data, no unencrypted storage, no surprise deletes
+        run: |
+          terraform show -json tfplan > plan.json
+          python3 ../../tools/plan_gate.py plan.json --environment "${{ vars.ENVIRONMENT || 'dev' }}"
+      - name: Show the plan in the job summary
+        run: terraform show -no-color tfplan | head -c 60000 >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production     # protect it: required reviewers, main branch only
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      max-parallel: 1
+      matrix:
+        cloud: [aws, azure, gcp]
+    defaults:
+      run:
+        working-directory: production-llm-blueprint/terraform/${{ matrix.cloud }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Sign in to AWS
+        if: matrix.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Sign in to Azure
+        if: matrix.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_APPLY_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign in to Google Cloud
+        if: matrix.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_APPLY_SA }}
+      - name: Write backend and variables
+        env:
+          BACKEND_HCL: ${{ vars[format('TF_BACKEND_{0}', matrix.cloud)] }}
+          TFVARS: ${{ vars[format('TF_VARS_{0}', matrix.cloud)] }}
+        run: |
+          printf '%s\n' "$BACKEND_HCL" > backend.hcl
+          printf '%s\n' "$TFVARS" > terraform.tfvars
+      - run: terraform init -backend-config=backend.hcl
+      - run: terraform plan -lock-timeout=5m -out=tfplan
+      - name: Plan gate again, on the plan that will be applied
+        run: |
+          terraform show -json tfplan > plan.json
+          python3 ../../tools/plan_gate.py plan.json --environment "${{ vars.ENVIRONMENT || 'dev' }}"
+      - run: terraform apply -lock-timeout=5m tfplan

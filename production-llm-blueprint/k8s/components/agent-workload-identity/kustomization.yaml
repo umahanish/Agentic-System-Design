@@ -1,0 +1,7 @@
+# For AWS and Google Cloud: the agent calls Claude through the cloud platform with its workload
+# identity, so it needs no ANTHROPIC_API_KEY and no "anthropic" Secret.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - path: agent-no-api-key.yaml
+    target: {kind: Deployment, name: agent}

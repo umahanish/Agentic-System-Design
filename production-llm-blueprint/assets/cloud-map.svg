@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="690" viewBox="0 0 1110 690" role="img" aria-label="The same blueprint on three clouds">
+<title>The same blueprint on three clouds</title>
+<rect x="0" y="0" width="1110" height="690" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="555.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle" >The same blueprint on three clouds</text>
+<text x="555.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#475569" text-anchor="middle" >Only the product names change. The Terraform roots and overlays follow this table.</text>
+<rect x="30" y="96" width="190" height="34" fill="#475569" fill-opacity="0.15" stroke="#475569"/>
+<text x="40" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#475569" text-anchor="start" >Building block</text>
+<rect x="220" y="96" width="270" height="34" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="230" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#d97706" text-anchor="start" >AWS</text>
+<rect x="490" y="96" width="300" height="34" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="500" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="start" >Azure</text>
+<rect x="790" y="96" width="290" height="34" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="800" y="118" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#16a34a" text-anchor="start" >Google Cloud</text>
+<rect x="30" y="130" width="190" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Kubernetes</text>
+<rect x="220" y="130" width="270" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="230" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >EKS (Auto Mode)</text>
+<rect x="490" y="130" width="300" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >AKS</text>
+<rect x="790" y="130" width="290" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="800" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >GKE Standard (regional)</text>
+<rect x="30" y="164" width="190" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >GPU nodes</text>
+<rect x="220" y="164" width="270" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="230" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Karpenter NodePool (g6, g6e)</text>
+<rect x="490" y="164" width="300" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >GPU node pool (NC T4, A100, H100 sizes)</text>
+<rect x="790" y="164" width="290" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="800" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >GPU node pool (L4, A100, H100)</text>
+<rect x="30" y="198" width="190" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Node autoscaling</text>
+<rect x="220" y="198" width="270" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="230" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Karpenter (in Auto Mode)</text>
+<rect x="490" y="198" width="300" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Cluster autoscaler</text>
+<rect x="790" y="198" width="290" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="800" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Cluster autoscaler</text>
+<rect x="30" y="232" width="190" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Workload identity</text>
+<rect x="220" y="232" width="270" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="230" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >EKS Pod Identity</text>
+<rect x="490" y="232" width="300" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Entra Workload ID</text>
+<rect x="790" y="232" width="290" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="800" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Workload Identity Federation for GKE</text>
+<rect x="30" y="266" width="190" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Pipeline sign-in (OIDC)</text>
+<rect x="220" y="266" width="270" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="230" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >IAM OIDC provider + role</text>
+<rect x="490" y="266" width="300" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Managed identity + federated credential</text>
+<rect x="790" y="266" width="290" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="800" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Workload Identity pool + provider</text>
+<rect x="30" y="300" width="190" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Terraform state</text>
+<rect x="220" y="300" width="270" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="230" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >S3 with lock file</text>
+<rect x="490" y="300" width="300" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Blob container (Entra ID auth)</text>
+<rect x="790" y="300" width="290" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="800" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >GCS bucket</text>
+<rect x="30" y="334" width="190" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Managed Claude</text>
+<rect x="220" y="334" width="270" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="230" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Amazon Bedrock (bedrock-mantle)</text>
+<rect x="490" y="334" width="300" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Microsoft Foundry</text>
+<rect x="790" y="334" width="290" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="800" y="356" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Vertex AI</text>
+<rect x="30" y="368" width="190" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Managed guardrail</text>
+<rect x="220" y="368" width="270" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="230" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Bedrock Guardrails (ApplyGuardrail)</text>
+<rect x="490" y="368" width="300" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Content Safety (Prompt Shields)</text>
+<rect x="790" y="368" width="290" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="800" y="390" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Model Armor</text>
+<rect x="30" y="402" width="190" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Container registry</text>
+<rect x="220" y="402" width="270" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="230" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >ECR</text>
+<rect x="490" y="402" width="300" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Azure Container Registry</text>
+<rect x="790" y="402" width="290" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="800" y="424" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Artifact Registry</text>
+<rect x="30" y="436" width="190" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Keys and secrets</text>
+<rect x="220" y="436" width="270" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="230" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >KMS, Secrets Manager</text>
+<rect x="490" y="436" width="300" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Key Vault</text>
+<rect x="790" y="436" width="290" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="800" y="458" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Cloud KMS, Secret Manager</text>
+<rect x="30" y="470" width="190" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Model artefacts</text>
+<rect x="220" y="470" width="270" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="230" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >S3 (versioned)</text>
+<rect x="490" y="470" width="300" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Blob storage (versioned)</text>
+<rect x="790" y="470" width="290" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="800" y="492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Cloud Storage (versioned)</text>
+<rect x="30" y="504" width="190" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Network policy</text>
+<rect x="220" y="504" width="270" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="230" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >VPC CNI network policy</text>
+<rect x="490" y="504" width="300" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Cilium (Azure CNI overlay)</text>
+<rect x="790" y="504" width="290" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="800" y="526" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Dataplane V2</text>
+<rect x="30" y="538" width="190" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Image admission</text>
+<rect x="220" y="538" width="270" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="230" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Kyverno (verify images)</text>
+<rect x="490" y="538" width="300" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Kyverno; Azure Policy audits</text>
+<rect x="790" y="538" width="290" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="800" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Binary Authorization; Kyverno</text>
+<rect x="30" y="572" width="190" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="40" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >Budget alerts</text>
+<rect x="220" y="572" width="270" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="230" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >AWS Budgets</text>
+<rect x="490" y="572" width="300" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Cost Management budget</text>
+<rect x="790" y="572" width="290" height="34" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="800" y="594" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Cloud Billing budget</text>
+<rect x="30" y="606" width="190" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="40" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#0f172a" text-anchor="start" >ML registry (managed)</text>
+<rect x="220" y="606" width="270" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="230" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >SageMaker Model Registry</text>
+<rect x="490" y="606" width="300" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="500" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Azure Machine Learning registries</text>
+<rect x="790" y="606" width="290" height="34" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="800" y="628" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#0f172a" text-anchor="start" >Vertex AI Model Registry</text>
+<text x="555.0" y="672" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >Checked 21 December 2026. Check again before you decide: services and regions change.</text>
+</svg>
