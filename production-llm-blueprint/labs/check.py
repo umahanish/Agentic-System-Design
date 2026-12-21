@@ -194,6 +194,42 @@ CASES = {
         ("min_warm_for_slo", (F.MORNING, 6, 3, 4, 2, 10), -1, "Not reachable within the maximum: -1."),
         ("gpu_cost", (120, 1, 2.0), 4.0, "replica_steps x minutes per step / 60 x dollars per hour."),
     ],
+    "lab09": [
+        ("token_cost", (1_000_000, 2000, 300, 3.0, 15.0), 10500.0,
+         "turns x (input tokens x input price + output tokens x output price) / 1,000,000."),
+        ("token_cost", (1_000_000, 2000, 300, 3.0, 15.0, 0.5), 7800.0,
+         "Cached input tokens cost cache_factor x the input price; the rest pay the full price."),
+        ("replicas_for", (5000, 1200), 5, "ceil(5000 / 1200) = 5."),
+        ("replicas_for", (1000, 1200), 3, "Never fewer than one replica per zone: 3."),
+        ("replicas_for", (4800, 1200), 4, "Exactly 4 replicas' worth is 4, not 5."),
+        ("selfhost_cost", (3, 4.0, 2000, 15000), 25760.0, "GPUs x rate x 730 hours, plus platform, plus people."),
+        ("selfhost_cost", (3, 4.0, 0, 0, 60), 720.0, "Use the hours you are given: a dev pool that runs 60 hours."),
+        ("break_even_turns", (2000, 300, 3.0, 15.0, 25760), 2453334,
+         "Fixed bill / cost of one turn, rounded up: $25,760 / $0.0105."),
+        ("break_even_turns", (1000, 0, 2.0, 15.0, 20), 10000, "An exact division needs no rounding up."),
+        ("break_even_turns", (0, 0, 3.0, 15.0, 100), -1, "A turn that costs nothing never reaches the fixed bill: -1."),
+        ("choose", ({},), ("managed", "default"), "No hard fact and no money reason: managed is the default."),
+        ("choose", ({"managed_in_region": False, "team_runs_gpus": True},), ("cloud-native", "residency"),
+         "Residency is checked first: the data cannot go where the managed service runs."),
+        ("choose", ({"managed_in_region": False},), ("managed-platform", "residency"),
+         "Same fact, but no team to run GPUs: let a managed ML platform run the open-weight model in-country."),
+        ("choose", ({"managed_in_region": False, "own_weights": True, "team_runs_gpus": True},),
+         ("cloud-native", "residency"), "Several hard facts: report the first one, residency."),
+        ("choose", ({"own_weights": True},), ("managed-platform", "own-weights"),
+         "Your own weights need somewhere to run; without a GPU team that is a managed ML platform."),
+        ("choose", (F.COMPONENTS[0][1],), ("managed", "default"),
+         "The self-hosted model is cheaper but fails the eval gate: a cheaper wrong answer is not an option."),
+        ("choose", (dict(F.COMPONENTS[0][1], passes_evals=True),), ("cloud-native", "cost"),
+         "Cheaper by more than the margin, passes the evals, and a team to run it: cloud-native for cost."),
+        ("choose", ({"managed_monthly": 120, "selfhost_monthly": 100, "team_runs_gpus": True,
+                     "passes_evals": True},), ("managed", "default"),
+         "20% cheaper is inside the 30% margin: not worth running it yourself."),
+        ("rank", ({"a": {"cost": 5}, "b": {"cost": 3}}, {"cost": 2}), [("a", 10), ("b", 6)],
+         "Each total is the sum of weight x score; highest first."),
+        ("rank", (F.VECTOR_OPTIONS, F.VECTOR_WEIGHTS),
+         [("pgvector on managed postgresql", 51), ("managed vector search", 47), ("qdrant on kubernetes", 47)],
+         "Equal totals are sorted by name. Note the winner: the middle option, a managed database you can leave."),
+    ],
 }
 
 
@@ -205,12 +241,12 @@ def check(lab: str, solution: bool = False) -> bool:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Check the lab exercises.")
-    ap.add_argument("lab", help="lab01 ... lab08, or all")
+    ap.add_argument("lab", help="lab01 ... lab09, or all")
     ap.add_argument("--solution", action="store_true", help="check the reference answer instead")
     opts = ap.parse_args(argv)
     labs = sorted(CASES) if opts.lab == "all" else [opts.lab]
     if any(lab not in CASES for lab in labs):
-        ap.error(f"unknown lab {opts.lab!r}: choose lab01 to lab08, or all")
+        ap.error(f"unknown lab {opts.lab!r}: choose lab01 to lab09, or all")
     passed = sum(check(lab, opts.solution) for lab in labs)
     print(f"\n{passed} of {len(labs)} labs pass." + ("" if passed == len(labs) else " Read the TODO and Fix lines above."))
     return 0 if passed == len(labs) else 1

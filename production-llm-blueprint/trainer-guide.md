@@ -25,6 +25,13 @@
 
 A 2-day intensive: day 1 steps 01 to 09 with one cloud, the labs as homework; day 2 steps 10 to 16 and the capstone plan.
 
+**An optional ninth session: [AI services, managed or cloud-native](ai-services/README.md)** (offline, about 3
+hours). 90 minutes on the guide and the per-cloud page for the class's cloud, 45 minutes on lab 9, 45 minutes
+on the ADR exercise. It fits after session 1 for architects, or after session 8 for engineers. Watch for
+students who decide once for the whole company, and for cost comparisons between models that do not pass
+the same evals. Before you teach it, open each vendor link in the [sources](sources.md#ai-services-guide):
+AI service names and status change more often than anything else in this module.
+
 ## How to run each session
 
 1. Ten minutes: the step's picture or table. Ask "what fails if we skip this step?"
@@ -41,6 +48,8 @@ A 2-day intensive: day 1 steps 01 to 09 with one cloud, the labs as homework; da
   stop and one it should let through, and swaps with another pair.
 - **Red team the bank (45 minutes, step 12).** Each group writes five new safety cases. Run them against
   `--target builtin` and `--variant regressed`. Which would have reached customers?
+- **Two meanings of cloud-native (15 minutes, AI services guide).** Ask the room what "use the cloud-native
+  AI services" means before showing the table. Most rooms split; that split is the lesson.
 - **Size your own launch (30 minutes, step 14).** Each group changes the sizing flags for a different
   business (an airline at a storm, a retailer at a flash sale) and reports the first limit they hit.
 
@@ -57,5 +66,5 @@ A 2-day intensive: day 1 steps 01 to 09 with one cloud, the labs as homework; da
 
 ## Assessment
 
-The [quiz](quiz.md) (30 questions) and the [capstone](capstone.md). The capstone rubric weighs the
+The [quiz](quiz.md) (36 questions; 31 to 36 cover the AI services guide) and the [capstone](capstone.md). The capstone rubric weighs the
 "check it worked" evidence more than the amount of infrastructure built.

@@ -32,6 +32,27 @@ you rely on one.
 - [GitHub: OpenID Connect in Google Cloud](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-google-cloud-platform)
 - [OWASP Workload Identity Federation cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html)
 
+## AI services guide
+
+- [Introducing Gemini Enterprise Agent Platform](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform/) (22 April 2026): "the evolution of Vertex AI"; Agent Runtime, Agent Gateway, Agent Identity, Agent Registry, Memory Bank, Model Garden, Model Armor
+- [Agent Platform overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview): ADK, Model Garden, RAG Engine, Vector Search, Agent Runtime, Sessions, Memory Bank, Agent Registry, Agent Identity, Agent Gateway, agent evaluation
+- [Gemini Enterprise Agent Platform release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes): Agent Gateway for cross-cloud in limited preview (December 2026)
+- [Agent Platform consumption options](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/deploy/consumption-options): Standard, Priority and Flex PayGo, Provisioned Throughput, batch
+- [GKE Inference Gateway and Quickstart are GA](https://cloud.google.com/blog/products/ai-machine-learning/gke-inference-gateway-and-quickstart-are-ga) (11 September 2025): prefix-aware routing, disaggregated serving with llm-d and vLLM
+- [Vertex AI is now Gemini Enterprise Agent Platform: what changed](https://gcpstudyhub.com/blog/vertex-ai-replaced-by-gemini-enterprise-agent-platform) (third party, May 2026): the console names Search and the agent runtime; the API is still `aiplatform.googleapis.com`
+- [What is Amazon Bedrock AgentCore?](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html): Runtime, Memory, Gateway, Identity, Code Interpreter, Browser, Observability, Evaluations, Policy, Registry; any framework and model
+- [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/): on-demand, Priority and Flex tiers, batch (about half of on-demand), Provisioned Throughput (no term, 1 or 6 months), cross-region inference profiles
+- [Amazon S3 Vectors is generally available](https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-vectors-generally-available) (December 2025)
+- [Top announcements of AWS re:Invent 2025](https://aws.amazon.com/blogs/aws/top-announcements-of-aws-reinvent-2025): Nova 2, S3 Vectors GA, Trainium3, AgentCore evaluations and policy
+- [Introducing Amazon Quick Suite](https://aws.amazon.com/about-aws/whats-new/2025/10/amazon-quick-suite-agentic-ai-powered-workspace) (October 2025)
+- [AWS re:Invent 2026 highlights (InfoQ)](https://www.infoq.com/news/2026/12/aws-reinvent-2026-highlights/) (third party): Bedrock Gateway in gated preview, Claude Managed Agents for Amazon Bedrock in preview
+- [Foundry Tools, rebrand from Azure AI services](https://msmessagecenter.com/AZ526132/) (third-party copy of Azure message AZ526132, November 2025)
+- [Foundry Tools product page](https://azure.microsoft.com/en-us/products/ai-foundry/tools/): Document Intelligence and Content Understanding, Translator, Speech, Vision, Language; Foundry Models, Foundry Agent Service, Foundry IQ
+- [What's new in Microsoft Foundry at Build 2026](https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-build-2026/): hosted agents, Foundry IQ knowledge bases GA, memory in preview
+- [Foundry IQ, now managed for you in every Foundry project](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/foundry-iq-now-managed-for-you-in-every-foundry-project/4573316) (18 November 2026): runs on Azure AI Search; limited preview
+- [Foundry Models deployment types](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types): Global, Data Zone (US, EU, APAC), Standard and Regional; standard, provisioned and batch; Developer
+- [AI toolchain operator (KAITO) for AKS](https://learn.microsoft.com/azure/aks/ai-toolchain-operator): managed add-on, vLLM, OpenAI-compatible API
+
 ## What was tested, and what was not
 
 | Part | Tested | Not tested |
@@ -41,6 +62,7 @@ you rely on one.
 | Kubernetes overlays | Rendered with kustomize; blueprint rules; kubeconform with CRD schemas in CI | Applied to a real cluster; Istio ambient with the NetworkPolicies on a live cluster |
 | Pipelines | Read through | Run against real accounts (they need your OIDC setup) |
 | `LLM_PROVIDER` in the starter agent | Unit test of the client chosen for each provider | Calls to Bedrock, Foundry or Vertex AI |
-| Prices | None are quoted as fact; lab 1 and the sizing use illustrative numbers you replace | |
+| Prices | None are quoted as fact; labs 1 and 9 and the sizing use illustrative numbers you replace | |
+| AI services guide | Lab 9 and the catalog table, offline | Any AI service called live; preview and GA status beyond the date given |
 | TLS to Prometheus (cert-manager, KEDA, Grafana, prometheus-adapter) | Certificates schema-checked; the charts rendered in CI with the TLS values | Run on a live cluster |
 | Helm chart versions | Pinned in `k8s/platform/addons.yaml`; CI checks that each version exists in its official repository | Installed together on a live cluster |

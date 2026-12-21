@@ -72,3 +72,24 @@ BUNDLE_V2 = dict(BUNDLE_V1, dataset="faq-v2")
 
 # Lab 8: requests arriving per minute at a morning peak, and one replica's capacity per minute.
 MORNING = [4, 4, 6, 10, 20, 32, 40, 40, 36, 30, 20, 12, 8, 6, 4, 4]
+
+# Lab 9: Brightly Bank's redacted turns (95% of 1.8 million a day), from tools/size_for_1m.py. Prices and
+# GPU rates are illustrative, not quotes: replace them with your own price list and load test.
+REDACTED = {"turns": 51_300_000, "in": 14_000, "out": 700, "peak_out_per_s": 84_550}
+PRICES = {"in": 3.0, "out": 15.0, "gpu_hourly": 4.0, "per_replica": 1_600}
+SELFHOST_EXTRA = {"platform": 15_000, "people": 60_000}  # cluster, registry, monitoring; on-call engineers
+COMPONENTS = [
+    ("Answers for redacted turns", {"managed_monthly": 1_335_852, "selfhost_monthly": 229_760,
+                                    "team_runs_gpus": True, "passes_evals": False}),
+    ("Answers for card-data turns", {"managed_in_region": False, "team_runs_gpus": True}),
+    ("Card-dispute adapter (LoRA)", {"own_weights": True, "team_runs_gpus": True}),
+    ("Prompt guardrail (redacted text)", {}),
+    ("Knowledge search for RAG", {}),
+    ("Reading uploaded statements", {}),
+]
+VECTOR_OPTIONS = {
+    "managed vector search": {"ops": 5, "portability": 2, "features": 5, "cost_at_scale": 3, "residency": 4},
+    "pgvector on managed postgresql": {"ops": 4, "portability": 5, "features": 3, "cost_at_scale": 4, "residency": 5},
+    "qdrant on kubernetes": {"ops": 2, "portability": 5, "features": 4, "cost_at_scale": 4, "residency": 5},
+}
+VECTOR_WEIGHTS = {"ops": 3, "portability": 2, "features": 2, "cost_at_scale": 2, "residency": 3}

@@ -38,6 +38,9 @@ a self-hosted open-weight model in-country for the 5% of turns that carry card d
 launch: the eval suites passed with prompts and retrieval. A LoRA adapter for the self-hosted model is
 planned if the card-dispute suite stays below its target (step 11 shows the pipeline).
 
+The same choice comes back for every other AI building block, from agent memory to document reading.
+The [AI services guide](../ai-services/README.md) applies these questions to each one, on each cloud.
+
 ## Check it worked
 
 - The ADR names the data residency rule and the region list you checked, with the date.
