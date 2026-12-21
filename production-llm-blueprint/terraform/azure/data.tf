@@ -42,7 +42,7 @@ resource "azurerm_storage_account" "models" {
   account_replication_type          = "ZRS"
   min_tls_version                   = "TLS1_2"
   shared_access_key_enabled         = false # Entra ID only, no account keys
-  public_network_access_enabled     = false
+  public_network_access             = "Disabled"
   allow_nested_items_to_be_public   = false
   infrastructure_encryption_enabled = true
   tags                              = local.tags

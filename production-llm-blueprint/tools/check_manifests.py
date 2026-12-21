@@ -171,8 +171,8 @@ def main(argv=None) -> int:
         print("SKIP manifests: needs kustomize or kubectl on the PATH to render the overlays")
         return 0
     overlays = sorted(p for p in OVERLAYS.iterdir() if (p / "kustomization.yaml").exists())
-    results = [check_overlay(overlay, yaml, version) for overlay in overlays]
-    return 0 if all(results) else 1
+    failed = [o.name for o in overlays if not check_overlay(o, yaml, version)]
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

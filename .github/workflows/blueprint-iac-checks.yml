@@ -54,7 +54,7 @@ jobs:
       - name: Install kustomize and kubeconform (checksums verified)
         run: |
           cd "$RUNNER_TEMP"
-          get() { curl --proto "=https" --tlsv1.2 -fsSLO "$1"; }
+          get() { local url="$1"; curl --proto "=https" --tlsv1.2 -fsSLO "$url"; }
           k="https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2F${KUSTOMIZE_VERSION}"
           get "${k}/kustomize_${KUSTOMIZE_VERSION}_linux_amd64.tar.gz"
           get "${k}/checksums.txt"

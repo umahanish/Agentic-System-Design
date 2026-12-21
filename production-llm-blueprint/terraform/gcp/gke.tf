@@ -31,9 +31,11 @@ resource "google_container_cluster" "main" {
     services_secondary_range_name = "services"
   }
 
-  # We manage node pools ourselves, so delete the default one right after creation.
-  remove_default_node_pool = true
-  initial_node_count       = 1
+  # We manage node pools ourselves (below), so the cluster starts with no default pool. This needs
+  # GKE 1.36.4 or later, which the REGULAR channel gives; on older versions use
+  # remove_default_node_pool = true with initial_node_count = 1. The node_config here is the baseline
+  # for any node GKE creates outside our pools.
+  initial_node_count = 0
   node_config {
     service_account = google_service_account.nodes.email
     oauth_scopes    = ["https://www.googleapis.com/auth/cloud-platform"]

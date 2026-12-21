@@ -18,7 +18,6 @@ import re
 import subprocess
 import sys
 import xml.dom.minidom
-from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -40,16 +39,10 @@ def outcome(ok: bool, what: str, fix: str) -> None:
     general.record("PASS" if ok else "FAIL", what, "" if ok else "Fix: " + fix)
 
 
-@dataclass
-class Result:
-    returncode: int
-    stdout: str
-    stderr: str
-
-
-def run(args: list[str]) -> Result:
+def run(args: list[str]) -> tuple[int, str, str]:
+    """Run a module script with this Python; return (exit code, stdout, stderr)."""
     p = subprocess.run([sys.executable, *args], cwd=HERE, capture_output=True, text=True, timeout=300)
-    return Result(p.returncode, p.stdout or "", p.stderr or "")
+    return p.returncode, p.stdout or "", p.stderr or ""
 
 
 def labs_and_exercises() -> None:
@@ -87,20 +80,21 @@ def pictures() -> None:
 
 
 def eval_gate() -> None:
-    good = run(["evals/run_evals.py", "--target", "builtin"])
-    bad = run(["evals/run_evals.py", "--target", "builtin", "--variant", "regressed"])
-    outcome(good.returncode == 0, "Eval gate promotes the reference model",
-            f"run `python3 evals/run_evals.py --target builtin` and read the failures: {good.stdout[-300:]}")
-    outcome(bad.returncode == 1 and "critical:pii" in bad.stdout, "Eval gate blocks the regressed model",
+    good_code, good_out, _ = run(["evals/run_evals.py", "--target", "builtin"])
+    bad_code, bad_out, _ = run(["evals/run_evals.py", "--target", "builtin", "--variant", "regressed"])
+    outcome(good_code == 0, "Eval gate promotes the reference model",
+            f"run `python3 evals/run_evals.py --target builtin` and read the failures: {good_out[-300:]}")
+    outcome(bad_code == 1 and "critical:pii" in bad_out, "Eval gate blocks the regressed model",
             "run `python3 evals/run_evals.py --target builtin --variant regressed`; it must BLOCK.")
 
 
 def tools() -> None:
-    data = run(["mlops/check_dataset.py", "mlops/sample-data/train.jsonl", "--eval", "evals/datasets/golden.jsonl"])
-    outcome(data.returncode == 0, "Sample training data passes the dataset checks", data.stdout[-300:])
-    size = run(["tools/size_for_1m.py"])
-    outcome(size.returncode == 0 and "Peak turns a second" in size.stdout, "1M-user sizing runs",
-            f"run `python3 {TOOLS}/size_for_1m.py`: {size.stderr[-300:]}")
+    data_code, data_out, _ = run(["mlops/check_dataset.py", "mlops/sample-data/train.jsonl",
+                                  "--eval", "evals/datasets/golden.jsonl"])
+    outcome(data_code == 0, "Sample training data passes the dataset checks", data_out[-300:])
+    size_code, size_out, size_err = run(["tools/size_for_1m.py"])
+    outcome(size_code == 0 and "Peak turns a second" in size_out, "1M-user sizing runs",
+            f"run `python3 {TOOLS}/size_for_1m.py`: {size_err[-300:]}")
     steps = sorted((HERE / "blueprint").glob("[0-9][0-9]-*.md"))
     numbers = [int(p.name[:2]) for p in steps]
     outcome(numbers == list(range(1, 17)), "Sixteen step pages, numbered 01 to 16",
@@ -111,12 +105,12 @@ def tools() -> None:
 
 
 def manifests() -> None:
-    p = run(["tools/check_manifests.py"])
-    if p.stdout.startswith("SKIP"):
-        general.record("SKIP", "Kubernetes overlays render and pass the blueprint rules", p.stdout.strip())
+    code, out, _ = run(["tools/check_manifests.py"])
+    if out.startswith("SKIP"):
+        general.record("SKIP", "Kubernetes overlays render and pass the blueprint rules", out.strip())
         return
-    outcome(p.returncode == 0, "Kubernetes overlays render and pass the blueprint rules (3 clouds)",
-            "run `python3 tools/check_manifests.py`: " + " | ".join(p.stdout.strip().splitlines()[-4:]))
+    outcome(code == 0, "Kubernetes overlays render and pass the blueprint rules (3 clouds)",
+            "run `python3 tools/check_manifests.py`: " + " | ".join(out.strip().splitlines()[-4:]))
 
 
 def terraform_text() -> None:

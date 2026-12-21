@@ -53,6 +53,12 @@ resource "azurerm_kubernetes_cluster" "main" {
     type = "SystemAssigned"
   }
 
+  # Manual: this file declares every node pool itself (system, cpu, gpu). Auto turns on node auto
+  # provisioning, where AKS picks VM sizes for pending pods, like EKS Auto Mode.
+  node_provisioning_profile {
+    mode = "Manual"
+  }
+
   # Azure CNI overlay with Cilium: pods get overlay addresses, Cilium enforces NetworkPolicy (step 08).
   network_profile {
     network_plugin      = "azure"

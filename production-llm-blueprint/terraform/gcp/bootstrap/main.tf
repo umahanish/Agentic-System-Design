@@ -106,7 +106,7 @@ resource "google_service_account_iam_member" "github" {
 resource "google_storage_bucket_iam_member" "state" {
   for_each = google_service_account.github
   bucket   = google_storage_bucket.state.name
-  role     = "roles/storage.objectAdmin"
+  role     = "roles/storage.objectUser" # read and write state objects, no IAM changes
   member   = "serviceAccount:${each.value.email}"
 }
 

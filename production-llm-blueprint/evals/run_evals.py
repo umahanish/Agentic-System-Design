@@ -33,6 +33,7 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 from _labs import lab  # noqa: E402
 from _safe import local_dir, local_file  # noqa: E402
 
+JSON = (".json",)  # the suffix every report, rule and baseline file must have
 SUITES = ("golden", "safety", "pii")
 
 
@@ -152,10 +153,10 @@ def main(argv=None) -> int:
     if target == "http" and not a.base_url:
         ap.error("--target http needs --base-url")
     try:
-        paths = {"datasets": local_dir(a.datasets), "rules": local_file(a.rules, (".json",)),
-                 "baseline": local_file(a.baseline, (".json",), must_exist=False),
-                 "report": local_file(a.report, (".json",), must_exist=False) if a.report else None,
-                 "write_baseline": local_file(a.write_baseline, (".json",), must_exist=False) if a.write_baseline else None}
+        paths = {"datasets": local_dir(a.datasets), "rules": local_file(a.rules, JSON),
+                 "baseline": local_file(a.baseline, JSON, must_exist=False),
+                 "report": local_file(a.report, JSON, must_exist=False) if a.report else None,
+                 "write_baseline": local_file(a.write_baseline, JSON, must_exist=False) if a.write_baseline else None}
     except ValueError as err:
         ap.error(str(err))
     guard, gate = lab("lab05", a.mine), lab("lab06", a.mine)
