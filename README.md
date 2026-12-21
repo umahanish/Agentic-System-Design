@@ -60,6 +60,10 @@ New to the maths behind it all? The **[Machine Learning Foundations module](ml-f
 
 ![The maths behind machine learning, and where agents use it](ml-foundations/assets/ml-maths-poster.svg)
 
+Want an agent that gets better answers while it runs? The **[Self-Improving Agents module](self-improving-agents/README.md)** turns the ideas of Stanford's CS329A course (Self-Improving AI Agents) into practice for agent builders: repeated sampling and what coverage costs, choosing the answer (why a majority vote fails and a strict check wins), combining weak verifiers and checking steps, repair loops with execution feedback, planning as search, self-improvement loops and reward hacking, memory with paging and recall, and measuring long tasks by time horizon and pairwise grading. Eight lessons with animated pictures and nine offline labs; the last shares an attempt budget across a coding agent's tasks and stops as soon as the tests pass.
+
+![How an agent improves itself at run time](self-improving-agents/assets/self-improving-loop.svg)
+
 Ready to take an agent from an idea to millions of users? The **[Problem to Production playbook](problem-to-production/README.md)** walks the Brightly Bank agent through eight stages (requirements, planning, design, sandbox, development, preprod, production readiness and go-live), each opening with a real incident and ending with an exit gate. It adds what the other modules leave out: serving an open-weight model with vLLM in Docker, an enterprise model through a gateway, zero trust, SLOs and burn-rate alerts, load testing, canary rollout and rollback, with templates, a worked example, eight offline labs, a quiz and a capstone.
 
 | | |
@@ -205,6 +209,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 ├── beyond-prompt-engineering/         five-stage course: lessons, demo scripts, labs, cert prep, trainer guide, capstone
 ├── llm-to-graph/                      short lesson: LLM, prompt, agent, loop, graph, with tradeoffs and an offline lab
 ├── ml-foundations/                    the maths behind ML for agent builders: nine lessons, animated pictures, ten offline labs
+├── self-improving-agents/             test-time compute, verifiers, repair loops, search, memory, long-horizon evals: eight lessons, nine offline labs
 ├── problem-to-production/             playbook: eight stages from problem statement to go-live, with labs, templates and Docker
 ├── interview-prep/                    93 scenario interview questions with model answers for AI Architect and FDE roles, rubric, mock guide
 ├── implementations/                   runnable starter code (see its README)

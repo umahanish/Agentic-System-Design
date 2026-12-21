@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="2. Choosing the answer: pick = vote among the attempts that pass a check">
+<title>2. Choosing the answer: pick = vote among the attempts that pass a check</title>
+<rect x="0" y="0" width="960" height="560" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<defs></defs>
+<circle cx="52" cy="44" r="18" fill="#0ea5e9"/>
+<text x="52" y="50" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle" >2</text>
+<text x="80" y="51" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="start" >Choosing the answer</text>
+<text x="920" y="51" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#475569" text-anchor="end" >pick = vote among the attempts that pass a check</text>
+<text x="300" y="112" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle" >64 attempts per task, 300 runs each</text>
+<text x="242" y="145.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T1 some attempt right</text>
+<rect x="250" y="134" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="134" width="0" height="17" rx="4" fill="#94a3b8" fill-opacity="0.85"><animate attributeName="width" values="0;0;264.0;264.0;0" keyTimes="0;0.050;0.130;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.130;0.160;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="145.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >1.00</text></g>
+<text x="242" y="172.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T1 majority vote</text>
+<rect x="250" y="161" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="161" width="0" height="17" rx="4" fill="#ef4444" fill-opacity="0.85"><animate attributeName="width" values="0;0;264.0;264.0;0" keyTimes="0;0.085;0.165;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.165;0.195;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="172.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >1.00</text></g>
+<text x="242" y="199.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T1 vote among passing</text>
+<rect x="250" y="188" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="188" width="0" height="17" rx="4" fill="#16a34a" fill-opacity="0.85"><animate attributeName="width" values="0;0;264.0;264.0;0" keyTimes="0;0.120;0.200;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.200;0.230;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="199.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >1.00</text></g>
+<text x="242" y="226.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T4 some attempt right</text>
+<rect x="250" y="215" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="215" width="0" height="17" rx="4" fill="#94a3b8" fill-opacity="0.85"><animate attributeName="width" values="0;0;264.0;264.0;0" keyTimes="0;0.155;0.235;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.235;0.265;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="226.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >1.00</text></g>
+<text x="242" y="253.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T4 majority vote</text>
+<rect x="250" y="242" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="242" width="0" height="17" rx="4" fill="#ef4444" fill-opacity="0.85"><animate attributeName="width" values="0;0;205.9;205.9;0" keyTimes="0;0.190;0.270;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.270;0.300;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="253.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >0.78</text></g>
+<text x="242" y="280.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T4 vote among passing</text>
+<rect x="250" y="269" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="269" width="0" height="17" rx="4" fill="#16a34a" fill-opacity="0.85"><animate attributeName="width" values="0;0;264.0;264.0;0" keyTimes="0;0.225;0.305;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.305;0.335;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="280.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >1.00</text></g>
+<text x="242" y="307.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T7 some attempt right</text>
+<rect x="250" y="296" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="296" width="0" height="17" rx="4" fill="#94a3b8" fill-opacity="0.85"><animate attributeName="width" values="0;0;264.0;264.0;0" keyTimes="0;0.260;0.340;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.340;0.370;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="307.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >1.00</text></g>
+<text x="242" y="334.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T7 majority vote</text>
+<rect x="250" y="323" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="323" width="0" height="17" rx="4" fill="#ef4444" fill-opacity="0.85"><animate attributeName="width" values="0;0;0.0;0.0;0" keyTimes="0;0.295;0.375;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.375;0.405;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="334.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >0.00</text></g>
+<text x="242" y="361.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T7 vote among passing</text>
+<rect x="250" y="350" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="350" width="0" height="17" rx="4" fill="#16a34a" fill-opacity="0.85"><animate attributeName="width" values="0;0;246.4;246.4;0" keyTimes="0;0.330;0.410;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.410;0.440;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="361.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >0.93</text></g>
+<text x="242" y="388.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T8 some attempt right</text>
+<rect x="250" y="377" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="377" width="0" height="17" rx="4" fill="#94a3b8" fill-opacity="0.85"><animate attributeName="width" values="0;0;242.9;242.9;0" keyTimes="0;0.365;0.445;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.445;0.475;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="388.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >0.92</text></g>
+<text x="242" y="415.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T8 majority vote</text>
+<rect x="250" y="404" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="404" width="0" height="17" rx="4" fill="#ef4444" fill-opacity="0.85"><animate attributeName="width" values="0;0;0.0;0.0;0" keyTimes="0;0.400;0.480;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.480;0.510;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="415.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >0.00</text></g>
+<text x="242" y="442.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >T8 vote among passing</text>
+<rect x="250" y="431" width="264" height="17" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="250" y="431" width="0" height="17" rx="4" fill="#16a34a" fill-opacity="0.85"><animate attributeName="width" values="0;0;132.0;132.0;0" keyTimes="0;0.435;0.515;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.515;0.545;0.940;1" dur="10s" repeatCount="indefinite"/><text x="520" y="442.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >0.50</text></g>
+<rect x="600" y="96" width="320" height="400" rx="14" fill="#f8fafc" stroke="#e2e8f0"/><rect x="600" y="96" width="6" height="400" rx="3" fill="#16a34a"/><text x="622" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="start" >The generation-verification gap</text>
+<text x="622" y="154.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >A right answer is often there. Picking</text>
+<text x="622" y="171.55" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#0f172a" text-anchor="start" >it is the hard part.</text>
+<text x="622" y="208.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >T7: most wrong attempts make the same</text>
+<text x="622" y="224.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >mistake, so the vote picks it every</text>
+<text x="622" y="240.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >time.</text>
+<text x="622" y="272.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >Unit tests (pass 90% of right answers,</text>
+<text x="622" y="288.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >5% of wrong ones) recover most of it.</text>
+<text x="622" y="336.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >T8: so few attempts are right that the</text>
+<text x="622" y="352.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >tests' 5% false passes win the vote:</text>
+<text x="622" y="368.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >the check sets the ceiling.</text>
+<rect x="622" y="416" width="14" height="10" rx="2" fill="#94a3b8"/>
+<text x="642" y="426" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >some attempt right (coverage)</text>
+<rect x="622" y="436" width="14" height="10" rx="2" fill="#ef4444"/>
+<text x="642" y="446" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >majority vote</text>
+<rect x="622" y="456" width="14" height="10" rx="2" fill="#16a34a"/>
+<text x="642" y="466" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >vote among passing</text>
+<text x="480.0" y="544" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" >Majority vote fails on a popular mistake. A strict check closes most of the gap; a loose one barely helps.</text>
+</svg>

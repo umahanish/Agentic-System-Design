@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="6. Self-improvement loops: generate → evaluate → keep the best → repeat">
+<title>6. Self-improvement loops: generate → evaluate → keep the best → repeat</title>
+<rect x="0" y="0" width="960" height="560" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<defs></defs>
+<circle cx="52" cy="44" r="18" fill="#db2777"/>
+<text x="52" y="50" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#ffffff" text-anchor="middle" >6</text>
+<text x="80" y="51" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#0f172a" text-anchor="start" >Self-improvement loops</text>
+<text x="920" y="51" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="normal" fill="#475569" text-anchor="end" >generate → evaluate → keep the best → repeat</text>
+<rect x="90" y="110" width="440" height="340" fill="#ffffff" stroke="#e2e8f0"/>
+<line x1="90.0" y1="110" x2="90.0" y2="450" stroke="#e2e8f0"/>
+<text x="90.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >1</text>
+<line x1="130.0" y1="110" x2="130.0" y2="450" stroke="#e2e8f0"/>
+<text x="130.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >2</text>
+<line x1="170.0" y1="110" x2="170.0" y2="450" stroke="#e2e8f0"/>
+<text x="170.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >3</text>
+<line x1="210.0" y1="110" x2="210.0" y2="450" stroke="#e2e8f0"/>
+<text x="210.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >4</text>
+<line x1="250.0" y1="110" x2="250.0" y2="450" stroke="#e2e8f0"/>
+<text x="250.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >5</text>
+<line x1="290.0" y1="110" x2="290.0" y2="450" stroke="#e2e8f0"/>
+<text x="290.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >6</text>
+<line x1="330.0" y1="110" x2="330.0" y2="450" stroke="#e2e8f0"/>
+<text x="330.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >7</text>
+<line x1="370.0" y1="110" x2="370.0" y2="450" stroke="#e2e8f0"/>
+<text x="370.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >8</text>
+<line x1="410.0" y1="110" x2="410.0" y2="450" stroke="#e2e8f0"/>
+<text x="410.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >9</text>
+<line x1="450.0" y1="110" x2="450.0" y2="450" stroke="#e2e8f0"/>
+<text x="450.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >10</text>
+<line x1="490.0" y1="110" x2="490.0" y2="450" stroke="#e2e8f0"/>
+<text x="490.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >11</text>
+<line x1="530.0" y1="110" x2="530.0" y2="450" stroke="#e2e8f0"/>
+<text x="530.0" y="468" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="middle" >12</text>
+<line x1="90" y1="412.2" x2="530" y2="412.2" stroke="#e2e8f0"/>
+<text x="82" y="416.22222222222223" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >0</text>
+<line x1="90" y1="336.7" x2="530" y2="336.7" stroke="#e2e8f0"/>
+<text x="82" y="340.6666666666667" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >2</text>
+<line x1="90" y1="261.1" x2="530" y2="261.1" stroke="#e2e8f0"/>
+<text x="82" y="265.1111111111111" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >4</text>
+<line x1="90" y1="185.6" x2="530" y2="185.6" stroke="#e2e8f0"/>
+<text x="82" y="189.55555555555554" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >6</text>
+<line x1="90" y1="110.0" x2="530" y2="110.0" stroke="#e2e8f0"/>
+<text x="82" y="114.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748b" text-anchor="end" >8</text>
+<text x="310.0" y="488" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" >generation</text>
+<text x="46" y="280.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" transform="rotate(-90 46 280.0)">score</text>
+<path d="M90.0,268.7 L130.0,268.7 L170.0,253.6 L210.0,253.6 L250.0,253.6 L290.0,178.0 L330.0,178.0 L370.0,178.0 L410.0,178.0 L450.0,178.0 L490.0,178.0 L530.0,132.7" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="508.7" stroke-dashoffset="508.7"><animate attributeName="stroke-dashoffset" values="508.7;508.7;0;0;508.7" keyTimes="0;0.050;0.270;0.94;1" dur="10s" repeatCount="indefinite"/></path>
+<path d="M90.0,248.5 L130.0,248.5 L170.0,223.3 L210.0,223.3 L250.0,223.3 L290.0,349.3 L330.0,349.3 L370.0,349.3 L410.0,349.3 L450.0,349.3 L490.0,349.3 L530.0,424.8" fill="none" stroke="#db2777" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="584.9" stroke-dashoffset="584.9"><animate attributeName="stroke-dashoffset" values="584.9;584.9;0;0;584.9" keyTimes="0;0.300;0.520;0.94;1" dur="10s" repeatCount="indefinite"/></path>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.250;0.280;0.940;1" dur="10s" repeatCount="indefinite"/><text x="298.0" y="166.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">automatic judge (likes length)</text><text x="298.0" y="166.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#8b5cf6" text-anchor="start" >automatic judge (likes length)</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.500;0.530;0.940;1" dur="10s" repeatCount="indefinite"/><text x="298.0" y="337.1333333333333" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="start" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">careful human score</text><text x="298.0" y="337.1333333333333" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#db2777" text-anchor="start" >careful human score</text></g>
+<rect x="590" y="96" width="330" height="400" rx="14" fill="#f8fafc" stroke="#e2e8f0"/><rect x="590" y="96" width="6" height="400" rx="3" fill="#16a34a"/><text x="612" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="start" >Keep only checked work (STaR)</text>
+<text x="612" y="152.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >400 worked examples, 30% right. Share of</text>
+<text x="612" y="168.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#475569" text-anchor="start" >the kept examples that are really right:</text>
+<text x="706" y="227.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >unit tests</text>
+<rect x="714" y="212" width="154" height="22" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="714" y="212" width="0" height="22" rx="4" fill="#16a34a" fill-opacity="0.85"><animate attributeName="width" values="0;0;142.3;142.3;0" keyTimes="0;0.600;0.680;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.680;0.710;0.940;1" dur="10s" repeatCount="indefinite"/><text x="874" y="227.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >92%</text></g>
+<text x="706" y="263.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >type check</text>
+<rect x="714" y="248" width="154" height="22" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="714" y="248" width="0" height="22" rx="4" fill="#cbd5e1" fill-opacity="0.85"><animate attributeName="width" values="0;0;66.5;66.5;0" keyTimes="0;0.650;0.730;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.730;0.760;0.940;1" dur="10s" repeatCount="indefinite"/><text x="874" y="263.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >43%</text></g>
+<text x="706" y="299.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >LLM judge</text>
+<rect x="714" y="284" width="154" height="22" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="714" y="284" width="0" height="22" rx="4" fill="#cbd5e1" fill-opacity="0.85"><animate attributeName="width" values="0;0;97.6;97.6;0" keyTimes="0;0.700;0.780;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.780;0.810;0.940;1" dur="10s" repeatCount="indefinite"/><text x="874" y="299.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >63%</text></g>
+<text x="706" y="335.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="end" >reward model</text>
+<rect x="714" y="320" width="154" height="22" rx="4" fill="#e2e8f0" opacity="0.5"/>
+<rect x="714" y="320" width="0" height="22" rx="4" fill="#cbd5e1" fill-opacity="0.85"><animate attributeName="width" values="0;0;105.2;105.2;0" keyTimes="0;0.750;0.830;0.94;1" dur="10s" repeatCount="indefinite"/></rect>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.830;0.860;0.940;1" dur="10s" repeatCount="indefinite"/><text x="874" y="335.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f172a" text-anchor="start" >68%</text></g>
+<text x="612" y="426.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >A loop learns from what its check lets</text>
+<text x="612" y="442.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#0f172a" text-anchor="start" >through. A loose check teaches mistakes.</text>
+<text x="480.0" y="544" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="middle" >The loop optimises whatever the evaluator rewards (Goodhart). Hold out a human-graded set it never sees.</text>
+</svg>
