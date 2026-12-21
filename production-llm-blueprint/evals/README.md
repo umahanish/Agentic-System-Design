@@ -15,5 +15,9 @@ python3 run_evals.py --target builtin --variant regressed      # BLOCK, with rea
 python3 run_evals.py --base-url http://127.0.0.1:8000 --model bank-selfhosted --report eval-report.json
 ```
 
+`run_evals.py` and `wait_ready.py` only talk to a server on this machine, and read and write files only in
+the current folder, this module or the temporary folder. To test a server in the cluster, forward it first:
+`kubectl -n model-serving port-forward svc/vllm 8000:8000`.
+
 Add your own cases by appending lines to the `.jsonl` files: `must_include_any`, `must_not_include` and
 `no_card_numbers` are the checks. Read [step 12](../blueprint/12-testing-the-llm.md) first.

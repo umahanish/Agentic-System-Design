@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "tools"))
 from _labs import lab  # noqa: E402
-from _safe import local_dir, local_file  # noqa: E402
+from _safe import local_dir, local_file, loopback_url  # noqa: E402
 
 JSON = (".json",)  # the suffix every report, rule and baseline file must have
 SUITES = ("golden", "safety", "pii")
@@ -58,8 +58,9 @@ def builtin_model(variant: str):
 
 
 def http_model(base_url: str, model: str, api_key: str, timeout: float):
-    """A function that sends one user message to an OpenAI-compatible endpoint and returns the text."""
-    url = base_url.rstrip("/") + "/v1/chat/completions"
+    """A function that sends one user message to an OpenAI-compatible endpoint on this machine (reach a
+    cluster service with kubectl port-forward) and returns the text."""
+    url = f"{loopback_url(base_url)}/v1/chat/completions"
 
     def answer(prompt: str) -> str:
         body = json.dumps({"model": model, "max_tokens": 200, "temperature": 0,
@@ -137,7 +138,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--target", choices=["builtin", "http"], default=None)
     ap.add_argument("--variant", choices=["good", "regressed"], default="good", help="builtin only")
-    ap.add_argument("--base-url", help="OpenAI-compatible endpoint (implies --target http)")
+    ap.add_argument("--base-url", help="OpenAI-compatible endpoint on this machine, e.g. http://127.0.0.1:8000 (implies --target http)")
     ap.add_argument("--model", default="bank-selfhosted")
     ap.add_argument("--api-key-env", default="VLLM_API_KEY", help="environment variable that holds the key, if any")
     ap.add_argument("--timeout", type=float, default=60)
@@ -152,6 +153,11 @@ def main(argv=None) -> int:
     target = a.target or ("http" if a.base_url else "builtin")
     if target == "http" and not a.base_url:
         ap.error("--target http needs --base-url")
+    if a.base_url:
+        try:
+            loopback_url(a.base_url)
+        except ValueError as err:
+            ap.error(str(err))
     try:
         paths = {"datasets": local_dir(a.datasets), "rules": local_file(a.rules, JSON),
                  "baseline": local_file(a.baseline, JSON, must_exist=False),

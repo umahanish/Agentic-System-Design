@@ -65,7 +65,8 @@ def check(cloud: str, text: str, source: str, config: dict, transport, documents
     try:
         url, body = build_request(cloud, text, source, config, documents)
         return cloud_verdict(cloud, transport(cloud, url, body))
-    except Exception:  # noqa: BLE001 - fail closed: any failure of the safety check blocks
+    # Fail closed: any failure of the safety check blocks.
+    except Exception:  # noqa: BLE001
         return "block"
 
 
@@ -93,7 +94,8 @@ def default_transport(timeout: float = 2.0):  # pragma: no cover - needs cloud c
             creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
             creds.refresh(google.auth.transport.requests.Request())
             headers["authorization"] = f"Bearer {creds.token}"
+        # build_request() makes the URL from each cloud's fixed host name and your own config.
         req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - fixed cloud endpoints
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
             return json.load(resp)
     return send
