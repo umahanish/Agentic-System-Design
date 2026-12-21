@@ -21,6 +21,8 @@ from _safe import kube_version
 
 MODULE = Path(__file__).resolve().parents[1]
 OVERLAYS = MODULE / "k8s" / "overlays"
+# Applied on their own in step 06, before the overlays: schema-checked, without the workload rules.
+SUPPORT = [MODULE / "k8s" / "platform" / "tls"]
 APP_NAMESPACES = {"agent-banking", "model-serving"}
 PLACEHOLDERS = ("REPLACE_WITH_DIGEST", "123456789012", "my-project-id", "00000000-0000-0000-0000-000000000000",
                 "your-org")
@@ -129,7 +131,7 @@ def kubeconform(text: str, version: str) -> tuple[bool, str]:
     return p.returncode == 0, (p.stdout + p.stderr).strip()
 
 
-def check_overlay(overlay: Path, yaml, version: str | None) -> bool:
+def check_overlay(overlay: Path, yaml, version: str | None, workload_rules: bool = True) -> bool:
     """Render one overlay, print what it found, and return True when it passes."""
     try:
         text = render(overlay)
@@ -137,7 +139,7 @@ def check_overlay(overlay: Path, yaml, version: str | None) -> bool:
         print(f"FAIL {overlay.name}: does not render: {err.stderr.strip()[-400:]}")
         return False
     objs = [o for o in yaml.safe_load_all(text) if o]
-    problems = rules(objs)
+    problems = rules(objs) if workload_rules else []
     notes = sorted({p for p in PLACEHOLDERS if p in text})
     print(f"{'FAIL' if problems else 'PASS'} {overlay.name}: {len(objs)} objects, {len(problems)} problems")
     for p in problems:
@@ -172,6 +174,7 @@ def main(argv=None) -> int:
         return 0
     overlays = sorted(p for p in OVERLAYS.iterdir() if (p / "kustomization.yaml").exists())
     failed = [o.name for o in overlays if not check_overlay(o, yaml, version)]
+    failed += [s.name for s in SUPPORT if not check_overlay(s, yaml, version, workload_rules=False)]
     return 1 if failed else 0
 
 

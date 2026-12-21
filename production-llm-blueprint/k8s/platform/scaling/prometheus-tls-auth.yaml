@@ -1,0 +1,18 @@
+# How KEDA proves who it is to Prometheus and checks Prometheus's certificate (step 14). A
+# ClusterTriggerAuthentication reads its secrets from KEDA's own namespace; the secret comes from the
+# keda-prometheus-client certificate in ../tls.
+apiVersion: keda.sh/v1alpha1
+kind: ClusterTriggerAuthentication
+metadata:
+  name: prometheus-tls
+spec:
+  secretTargetRef:
+    - parameter: ca
+      name: keda-prometheus-tls
+      key: ca.crt
+    - parameter: cert
+      name: keda-prometheus-tls
+      key: tls.crt
+    - parameter: key
+      name: keda-prometheus-tls
+      key: tls.key

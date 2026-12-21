@@ -3,7 +3,8 @@
 
     python3 production-llm-blueprint/tools/addons.py            # the helm commands, in install order
     python3 production-llm-blueprint/tools/addons.py --cloud aks
-    python3 production-llm-blueprint/tools/addons.py --check    # CI: every pinned version exists
+    python3 production-llm-blueprint/tools/addons.py --check    # CI: every pinned version exists, and
+                                                                # charts with values render as expected
 
 The versions live in k8s/platform/addons.yaml. --check needs helm on the PATH and internet access; when a
 version is missing it prints the newest ones the repository has, so you can pick a tested one.
@@ -20,6 +21,7 @@ import sys
 from pathlib import Path
 
 ADDONS = Path(__file__).resolve().parents[1] / "k8s" / "platform" / "addons.yaml"
+REPO = ADDONS.parents[3]
 VERSION = re.compile(r"v?\d+\.\d+\.\d+")
 OCI = "oci://"  # charts served from an OCI registry need no `helm repo add`
 
@@ -33,12 +35,25 @@ def problems(charts: list[dict]) -> list[str]:
     """Every chart needs a release, a repository, a chart, a namespace and an exact version."""
     found = []
     for c in charts:
+        if c.get("apply"):
+            if not (REPO / c["apply"] / "kustomization.yaml").is_file():
+                found.append(f"{c['release']}: {c['apply']} has no kustomization.yaml")
+            continue
+        for v in values_of(c):
+            if not (REPO / v).is_file():
+                found.append(f"{c['release']}: values file {v} is missing")
         missing = [k for k in ("release", "repo", "chart", "version", "namespace") if not c.get(k)]
         if missing:
             found.append(f"{c.get('release', '?')}: missing {', '.join(missing)}")
         elif not VERSION.fullmatch(str(c["version"])):
             found.append(f"{c['release']}: version {c['version']!r} is not an exact x.y.z version")
     return found
+
+
+def values_of(c: dict) -> list[str]:
+    """The chart's values files, as paths from the repository root (one string or a list)."""
+    v = c.get("values") or []
+    return [v] if isinstance(v, str) else list(v)
 
 
 def repo_name(c: dict) -> str:
@@ -51,16 +66,25 @@ def ref(c: dict) -> str:
     return f"{c['repo']}/{c['chart']}" if c["repo"].startswith(OCI) else f"{repo_name(c)}/{c['chart']}"
 
 
+def helm_charts(charts: list[dict]) -> list[dict]:
+    return [c for c in charts if not c.get("apply")]
+
+
 def commands(charts: list[dict], cloud: str) -> list[str]:
-    lines = sorted({f"helm repo add {repo_name(c)} {c['repo']}" for c in charts if not c["repo"].startswith(OCI)})
+    lines = sorted({f"helm repo add {repo_name(c)} {c['repo']}" for c in helm_charts(charts)
+                    if not c["repo"].startswith(OCI)})
     lines.append("helm repo update")
     for c in charts:
+        if c.get("apply"):
+            lines.append(f"kubectl apply -k {c['apply']}   # wait: kubectl get certificate -A shows READY True")
+            continue
         if c.get("only") and c["only"] != cloud:
             continue
         values = c.get("set", []) + (c.get("set_gke", []) if cloud == "gke" else [])
         sets = "".join(f" --set {shlex.quote(v)}" for v in values)
+        values_file = "".join(f" -f {v}" for v in values_of(c))
         lines.append(f"helm upgrade --install {c['release']} {ref(c)} --version {c['version']} "
-                     f"-n {c['namespace']} --create-namespace --wait{sets}")
+                     f"-n {c['namespace']} --create-namespace --wait{values_file}{sets}")
     return lines
 
 
@@ -68,7 +92,23 @@ def helm(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["helm", *args], capture_output=True, text=True, timeout=180)
 
 
+def rendered_as_expected(c: dict) -> bool:
+    """helm template with the values files; every `expect` line must appear in the output."""
+    files = [arg for v in values_of(c) for arg in ("-f", str(REPO / v))]
+    out = helm("template", c["release"], ref(c), "--version", str(c["version"]), "-n", c["namespace"], *files)
+    if out.returncode:
+        print(f"FAIL {c['release']}: does not render with its values: {(out.stderr or '').strip()[-300:]}")
+        return False
+    missing = [e for e in c.get("expect", []) if e not in (out.stdout or "")]
+    for e in missing:
+        print(f"FAIL {c['release']}: rendered output has no line {e!r}")
+    if not missing:
+        print(f"PASS {c['release']}: renders with {', '.join(values_of(c))}")
+    return not missing
+
+
 def check(charts: list[dict]) -> int:
+    charts = helm_charts(charts)
     for c in charts:
         if not c["repo"].startswith(OCI):
             added = helm("repo", "add", "--force-update", repo_name(c), c["repo"])
@@ -80,6 +120,7 @@ def check(charts: list[dict]) -> int:
         shown = helm("show", "chart", ref(c), "--version", str(c["version"]))
         if shown.returncode == 0:
             print(f"PASS {c['release']}: {ref(c)} {c['version']} exists")
+            failed += bool(c.get("values")) and not rendered_as_expected(c)
             continue
         failed += 1
         print(f"FAIL {c['release']}: {ref(c)} {c['version']} not found: {(shown.stderr or '').strip()[-200:]}")

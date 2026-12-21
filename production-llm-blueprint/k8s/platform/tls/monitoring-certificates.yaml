@@ -1,0 +1,87 @@
+# Prometheus serves HTTPS with this certificate (kube-prometheus-stack values in ../monitoring).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: prometheus-tls
+  namespace: monitoring
+spec:
+  secretName: prometheus-tls
+  duration: 2160h                  # 90 days
+  renewBefore: 360h                # renewed 15 days before it expires
+  dnsNames:
+    - prometheus-operated.monitoring.svc
+    - prometheus-operated.monitoring.svc.cluster.local
+    - kube-prometheus-stack-prometheus.monitoring.svc
+    - kube-prometheus-stack-prometheus.monitoring.svc.cluster.local
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages: [server auth]
+  issuerRef:
+    kind: ClusterIssuer
+    name: platform-ca
+    group: cert-manager.io
+---
+# KEDA's client certificate. The secret also carries ca.crt, which KEDA uses to check Prometheus.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: keda-prometheus-client
+  namespace: keda
+spec:
+  secretName: keda-prometheus-tls
+  duration: 2160h
+  renewBefore: 360h
+  commonName: keda-operator
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages: [client auth]
+  issuerRef:
+    kind: ClusterIssuer
+    name: platform-ca
+    group: cert-manager.io
+---
+# Grafana's client certificate, for the same reason: its ca.crt lets Grafana check Prometheus.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: grafana-prometheus-client
+  namespace: monitoring
+spec:
+  secretName: grafana-prometheus-tls
+  duration: 2160h
+  renewBefore: 360h
+  commonName: grafana
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages: [client auth]
+  issuerRef:
+    kind: ClusterIssuer
+    name: platform-ca
+    group: cert-manager.io
+---
+# prometheus-adapter's client certificate: the agent's HPA reads turns in flight through it (step 14).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: prometheus-adapter-client
+  namespace: monitoring
+spec:
+  secretName: prometheus-adapter-tls
+  duration: 2160h
+  renewBefore: 360h
+  commonName: prometheus-adapter
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+  usages: [client auth]
+  issuerRef:
+    kind: ClusterIssuer
+    name: platform-ca
+    group: cert-manager.io

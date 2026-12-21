@@ -1,0 +1,12 @@
+# The certificates in this folder live in these namespaces, so the namespaces exist before the charts
+# that use them; the Helm installs (--create-namespace) then reuse them. No pod-security label here:
+# the monitoring chart's node exporter needs host access, which the restricted level forbids.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: keda

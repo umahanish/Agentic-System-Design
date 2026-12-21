@@ -123,7 +123,7 @@ def addon_pins() -> None:
     charts = yaml.safe_load((HERE / "k8s" / "platform" / "addons.yaml").read_text(encoding="utf-8"))["charts"]
     page = (HERE / "blueprint" / "06-platform-add-ons.md").read_text(encoding="utf-8")
     code, out, _ = run(["tools/addons.py"])
-    unlisted = sorted({str(c["version"]) for c in charts} - set(re.findall(r"\| (v?\d+\.\d+\.\d+) \|", page)))
+    unlisted = sorted({str(c["version"]) for c in charts if c.get("version")} - set(re.findall(r"\| (v?\d+\.\d+\.\d+) \|", page)))
     outcome(code == 0 and not unlisted, "Add-on charts pinned, and step 06 lists the same versions",
             f"run `python3 tools/addons.py`: {out[-200:]}; versions missing from step 06's table: {unlisted}")
 

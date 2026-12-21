@@ -42,4 +42,5 @@ you rely on one.
 | Pipelines | Read through | Run against real accounts (they need your OIDC setup) |
 | `LLM_PROVIDER` in the starter agent | Unit test of the client chosen for each provider | Calls to Bedrock, Foundry or Vertex AI |
 | Prices | None are quoted as fact; lab 1 and the sizing use illustrative numbers you replace | |
+| TLS to Prometheus (cert-manager, KEDA, Grafana, prometheus-adapter) | Certificates schema-checked; the charts rendered in CI with the TLS values | Run on a live cluster |
 | Helm chart versions | Pinned in `k8s/platform/addons.yaml`; CI checks that each version exists in its official repository | Installed together on a live cluster |

@@ -53,6 +53,10 @@ GPU back).
 
 ![GPU autoscaling: warm replicas against queue and cost](../assets/gpu-autoscaling.svg)
 
+Both scalers read Prometheus over HTTPS and check its certificate against the platform CA (step 06):
+KEDA through the `prometheus-tls` ClusterTriggerAuthentication, the HPA through prometheus-adapter. If
+scaling stops, look for certificate errors in their logs before anything else.
+
 ## Protect the system from its own success
 
 - **Rate limits per customer** at the gateway, shared across pods through Redis, and a daily token budget
