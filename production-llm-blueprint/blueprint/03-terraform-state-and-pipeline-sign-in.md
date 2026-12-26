@@ -57,7 +57,7 @@ The apply identity is the most powerful thing in the whole setup: anyone who can
 | Google Cloud | `roles/viewer` | Nine named roles (GKE, network, firewall, KMS, Artifact Registry, Secret Manager, Model Armor, storage, APIs), not Owner; it may run node pools as the node service account only | Grant any project role, create service accounts, delete the project, or change billing |
 
 On Google Cloud the bootstrap also creates each environment's node service account and grants the
-project-level roles (the nodes' logging and monitoring roles, and the agent's Vertex AI and Model Armor
+project-level roles (the nodes' logging and monitoring roles, and the agent's Gemini platform and Model Armor
 roles). A person does that once, so the pipeline never needs the right to change project IAM, which is
 the right that lets an identity make itself Owner. Add an environment to the bootstrap's
 `environments` list before you deploy it.

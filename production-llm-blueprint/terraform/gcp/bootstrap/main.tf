@@ -248,7 +248,7 @@ resource "google_service_account_iam_member" "apply_uses_nodes" {
 }
 
 resource "google_project_iam_member" "agent" {
-  for_each = toset(["roles/aiplatform.user", "roles/modelarmor.user"]) # Claude on Vertex AI; Model Armor
+  for_each = toset(["roles/aiplatform.user", "roles/modelarmor.user"]) # Claude on the Gemini platform; Model Armor
   project  = var.project_id
   role     = each.value
   member   = local.agent_principal

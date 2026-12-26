@@ -66,7 +66,7 @@ def main(argv=None) -> None:
     print("Brightly Bank sizing (change any assumption with a flag; see --help)\n")
     for k, v in rows:
         print(f"  {k.ljust(width)}  {v:>10}")
-    print("\nCompare the token numbers with your Bedrock, Foundry or Vertex AI quota, and ask for more weeks before launch.")
+    print("\nCompare the token numbers with your Bedrock, Foundry or Gemini platform quota, and ask for more weeks before launch.")
 
 
 if __name__ == "__main__":

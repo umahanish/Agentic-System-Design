@@ -110,7 +110,7 @@ CLOUD_MAP = [
     ("Workload identity", "EKS Pod Identity", "Entra Workload ID", "Workload Identity Federation for GKE"),
     ("Pipeline sign-in (OIDC)", "IAM OIDC provider + role", "Managed identity + federated credential", "Workload Identity pool + provider"),
     ("Terraform state", "S3 with lock file", "Blob container (Entra ID auth)", "GCS bucket"),
-    ("Managed Claude", "Amazon Bedrock (bedrock-mantle)", "Microsoft Foundry", "Vertex AI"),
+    ("Managed Claude", "Amazon Bedrock (bedrock-mantle)", "Microsoft Foundry", "Gemini platform"),
     ("Managed guardrail", "Bedrock Guardrails (ApplyGuardrail)", "Content Safety (Prompt Shields)", "Model Armor"),
     ("Container registry", "ECR", "Azure Container Registry", "Artifact Registry"),
     ("Keys and secrets", "KMS, Secrets Manager", "Key Vault", "Cloud KMS, Secret Manager"),
@@ -118,7 +118,7 @@ CLOUD_MAP = [
     ("Network policy", "VPC CNI network policy", "Cilium (Azure CNI overlay)", "Dataplane V2"),
     ("Image admission", "Kyverno (verify images)", "Kyverno; Azure Policy audits", "Binary Authorization; Kyverno"),
     ("Budget alerts", "AWS Budgets", "Cost Management budget", "Cloud Billing budget"),
-    ("ML registry (managed)", "SageMaker Model Registry", "Azure Machine Learning registries", "Vertex AI Model Registry"),
+    ("ML registry (managed)", "SageMaker Model Registry", "Azure Machine Learning registries", "Gemini platform Model registry"),
 ]
 
 
@@ -199,9 +199,11 @@ def break_even_svg():
         body.append(t(left - 10, y + 4, f"${top_cost * frac / 1e6:.1f}M", 12, "normal", "#334155", "end"))
     for i, (name, color, fn) in enumerate(series):
         pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (xy(n, fn(n)) for n in steps))
-        body.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="3" clip-path="url(#reveal)"/>')
-        body.append(f'<rect x="{left + 20}" y="{top + 8 + i * 22}" width="14" height="4" fill="{color}"/>')
-        body.append(t(left + 42, top + 14 + i * 22, name, 12, "normal", "#334155", "start"))
+        body.extend([
+            f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="3" clip-path="url(#reveal)"/>',
+            f'<rect x="{left + 20}" y="{top + 8 + i * 22}" width="14" height="4" fill="{color}"/>',
+            t(left + 42, top + 14 + i * 22, name, 12, "normal", "#334155", "start"),
+        ])
     cross = lab09.break_even_turns(r["in"], r["out"], p["in"], p["out"], own(r["turns"]))
     x_now, _ = xy(r["turns"], 0)
     body.extend([

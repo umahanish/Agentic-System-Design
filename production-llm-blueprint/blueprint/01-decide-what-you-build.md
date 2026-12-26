@@ -14,7 +14,7 @@ and autoscaling on a queue; fine-tuning adds a training pipeline and a registry.
 
 | Option | What you do | Pick it when | Cost and effort |
 |---|---|---|---|
-| **Call a managed model** | Call Claude through Amazon Bedrock, Microsoft Foundry or Vertex AI | Almost always the first choice: best quality per dollar, no GPUs to run | Pay per token; you run the app, not the model |
+| **Call a managed model** | Call Claude through Amazon Bedrock, Microsoft Foundry or Google's Gemini platform | Almost always the first choice: best quality per dollar, no GPUs to run | Pay per token; you run the app, not the model |
 | **Serve an open-weight model** | Run a model you downloaded on your own GPUs with vLLM | Data that must not leave your control or country; a steady, high volume where owning beats renting | GPU nodes by the hour; you run upgrades, scaling and on-call |
 | **Adapt a model** | Better prompts, retrieval (RAG), or a small fine-tuned adapter (LoRA) on an open-weight model | Measurements show a gap that prompts and retrieval cannot close (style, format, a narrow task) | A training pipeline, a dataset you must keep clean, a registry |
 | **Pretrain a model** | Train a foundation model from scratch | Almost never outside AI labs | Thousands of GPUs for months |
@@ -27,7 +27,7 @@ Each step costs more to build and to keep current than the one before it.
 1. Write the facts that decide it, in one line each: which data must stay in which country; how many
    turns a day (step 14 turns customers into turns); the quality bar (the eval suites in step 12).
 2. Check where the managed model runs. Claude is on all three clouds ([Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock),
-   [Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry), Vertex AI),
+   [Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry), the Gemini platform),
    but not in every region: check the region list for the region your data must stay in.
 3. Fill in an ADR with the [template](../../problem-to-production/templates/adr.md): the option you
    chose, two you rejected, and the fact behind each.

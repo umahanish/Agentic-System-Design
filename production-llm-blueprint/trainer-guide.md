@@ -61,7 +61,7 @@ AI service names and status change more often than anything else in this module.
 | Azure apply fails with a resource provider error | AzureRM 5 no longer registers providers | Run the `az provider register` loop in `providers.tf` |
 | GPU pod Pending for ever | No quota, wrong zone for the GPU type, or the taint not tolerated | `kubectl describe pod`; check quota and `gpu_zones` |
 | Pods refused at admission | Kyverno subject does not match the signing workflow | Audit mode, read the policy report, fix the subject |
-| Agent gets 403 from Bedrock, Foundry or Vertex AI | Model access not enabled, or the workload identity binding is on another namespace or service account | Check the console's model access page and the Terraform namespace variables |
+| Agent gets 403 from Bedrock, Foundry or the Gemini platform | Model access not enabled, or the workload identity binding is on another namespace or service account | Check the console's model access page and the Terraform namespace variables |
 | `terraform destroy` hangs on subnets | A load balancer made by Kubernetes still exists | Delete the Services and the gateway first (step 16) |
 
 ## Assessment
