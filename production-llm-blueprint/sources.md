@@ -17,7 +17,7 @@ you rely on one.
 
 - [Claude in Amazon Bedrock (bedrock-mantle)](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock): endpoint `bedrock-mantle.{region}.api.aws`, IAM action `bedrock-mantle:CreateInference`, `anthropic.` model ids, regions including `me-central-1` (global endpoint), default quota 2 million input tokens a minute
 - [Claude in Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry): `AnthropicFoundry`, `ANTHROPIC_FOUNDRY_API_KEY` and `ANTHROPIC_FOUNDRY_RESOURCE`, Entra ID with `azure_ad_token_provider`, deployment names as model ids, Cognitive Services User role
-- Claude on Vertex AI: `AnthropicVertex(project_id, region)`, `global` region recommended, bare model ids (Anthropic SDK documentation)
+- Claude on the Gemini platform (formerly Vertex AI; the SDK class keeps the old name): `AnthropicVertex(project_id, region)`, `global` region recommended, bare model ids (Anthropic SDK documentation)
 
 ## Guardrails
 
@@ -34,12 +34,13 @@ you rely on one.
 
 ## AI services guide
 
+- [Gemini platform: name changes from previous versions](https://docs.cloud.google.com/gemini/platform/name-changes) (last updated 23 December 2026; read 26 December 2026): Vertex AI to Gemini Enterprise Agent Platform to Gemini platform, with the component names; gives no date for the second change
 - [Introducing Gemini Enterprise Agent Platform](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform/) (22 April 2026): "the evolution of Vertex AI"; Agent Runtime, Agent Gateway, Agent Identity, Agent Registry, Memory Bank, Model Garden, Model Armor
-- [Agent Platform overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview): ADK, Model Garden, RAG Engine, Vector Search, Agent Runtime, Sessions, Memory Bank, Agent Registry, Agent Identity, Agent Gateway, agent evaluation
-- [Gemini Enterprise Agent Platform release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes): Agent Gateway for cross-cloud in limited preview (December 2026)
-- [Agent Platform consumption options](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/deploy/consumption-options): Standard, Priority and Flex PayGo, Provisioned Throughput, batch
+- [Gemini platform overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview): "The Gemini platform (or, simply Gemini)"; ADK, Model Garden, RAG Engine, Vector Search, Agent Runtime, Sessions, Memory Bank, Agent Registry, Agent Identity, Agent Gateway, agent evaluation
+- [Gemini platform release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes): Agent Gateway for cross-cloud in limited preview (December 2026)
+- [Gemini platform consumption options](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/deploy/consumption-options): Standard, Priority and Flex PayGo, Provisioned Throughput, batch
 - [GKE Inference Gateway and Quickstart are GA](https://cloud.google.com/blog/products/ai-machine-learning/gke-inference-gateway-and-quickstart-are-ga) (11 September 2025): prefix-aware routing, disaggregated serving with llm-d and vLLM
-- [Vertex AI is now Gemini Enterprise Agent Platform: what changed](https://gcpstudyhub.com/blog/vertex-ai-replaced-by-gemini-enterprise-agent-platform) (third party, May 2026): the console names Search and the agent runtime; the API is still `aiplatform.googleapis.com`
+- [Vertex AI is now Gemini Enterprise Agent Platform: what changed](https://gcpstudyhub.com/blog/vertex-ai-replaced-by-gemini-enterprise-agent-platform) (third party, May 2026, before the second rename): the API is still `aiplatform.googleapis.com`
 - [What is Amazon Bedrock AgentCore?](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html): Runtime, Memory, Gateway, Identity, Code Interpreter, Browser, Observability, Evaluations, Policy, Registry; any framework and model
 - [Amazon Bedrock pricing](https://aws.amazon.com/bedrock/pricing/): on-demand, Priority and Flex tiers, batch (about half of on-demand), Provisioned Throughput (no term, 1 or 6 months), cross-region inference profiles
 - [Amazon S3 Vectors is generally available](https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-vectors-generally-available) (December 2025)
@@ -61,7 +62,7 @@ you rely on one.
 | Terraform (6 roots) | Parsed offline; `fmt`, `init -backend=false` and `validate` in CI on every pull request | `plan` or `apply` in a real account |
 | Kubernetes overlays | Rendered with kustomize; blueprint rules; kubeconform with CRD schemas in CI | Applied to a real cluster; Istio ambient with the NetworkPolicies on a live cluster |
 | Pipelines | Read through | Run against real accounts (they need your OIDC setup) |
-| `LLM_PROVIDER` in the starter agent | Unit test of the client chosen for each provider | Calls to Bedrock, Foundry or Vertex AI |
+| `LLM_PROVIDER` in the starter agent | Unit test of the client chosen for each provider | Calls to Bedrock, Foundry or the Gemini platform |
 | Prices | None are quoted as fact; labs 1 and 9 and the sizing use illustrative numbers you replace | |
 | AI services guide | Lab 9 and the catalog table, offline | Any AI service called live; preview and GA status beyond the date given |
 | TLS to Prometheus (cert-manager, KEDA, Grafana, prometheus-adapter) | Certificates schema-checked; the charts rendered in CI with the TLS values | Run on a live cluster |

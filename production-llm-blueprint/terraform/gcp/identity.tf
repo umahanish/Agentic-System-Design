@@ -1,7 +1,7 @@
 # Steps 07 and 08: each Kubernetes service account is its own IAM principal (Workload Identity
 # Federation for GKE). No Google service account keys, no annotations, no node identity in pods.
 
-# The agent's project roles (call Claude on Vertex AI, screen text with Model Armor) are granted by the
+# The agent's project roles (call Claude on the Gemini platform, screen text with Model Armor) are granted by the
 # bootstrap (step 03), so the pipeline never needs to change project IAM. The rest are per resource:
 
 resource "google_storage_bucket_iam_member" "vllm_models" {

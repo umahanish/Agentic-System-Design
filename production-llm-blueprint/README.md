@@ -35,7 +35,7 @@ underneath them, the pipelines around them, and the tests in front of them.
 
 Almost no team pretrains a large language model: it takes thousands of GPUs for months. What teams
 build for production is everything around a model: they **call a managed model** (Claude through Amazon
-Bedrock, Microsoft Foundry or Vertex AI), **serve an open-weight model** on their own GPUs where data must
+Bedrock, Microsoft Foundry or Google's Gemini platform, formerly Vertex AI), **serve an open-weight model** on their own GPUs where data must
 stay in their control, and **adapt** a model (prompts, retrieval, a small fine-tuned adapter) when
 measurements show it helps. [Step 01](blueprint/01-decide-what-you-build.md) walks through that choice.
 Brightly Bank uses both: Claude for most turns, and a self-hosted model for the 5% of turns that carry

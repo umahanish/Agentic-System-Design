@@ -24,7 +24,8 @@ evaluation, training, documents, speech and tracing.
 > [!IMPORTANT]
 > Everything here was checked on **21 December 2026** against each vendor's own pages ([sources](#sources)).
 > AI services are renamed, moved from preview to general availability, and retired faster than any other
-> part of the cloud. Google renamed Vertex AI to **Gemini Enterprise Agent Platform** in April 2026, and
+> part of the cloud. Google renamed Vertex AI to Gemini Enterprise Agent Platform in April 2026, and then to
+> the **Gemini platform** later that year (its name-changes page was last updated 23 December 2026), and
 > Microsoft renamed Azure AI Foundry to **Microsoft Foundry** and Azure AI services to **Foundry Tools** in
 > November 2025. Check the name, the status (preview or GA) and the region again before you decide.
 
@@ -34,7 +35,7 @@ The same words mean opposite things in different meetings, and a design review c
 
 | When someone says | They usually mean | In this guide it is called |
 |---|---|---|
-| "Use the **cloud-native** AI services" | The cloud's own services: Bedrock, Microsoft Foundry, Agent Platform | **Managed** |
+| "Use the **cloud-native** AI services" | The cloud's own services: Bedrock, Microsoft Foundry, the Gemini platform | **Managed** |
 | "Build it **cloud-native**" (the CNCF sense) | Containers, Kubernetes and open-source parts that run on any cloud: vLLM, KServe, Qdrant, OpenTelemetry | **Cloud-native** |
 | "A **managed service**" from a third party | Anthropic's own API, Databricks, a hosted vector database | **Managed** too, with a second vendor, contract and data path |
 
@@ -50,8 +51,8 @@ Most enterprises use several tiers at once. The choice is made **per component**
 |---|---|---|---|---|---|---|
 | **1. SaaS assistant** | Settings, data connections | Everything else | Amazon Quick Suite | Microsoft 365 Copilot, Copilot Studio | Gemini Enterprise | Staff need an assistant over company data, and nothing is customer-facing |
 | **2. Prebuilt AI APIs** | The calls and the data you send | The models and the scaling | Textract, Transcribe, Translate | Foundry Tools: Document Intelligence, Speech, Translator | Document AI, Speech-to-Text, Translation | A common task (read a form, transcribe a call) that a ready model does well |
-| **3. Models and agents as a service** | Prompts, tools, agent code, evals | GPUs, model serving, and optionally the agent runtime, memory and gateway | Amazon Bedrock, Bedrock AgentCore | Foundry Models, Foundry Agent Service | Model Garden, Agent Runtime | The default for generative AI. The only way to use Claude, whose weights are not released |
-| **4. Managed ML platform** | Your weights, training code, data | Training jobs, endpoints, registries | SageMaker AI | Azure Machine Learning | Agent Platform custom training and endpoints | You must run weights you trained or chose, without a team that runs GPUs |
+| **3. Models and agents as a service** | Prompts, tools, agent code, evals | GPUs, model serving, and optionally the agent runtime, memory and gateway | Amazon Bedrock, Bedrock AgentCore | Foundry Models, Foundry Agent Service | Model garden, Agent runtime | The default for generative AI. The only way to use Claude, whose weights are not released |
+| **4. Managed ML platform** | Your weights, training code, data | Training jobs, endpoints, registries | SageMaker AI | Azure Machine Learning | Gemini platform managed training and online inference | You must run weights you trained or chose, without a team that runs GPUs |
 | **5. Cloud-native** | vLLM, KServe, Qdrant, Argo, OpenTelemetry, upgrades, on-call | The Kubernetes control plane and the VMs | EKS | AKS | GKE | Residency, portability, steady high volume, or control the managed service does not give |
 | **6. Your own VMs or data centre** | Everything, down to drivers | Power and building (or nothing) | EC2 GPU instances | GPU VMs | GPU VMs | Rules forbid the tiers above, or use is very high and steady all year |
 
@@ -195,7 +196,7 @@ demo prints the first six rows from `choose`; the rest follow the same rules.
 
 | Component | Tier | AWS | Azure | Google Cloud | Reason | Revisit when |
 |---|---|---|---|---|---|---|
-| **Answers for redacted turns (95%)** | Managed model | Claude in Bedrock | Claude in Microsoft Foundry | Claude in Agent Platform | Default: the only option that passes the golden suite | A cheaper option passes the same suites |
+| **Answers for redacted turns (95%)** | Managed model | Claude in Bedrock | Claude in Microsoft Foundry | Claude in the Gemini platform | Default: the only option that passes the golden suite | A cheaper option passes the same suites |
 | **Answers for card-data turns (5%)** | Cloud-native | Not in Qatar: the bank's data centre | vLLM on AKS, Qatar Central | vLLM on GKE, Doha | Residency: card data stays in Qatar | A provider processes Claude in-country |
 | **Card-dispute adapter (LoRA)** | Cloud-native | vLLM serves it | vLLM serves it | vLLM serves it | Own weights, and the GPU team already exists | |
 | **Prompt guardrail** | Managed | Bedrock Guardrails | Prompt Shields | Model Armor | Default, on redacted text; card-data turns are screened in-country by the cluster's own checks | The managed guardrail is offered in-country |
@@ -261,7 +262,7 @@ allowed. That keeps the exit plan real without running everything itself.
 |---|---|
 | [AWS](aws.md) | Each AWS AI service: what it does, when to use it, when to go cloud-native instead |
 | [Azure](azure.md) | The same for Microsoft Foundry, Foundry Tools, Azure AI Search, Azure ML and AKS |
-| [Google Cloud](gcp.md) | The same for Gemini Enterprise Agent Platform (formerly Vertex AI), GKE and the AI APIs |
+| [Google Cloud](gcp.md) | The same for the Gemini platform (formerly Vertex AI), GKE and the AI APIs |
 | [Catalog](catalog.md) | One table: 17 capabilities, three clouds, and the cloud-native option |
 | [Lab 9](../labs/README.md#lab-9-managed-or-cloud-native) | Price a component both ways, find the break-even, and code the decision rules |
 | [Quiz](../quiz.md) | Questions 31 to 36 test this guide |
