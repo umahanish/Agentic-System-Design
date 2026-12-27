@@ -13,12 +13,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+def safe_path(value: str) -> Path:
+    """A file inside the model folder or the current folder; anything else is refused."""
+    path = os.path.realpath(value)
+    for base in (os.path.realpath(HERE), os.path.realpath(os.getcwd())):
+        if os.path.commonpath([base, path]) == base:
+            return Path(path)
+    raise SystemExit(f"{value}: use a file inside {HERE} or the current folder")
 
 
 def load_cases(path: Path) -> list[dict]:
@@ -30,7 +40,7 @@ def ask_model(url: str, model: str, prompt: str, timeout: float = 180) -> str:
             "temperature": 0}
     req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - URL from the command line
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
         return json.loads(resp.read())["choices"][0]["message"]["content"] or ""
 
 
@@ -71,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", help="write the full results to this JSON file")
     args = parser.parse_args(argv)
 
-    cases = load_cases(Path(args.golden))
+    cases = load_cases(safe_path(args.golden))
     if args.target == "ollama":
         report = evaluate(cases, lambda c: ask_model(args.url, args.model, c["prompt"]))
     else:
@@ -86,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\nScore {report['passed']}/{report['total']} = {report['score']:.0%} (need {args.min_score:.0%}); "
           f"critical failures: {report['critical_failures'] or 'none'}  ->  {report['verdict']}")
     if args.report:
-        Path(args.report).write_text(json.dumps(report, indent=2), encoding="utf-8")
+        safe_path(args.report).write_text(json.dumps(report, indent=2), encoding="utf-8")
     return 0 if ok else 1
 
 

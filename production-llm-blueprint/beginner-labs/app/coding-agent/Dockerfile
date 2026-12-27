@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 # Install the packages first: Docker reuses this layer until requirements.txt changes.
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install --only-binary :all: -r requirements.txt
 
 COPY agent.py memory.py instructions.md ./
 COPY skills/ skills/

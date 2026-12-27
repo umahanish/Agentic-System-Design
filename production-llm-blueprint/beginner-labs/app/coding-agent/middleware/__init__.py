@@ -12,16 +12,18 @@ from __future__ import annotations
 
 
 class Middleware:
-    def before_turn(self, session_id: str, text: str) -> str:
+    """The do-nothing default for each hook. Subclasses override only the hooks they need."""
+
+    def before_turn(self, _session_id: str, text: str) -> str:
         return text
 
-    def before_tool(self, name: str, arguments: dict) -> None:
+    def before_tool(self, _name: str, _arguments: dict) -> None:
         return None
 
-    def after_tool(self, name: str, result: str) -> str:
+    def after_tool(self, _name: str, result: str) -> str:
         return result
 
-    def after_turn(self, session_id: str, answer: str) -> str:
+    def after_turn(self, _session_id: str, answer: str) -> str:
         return answer
 
 

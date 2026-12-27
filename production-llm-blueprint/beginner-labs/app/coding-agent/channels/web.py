@@ -25,6 +25,12 @@ AGENT = None
 TURN_LOCK = threading.Lock()  # one turn at a time: a laptop model answers one question at a time anyway
 
 
+def html_safe_json(body: dict) -> str:
+    """JSON with <, > and & written as \\u escapes: still the same JSON, but never readable as HTML."""
+    text = json.dumps(body)
+    return text.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+
+
 def get_agent() -> Agent:
     global AGENT
     if AGENT is None:
@@ -36,7 +42,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "coding-agent"
 
     def _send(self, status: int, body: dict) -> None:
-        data = json.dumps(body).encode("utf-8")
+        data = html_safe_json(body).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
@@ -44,7 +50,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def do_GET(self) -> None:  # noqa: N802 - the name http.server expects
+    def do_GET(self) -> None:  # noqa: N802
         url = urllib.parse.urlparse(self.path)
         if url.path == "/health":
             self._send(200, {"status": "ok"})
@@ -86,8 +92,9 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(os.getenv("PORT", "8080"))
-    host = os.getenv("HOST", "0.0.0.0")  # noqa: S104 - inside a container it must listen on all interfaces
-    print(f"coding-agent listening on http://{host}:{port}  (model: {get_agent().model.name})", flush=True)
+    # Inside a container the server must listen on all interfaces; Docker and Kubernetes decide who reaches it.
+    host = os.getenv("HOST", "0.0.0.0")  # noqa: S104
+    print(f"coding-agent listening on {host}:{port}  (model: {get_agent().model.name})", flush=True)
     ThreadingHTTPServer((host, port), Handler).serve_forever()
 
 

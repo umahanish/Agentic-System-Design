@@ -38,7 +38,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgres
-          image: coding-agent-db
+          image: coding-agent-db:local
           env:
             - name: POSTGRES_DB
               value: agent

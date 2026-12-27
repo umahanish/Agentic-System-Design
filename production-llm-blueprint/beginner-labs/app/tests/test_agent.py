@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-import _paths  # noqa: F401 - sets sys.path
+import _paths  # noqa: F401
 
 os.environ["MODEL_PROVIDER"] = "fake"
 os.environ.pop("MODEL_URL", None)

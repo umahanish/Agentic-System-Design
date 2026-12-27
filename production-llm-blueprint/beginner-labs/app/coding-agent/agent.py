@@ -43,7 +43,7 @@ HISTORY_TURNS = 10  # earlier messages the model sees from this conversation
 
 
 def _get_json(url: str, timeout: float = 5) -> dict:
-    with urllib.request.urlopen(url, timeout=timeout) as resp:  # noqa: S310 - URL comes from settings
+    with urllib.request.urlopen(url, timeout=timeout) as resp:  # noqa: S310
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -271,7 +271,7 @@ class Agent:
         for name, check in (("database", self.memory.ping), ("model", self.model.ping), ("mcp", self.mcp.ping)):
             try:
                 ok, detail = check()
-            except Exception as err:  # noqa: BLE001 - report any failure as a failed check
+            except Exception as err:  # noqa: BLE001
                 ok, detail = False, f"{type(err).__name__}: {err}"
             results[name] = {"ok": ok, "detail": detail}
         return results

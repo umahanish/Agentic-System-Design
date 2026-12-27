@@ -1,6 +1,11 @@
 // The page calls the agent through /api/..., which nginx passes to the agent container.
-const session = localStorage.getItem("session") || "web-" + Math.random().toString(36).slice(2, 10);
-localStorage.setItem("session", session);
+// The conversation id is kept in the browser. Accept only the shape this page makes itself.
+const SESSION_PATTERN = /^web-[a-z0-9]{4,16}$/;
+let session = localStorage.getItem("session");
+if (!SESSION_PATTERN.test(session || "")) {
+  session = "web-" + crypto.getRandomValues(new Uint32Array(2)).join("").slice(0, 12);
+  localStorage.setItem("session", session);
+}
 
 function add(who, text) {
   const p = document.createElement("p");
@@ -33,8 +38,13 @@ async function checkStatus() {
 }
 
 async function loadHistory() {
-  const res = await fetch("/api/history?session_id=" + encodeURIComponent(session));
-  if (res.ok) for (const m of (await res.json()).messages) add(m.role === "user" ? "you" : "agent", m.content);
+  const query = new URLSearchParams({ session_id: session });
+  try {
+    const res = await fetch(`/api/history?${query}`);
+    if (res.ok) for (const m of (await res.json()).messages) add(m.role === "user" ? "you" : "agent", m.content);
+  } catch (err) {
+    add("agent", "(could not load earlier messages) " + err);
+  }
 }
 
 document.getElementById("chat").addEventListener("submit", async (event) => {
@@ -63,6 +73,6 @@ document.getElementById("chat").addEventListener("submit", async (event) => {
   }
 });
 
-document.getElementById("recheck").addEventListener("click", checkStatus);
-checkStatus();
-loadHistory();
+document.getElementById("recheck").addEventListener("click", () => void checkStatus());
+await checkStatus();
+await loadHistory();

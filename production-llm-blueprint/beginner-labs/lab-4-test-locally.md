@@ -103,6 +103,11 @@ PASS  7. agent -> database: 6 messages saved for this conversation
 three checks in green. Ask the agent something, then reload the page: the conversation comes back,
 because it is saved in the database.
 
+![The app at localhost:3000: three green connection checks and a chat](../assets/beginner-labs-ui.png)
+
+(This picture is from the offline option, so the model line says `fake model`; with your model it says
+`coding-helper is loaded at http://model:11434`.)
+
 **6. Prove the database keeps data across restarts:**
 
 ```bash

@@ -55,4 +55,5 @@ async def health(_request):
 
 
 if __name__ == "__main__":
+    # Inside a container the server must listen on all interfaces; Docker and Kubernetes decide who reaches it.
     mcp.run("streamable-http", host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", "8000")))  # noqa: S104

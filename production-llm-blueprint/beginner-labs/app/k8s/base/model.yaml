@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ollama
-          image: coding-helper-model
+          image: coding-helper-model:local
           env:
             - name: HOME
               value: /tmp           # the only writable folder: the root file system is read-only

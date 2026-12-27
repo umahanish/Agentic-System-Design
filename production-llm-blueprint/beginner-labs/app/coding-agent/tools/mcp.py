@@ -51,7 +51,7 @@ class MCPTools:
         if time.monotonic() - self._loaded_at > self.refresh_seconds or not self._specs:
             try:
                 self._specs, self.error = asyncio.run(self._list()), ""
-            except Exception as err:  # noqa: BLE001 - any failure: no MCP tools this turn
+            except Exception as err:  # noqa: BLE001
                 self._specs, self.error = [], f"{type(err).__name__}: {err}"
             self._loaded_at = time.monotonic()
         return self._specs
@@ -62,7 +62,7 @@ class MCPTools:
     def call(self, name: str, arguments: dict) -> str:
         try:
             return asyncio.run(self._call(name, arguments))
-        except Exception as err:  # noqa: BLE001 - give the model the error as text
+        except Exception as err:  # noqa: BLE001
             return f"ERROR calling {name}: {type(err).__name__}: {err}"
 
     def ping(self) -> tuple[bool, str]:

@@ -10,28 +10,39 @@ from agent import Agent
 from middleware.limits import LimitReached
 
 
+def show_dependencies(agent: Agent) -> None:
+    for name, dep in agent.check_dependencies().items():
+        print(f"  {'OK  ' if dep['ok'] else 'FAIL'} {name}: {dep['detail']}")
+
+
+def describe(result: dict) -> str:
+    """The reply, plus which skills and tools the turn used."""
+    extras = []
+    if result["skills"]:
+        extras.append("skills: " + ", ".join(result["skills"]))
+    if result["tools"]:
+        extras.append("tools: " + ", ".join(result["tools"]))
+    return f"agent> {result['reply']}" + (f"\n       [{', '.join(extras)}]" if extras else "")
+
+
+def read_line() -> str | None:
+    try:
+        return input("\nyou> ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return None
+
+
 def main() -> None:
     agent = Agent()
     print(f"Coding agent (model: {agent.model.name}). Type /quit to stop.")
-    for name, dep in agent.check_dependencies().items():
-        print(f"  {'OK  ' if dep['ok'] else 'FAIL'} {name}: {dep['detail']}")
-    while True:
-        try:
-            text = input("\nyou> ").strip()
-        except (EOFError, KeyboardInterrupt):
-            break
-        if text in ("/quit", "/exit"):
-            break
+    show_dependencies(agent)
+    while (text := read_line()) not in (None, "/quit", "/exit"):
         if not text:
             continue
         try:
-            result = agent.run("terminal", text)
+            print(describe(agent.run("terminal", text)))
         except (LimitReached, OSError) as err:
             print(f"agent> (error) {err}")
-            continue
-        extra = ", ".join(filter(None, [("skills: " + ", ".join(result["skills"])) if result["skills"] else "",
-                                        ("tools: " + ", ".join(result["tools"])) if result["tools"] else ""]))
-        print(f"agent> {result['reply']}" + (f"\n       [{extra}]" if extra else ""))
 
 
 if __name__ == "__main__":

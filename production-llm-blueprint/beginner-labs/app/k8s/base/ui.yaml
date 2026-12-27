@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ui
-          image: coding-agent-ui
+          image: coding-agent-ui:local
           ports:
             - containerPort: 8080
           readinessProbe:

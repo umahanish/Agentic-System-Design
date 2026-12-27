@@ -27,7 +27,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: summary
-              image: coding-agent
+              image: coding-agent:local
               command: ["python", "-m", "schedules.daily_summary"]
               env:
                 - name: DB_PASSWORD

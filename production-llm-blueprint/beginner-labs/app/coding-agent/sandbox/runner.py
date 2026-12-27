@@ -43,7 +43,8 @@ def run_python(code: str, timeout: float | None = None) -> dict:
         env = {"PATH": os.environ.get("PATH", ""), "HOME": str(folder), "PYTHONIOENCODING": "utf-8",
                "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}  # Windows needs SYSTEMROOT to start Python
         try:
-            proc = subprocess.run(  # noqa: S603 - fixed command, the code is a file in a temp folder
+            # A fixed command: this Python, ignoring the environment, running main.py in the temp folder.
+            proc = subprocess.run(  # noqa: S603
                 [sys.executable, "-I", "main.py"], cwd=folder, env=env, capture_output=True, text=True,
                 timeout=timeout, preexec_fn=_limits if os.name == "posix" else None, check=False)
         except subprocess.TimeoutExpired:

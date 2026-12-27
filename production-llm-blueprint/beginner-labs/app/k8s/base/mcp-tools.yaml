@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp-tools
-          image: coding-agent-mcp
+          image: coding-agent-mcp:local
           ports:
             - containerPort: 8000
           readinessProbe:
