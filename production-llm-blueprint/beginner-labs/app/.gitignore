@@ -1,0 +1,6 @@
+.venv/
+.env
+*.db
+coding-agent/sandbox/workspace/run-*
+eval-report.json
+model-card.json

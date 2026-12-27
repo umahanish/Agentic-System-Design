@@ -1,0 +1,93 @@
+# Lab 5, part B: test the app and publish its four images. It does not run from here.
+# To turn it on in your fork:
+#   mkdir -p .github/workflows && cp production-llm-blueprint/beginner-labs/pipelines/app-images.yml .github/workflows/
+#
+#   1. unit tests                 the agent, memory, sandbox, middleware, eval script and files
+#   2. build and connect          docker compose builds every image, starts them, and smoke_test.py
+#                                 checks every connection (UI -> agent -> database, model, MCP server)
+#   3. publish (main only)        ghcr.io/<you>/coding-agent, coding-agent-ui, coding-agent-mcp, coding-agent-db
+# Step 2 uses compose.offline.yaml: the model pipeline (model-mlops.yml) tests the real model,
+# so this one does not download it again.
+name: app-images
+on:
+  pull_request:
+    paths:
+      - "production-llm-blueprint/beginner-labs/app/**"
+      - "!production-llm-blueprint/beginner-labs/app/model/**"
+  push:
+    branches: [main]
+    paths:
+      - "production-llm-blueprint/beginner-labs/app/**"
+      - "!production-llm-blueprint/beginner-labs/app/model/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: app-images-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: production-llm-blueprint/beginner-labs/app
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyyaml==6.0.4
+      - run: python -m unittest discover -s tests -v
+
+  build-and-connect:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make a throwaway database password for this run
+        run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+      - name: Build and start every container, and wait until all are healthy
+        run: docker compose -f compose.yaml -f compose.offline.yaml up --build -d --wait --wait-timeout 300
+      - name: Check every connection
+        run: python3 smoke_test.py --wait 120
+      - name: Show the logs if anything failed
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.offline.yaml logs
+      - name: Stop everything
+        if: always()
+        run: docker compose -f compose.yaml -f compose.offline.yaml down -v
+
+  publish:
+    needs: build-and-connect
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - {image: coding-agent, folder: coding-agent}
+          - {image: coding-agent-ui, folder: ui}
+          - {image: coding-agent-mcp, folder: mcp-server}
+          - {image: coding-agent-db, folder: db}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image name in lower case
+        id: meta
+        run: echo "image=ghcr.io/$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')/${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: production-llm-blueprint/beginner-labs/app/${{ matrix.folder }}
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:main
+            ${{ steps.meta.outputs.image }}:sha-${{ github.sha }}

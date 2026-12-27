@@ -31,6 +31,12 @@ underneath them, the pipelines around them, and the tests in front of them.
 > scales GPUs to zero), apply in one cloud only, and run the [teardown](blueprint/16-go-live-and-teardown.md#teardown)
 > at the end of each session. Never use a company production account for the course.
 
+> [!TIP]
+> **New to Docker, Kubernetes or pipelines?** Do the **[beginner labs](beginner-labs/README.md)** first:
+> seven step-by-step labs, for Windows and Mac/Linux, that build a small working version of this
+> blueprint: a model on your laptop, a coding agent, Docker images, a local connection test, MLOps and CI
+> pipelines, an infrastructure pipeline for a Kubernetes cluster, and a deploy to your cloud. Labs 1 to 5 are free.
+
 ## What "build the LLM" means here
 
 Almost no team pretrains a large language model: it takes thousands of GPUs for months. What teams
@@ -81,6 +87,7 @@ Also: [the same building blocks on each cloud](cloud-map.md) · [AI services: ma
 | [`mlops/`](mlops/) | Dataset checks, a file-based model registry with lineage and promotion | Yes, offline |
 | [`ai-services/`](ai-services/README.md) | Which AI services each cloud offers, and when to use them or cloud-native parts instead, with a page per cloud and a catalog | Lab 9 and the catalog table are checked offline; names checked against vendor pages on the date given |
 | [`labs/`](labs/README.md) | Nine labs with exercises, reference solutions, `check.py` and tests | Yes |
+| [`beginner-labs/`](beginner-labs/README.md) | Seven step-by-step labs from a local model to a cloud deploy, with the agent, Dockerfiles, Compose, Kubernetes files, pipelines and a smoke test | Unit tests and file checks offline; images, Compose and the smoke test were run with Docker; pipelines and cloud steps run in your fork |
 | [`tools/`](tools/) | Plan gate, manifest checks, image pinning, the 1M-user sizing, picture generator | Yes |
 
 The starter agent gained one setting for this module: `LLM_PROVIDER` (`anthropic`, `bedrock`, `vertex`

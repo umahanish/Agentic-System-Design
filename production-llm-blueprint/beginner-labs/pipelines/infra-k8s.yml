@@ -1,0 +1,172 @@
+# Lab 6: the infrastructure pipeline that builds (and removes) your Kubernetes cluster. It does not run from here.
+# To turn it on in your fork:
+#   mkdir -p .github/workflows && cp production-llm-blueprint/beginner-labs/pipelines/infra-k8s.yml .github/workflows/
+#
+# It runs the blueprint's own Terraform (production-llm-blueprint/terraform/<cloud>) with the values in
+# your repository variables, and signs in to the cloud with OIDC: GitHub holds no cloud keys.
+#
+#   Pull request that changes the Terraform   ->  plan only (read-only identity), shown in the job summary
+#   Actions tab > infra-k8s > Run workflow     ->  apply or destroy, after you approve the "production"
+#                                                 environment (the identity that may change the cloud)
+#
+# Set up first (lab 6, steps 1 to 4): the bootstrap, the "production" environment with you as reviewer,
+# and these repository variables: CLOUD (gcp, aws or azure), TF_BACKEND_<cloud>, TF_VARS_<cloud>,
+# and the sign-in variables of your cloud from the bootstrap output.
+name: infra-k8s
+on:
+  pull_request:
+    paths: ["production-llm-blueprint/terraform/**"]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "apply = build or update the cluster; destroy = remove it (do this after every class day)"
+        type: choice
+        options: [apply, destroy]
+        default: apply
+permissions:
+  contents: read
+concurrency:
+  group: infra-k8s
+  cancel-in-progress: false     # never stop Terraform half way through
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  CLOUD: ${{ vars.CLOUD || 'gcp' }}
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write           # lets the job ask GitHub for an OIDC token
+    defaults:
+      run:
+        working-directory: production-llm-blueprint/terraform/${{ vars.CLOUD || 'gcp' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Sign in to AWS (read-only plan role)
+        if: env.CLOUD == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Sign in to Azure (read-only plan identity)
+        if: env.CLOUD == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign in to Google Cloud (read-only plan service account)
+        if: env.CLOUD == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_PLAN_SA }}
+      - name: Write backend.hcl and terraform.tfvars from repository variables (no secrets in them)
+        env:
+          BACKEND_HCL: ${{ vars[format('TF_BACKEND_{0}', vars.CLOUD || 'gcp')] }}
+          TFVARS: ${{ vars[format('TF_VARS_{0}', vars.CLOUD || 'gcp')] }}
+        run: |
+          test -n "$BACKEND_HCL" || { echo "::error::Set the repository variable TF_BACKEND_${CLOUD} (lab 6, step 4)"; exit 1; }
+          test -n "$TFVARS" || { echo "::error::Set the repository variable TF_VARS_${CLOUD} (lab 6, step 4)"; exit 1; }
+          printf '%s\n' "$BACKEND_HCL" > backend.hcl
+          printf '%s\n' "$TFVARS" > terraform.tfvars
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend-config=backend.hcl
+      - run: terraform validate
+      - run: terraform plan -lock-timeout=5m -out=tfplan
+      - name: "Plan gate (blueprint lab 2): no public data, no unencrypted storage, no surprise deletes"
+        run: |
+          terraform show -json tfplan > plan.json
+          python3 ../../tools/plan_gate.py plan.json --environment dev
+      - name: Show the plan in the job summary
+        run: |
+          {
+            echo '## Terraform plan'
+            echo '```'
+            terraform show -no-color tfplan | head -c 60000
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  change:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production     # waits for your approval; the apply identity trusts only this environment
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: production-llm-blueprint/terraform/${{ vars.CLOUD || 'gcp' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Sign in to AWS (apply role)
+        if: env.CLOUD == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Sign in to Azure (apply identity)
+        if: env.CLOUD == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_APPLY_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign in to Google Cloud (apply service account)
+        if: env.CLOUD == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_APPLY_SA }}
+      - name: Write backend.hcl and terraform.tfvars
+        env:
+          BACKEND_HCL: ${{ vars[format('TF_BACKEND_{0}', vars.CLOUD || 'gcp')] }}
+          TFVARS: ${{ vars[format('TF_VARS_{0}', vars.CLOUD || 'gcp')] }}
+        run: |
+          test -n "$BACKEND_HCL" || { echo "::error::Set the repository variable TF_BACKEND_${CLOUD} (lab 6, step 4)"; exit 1; }
+          test -n "$TFVARS" || { echo "::error::Set the repository variable TF_VARS_${CLOUD} (lab 6, step 4)"; exit 1; }
+          printf '%s\n' "$BACKEND_HCL" > backend.hcl
+          printf '%s\n' "$TFVARS" > terraform.tfvars
+      - run: terraform init -backend-config=backend.hcl
+      - name: Plan the ${{ inputs.action }}
+        env:
+          ACTION: ${{ inputs.action }}
+        run: |
+          if [ "$ACTION" = "destroy" ]; then
+            terraform plan -destroy -lock-timeout=5m -out=tfplan
+          else
+            terraform plan -lock-timeout=5m -out=tfplan
+            terraform show -json tfplan > plan.json
+            python3 ../../tools/plan_gate.py plan.json --environment dev
+          fi
+          {
+            echo "## Terraform ${ACTION} plan"
+            terraform show -no-color tfplan | grep -E '^Plan:|will be (created|destroyed|updated)' | head -200 || true
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Apply the plan
+        run: terraform apply -lock-timeout=5m tfplan
+      - name: Show how to connect kubectl
+        if: inputs.action == 'apply'
+        run: |
+          {
+            echo "## Cluster ready"
+            echo "Cluster: \`$(terraform output -raw cluster_name)\`"
+            echo ""
+            echo "Connect kubectl from your laptop (lab 7, step B2):"
+            echo '```'
+            terraform output -raw kubeconfig_command
+            echo ""
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

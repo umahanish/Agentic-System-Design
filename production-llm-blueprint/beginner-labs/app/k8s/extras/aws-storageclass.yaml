@@ -1,0 +1,16 @@
+# AWS only (lab 7, step B4). EKS Auto Mode has no default StorageClass, so the database's disk
+# request would wait forever. Apply this once per cluster:  kubectl apply -f k8s/extras/aws-storageclass.yaml
+# GKE and AKS already have a default StorageClass; skip this file there.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: auto-ebs-sc
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: ebs.csi.eks.amazonaws.com
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+parameters:
+  type: gp3
+  encrypted: "true"

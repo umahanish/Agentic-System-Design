@@ -1,0 +1,28 @@
+# Lab 7, part A, for a small laptop: like the kind overlay, but with no model download.
+# The model pod is plain Ollama with no model, and the agent uses its fake model (like compose.offline.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: coding-helper-model
+    newName: ollama/ollama
+    newTag: "0.13.5"
+patches:
+  - target:
+      kind: Deployment
+      name: agent
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: fake
+  - target:
+      kind: Deployment
+      name: model
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests
+        value: {cpu: 100m, memory: 128Mi}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: OLLAMA_MODELS, value: /tmp/models}   # plain Ollama: keep its (empty) model folder in /tmp

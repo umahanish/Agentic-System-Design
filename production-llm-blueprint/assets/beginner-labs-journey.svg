@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-label="From your laptop to the cloud in seven labs">
+<title>From your laptop to the cloud in seven labs</title>
+<desc>Labs 0 to 4 run free on your laptop, lab 5 runs free on GitHub, labs 6 and 7 use a cloud account and cost money while the cluster exists.</desc>
+<rect x="0" y="0" width="900" height="440" rx="16" fill="#ffffff" stroke="#e2e8f0"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<text x="450.0" y="40" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a" text-anchor="middle">From your laptop to the cloud in seven labs</text>
+<text x="450.0" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#475569" text-anchor="middle">Everything free and local first; the cloud last, and removed the same day</text>
+<line x1="230" y1="148.0" x2="260" y2="148.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="450" y1="148.0" x2="480" y2="148.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="670" y1="148.0" x2="700" y2="148.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="795.0" y1="196" x2="795.0" y2="270" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="700" y1="318.0" x2="670" y2="318.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="480" y1="318.0" x2="450" y2="318.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="260" y1="318.0" x2="230" y2="318.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="40" y="100" width="190" height="96" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+<text x="54" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#334155">Lab 0</text>
+<text x="54" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">Set up your laptop</text>
+<text x="54" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Docker, Git, Python, Ollama</text>
+<rect x="260" y="100" width="190" height="96" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+<text x="274" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#334155">Lab 1</text>
+<text x="274" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">Local model</text>
+<text x="274" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Run a model, then build your own</text>
+<rect x="480" y="100" width="190" height="96" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+<text x="494" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#334155">Lab 2</text>
+<text x="494" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">Build the agent</text>
+<text x="494" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">coding-agent/ folder layout</text>
+<rect x="700" y="100" width="190" height="96" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+<text x="714" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#334155">Lab 3</text>
+<text x="714" y="150" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">Docker images</text>
+<text x="714" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">UI, agent, DB, model, MCP tools</text>
+<rect x="700" y="270" width="190" height="96" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+<text x="714" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#334155">Lab 4</text>
+<text x="714" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">Test locally</text>
+<text x="714" y="344" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Compose + smoke test</text>
+<rect x="480" y="270" width="190" height="96" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+<text x="494" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#334155">Lab 5</text>
+<text x="494" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">Pipelines</text>
+<text x="494" y="344" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">MLOps + CI for the app</text>
+<rect x="260" y="270" width="190" height="96" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+<text x="274" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#334155">Lab 6</text>
+<text x="274" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">Infra pipeline</text>
+<text x="274" y="344" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">Terraform builds a K8s cluster</text>
+<rect x="40" y="270" width="190" height="96" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+<text x="54" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#334155">Lab 7</text>
+<text x="54" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">Deploy</text>
+<text x="54" y="344" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569">kind, then GKE, EKS or AKS</text>
+<rect x="40" y="396" width="16" height="16" rx="3" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+<text x="64" y="409" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#334155">Your laptop: free</text>
+<rect x="290" y="396" width="16" height="16" rx="3" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+<text x="314" y="409" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#334155">GitHub: free on public repos</text>
+<rect x="540" y="396" width="16" height="16" rx="3" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+<text x="564" y="409" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#334155">Your cloud: costs money while the cluster exists</text>
+</svg>

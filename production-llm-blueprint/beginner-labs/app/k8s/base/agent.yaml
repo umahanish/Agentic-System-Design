@@ -1,0 +1,89 @@
+# The agent: the same settings as in compose.yaml. DATABASE_URL is built from the Secret at start-up:
+# Kubernetes replaces $(DB_PASSWORD) with the value of the DB_PASSWORD variable defined above it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent
+spec:
+  selector:
+    app: agent
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent
+  template:
+    metadata:
+      labels:
+        app: agent
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: coding-agent
+          env:
+            - name: MODEL_PROVIDER
+              value: ollama
+            - name: MODEL_URL
+              value: http://model:11434
+            - name: MODEL_NAME
+              value: coding-helper
+            - name: MCP_URL
+              value: http://mcp-tools:8000/mcp
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: password
+            - name: DATABASE_URL
+              value: postgresql://agent:$(DB_PASSWORD)@db:5432/agent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: sandbox
+              mountPath: /app/sandbox/workspace
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: sandbox
+          emptyDir:
+            sizeLimit: 100Mi
+        - name: tmp
+          emptyDir: {}

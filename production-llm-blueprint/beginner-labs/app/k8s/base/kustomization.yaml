@@ -1,0 +1,29 @@
+# Lab 7: the same five containers as compose.yaml, as Kubernetes objects.
+# Preview what will be applied:   kubectl kustomize k8s/overlays/kind
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: coding-agent
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: coding-agent
+resources:
+  - namespace.yaml
+  - db.yaml
+  - model.yaml
+  - mcp-tools.yaml
+  - agent.yaml
+  - ui.yaml
+  - daily-summary-cronjob.yaml
+  - network-policies.yaml
+# The names match the images that Docker Compose builds (lab 3). The overlays change where they come from.
+images:
+  - name: coding-agent-db
+    newTag: local
+  - name: coding-helper-model
+    newTag: local
+  - name: coding-agent-mcp
+    newTag: local
+  - name: coding-agent
+    newTag: local
+  - name: coding-agent-ui
+    newTag: local
