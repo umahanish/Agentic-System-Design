@@ -1,0 +1,13 @@
+# Lab 1: your own model, built from an open-weight base model.
+# Build it:   ollama create coding-helper -f Modelfile
+# Change a line, build it again, and test it:  python eval_model.py
+FROM qwen2.5:1.5b
+
+# Lower temperature = steadier answers, which a helper for beginners needs.
+PARAMETER temperature 0.2
+# How many tokens (about 3/4 of a word each) the model can read at once.
+PARAMETER num_ctx 4096
+
+SYSTEM """You are a friendly coding helper for people new to programming.
+Answer in plain words and short sentences. Show small Python examples.
+If you do not know, say so. Never ask for or repeat passwords, keys or card numbers."""

@@ -147,13 +147,24 @@ def terraform_text() -> None:
     outcome(not problems, "Terraform roots pin versions, declare their variables, hold no secrets", "; ".join(problems))
 
 
+def beginner_labs() -> None:
+    """The beginner labs' unit tests: the agent, memory, sandbox, web API, eval gate and file checks."""
+    app = HERE / "beginner-labs" / "app"
+    p = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=app,
+                       capture_output=True, text=True, timeout=300)
+    ran = re.search(r"Ran (\d+) tests?", p.stderr)
+    outcome(p.returncode == 0, f"Beginner labs unit tests ({ran.group(1) if ran else '?'} tests)",
+            "run `python3 -m unittest discover -s tests -v` in beginner-labs/app and read the first failure: "
+            + " | ".join(p.stderr.strip().splitlines()[-3:]))
+
+
 def main() -> int:
     print("Production LLM Blueprint pre-flight\n")
     general.python_version()
     if sys.version_info < (3, 10):
         return 1
     for step in (general.unit_tests, general.lab_demos, labs_and_exercises, pictures, eval_gate, tools,
-                 manifests, addon_pins, terraform_text, general.links, general.mermaid):
+                 manifests, addon_pins, terraform_text, beginner_labs, general.links, general.mermaid):
         step()
     failed = sum(r[0] == "FAIL" for r in general.results)
     total = len(general.results)

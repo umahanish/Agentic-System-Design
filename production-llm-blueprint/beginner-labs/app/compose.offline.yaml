@@ -1,0 +1,16 @@
+# For a slow connection or a small laptop: run every container without downloading the model.
+#   docker compose -f compose.yaml -f compose.offline.yaml up --build -d
+# The model container is plain Ollama with no model in it, and the agent uses its built-in fake model.
+# Every connection is still tested (the agent still checks that it can reach the model server);
+# only the answers are not clever. Switch back any time: docker compose up --build -d
+services:
+  model:
+    build: !reset null
+    image: ollama/ollama:0.13.5
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      retries: 10
+  agent:
+    environment:
+      MODEL_PROVIDER: fake

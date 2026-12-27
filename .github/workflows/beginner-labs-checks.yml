@@ -1,0 +1,33 @@
+# Checks the beginner labs' app on each pull request that touches it: builds the four app images,
+# starts all five containers with Docker Compose (offline: no model download), and runs the same
+# smoke test students run in lab 4. No cloud, no API key, no cost.
+name: beginner-labs-checks
+on:
+  pull_request:
+    paths:
+      - "production-llm-blueprint/beginner-labs/**"
+      - ".github/workflows/beginner-labs-checks.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: production-llm-blueprint/beginner-labs/app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make a throwaway database password for this run
+        run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" > .env
+      - name: Build and start every container, and wait until all are healthy
+        run: docker compose -f compose.yaml -f compose.offline.yaml up --build -d --wait --wait-timeout 300
+      - name: Check every connection (lab 4's smoke test)
+        run: python3 smoke_test.py --wait 120
+      - name: Show the logs if anything failed
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.offline.yaml logs
+      - name: Stop everything
+        if: always()
+        run: docker compose -f compose.yaml -f compose.offline.yaml down -v

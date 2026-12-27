@@ -70,6 +70,14 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Render and validate every overlay
         run: python3 production-llm-blueprint/tools/check_manifests.py --kubeconform --kubernetes-version "$K8S_VERSION"
+      - name: Render and validate the beginner labs' overlays
+        run: |
+          set -o pipefail
+          for overlay in kind kind-offline cloud; do
+            kustomize build "production-llm-blueprint/beginner-labs/app/k8s/overlays/${overlay}" \
+              | kubeconform -strict -summary -kubernetes-version "$K8S_VERSION"
+          done
+          kubeconform -strict -summary -kubernetes-version "$K8S_VERSION" production-llm-blueprint/beginner-labs/app/k8s/extras/
 
   helm-pins:
     runs-on: ubuntu-latest

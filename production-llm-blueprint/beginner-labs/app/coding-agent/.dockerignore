@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.db
+sandbox/workspace/*
+!sandbox/workspace/.gitkeep
+.env

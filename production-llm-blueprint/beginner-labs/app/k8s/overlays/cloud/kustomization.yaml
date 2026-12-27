@@ -1,0 +1,24 @@
+# Lab 7, part B: the same app on your cloud cluster (GKE, EKS or AKS), with the images your
+# pipelines pushed to GitHub's container registry in lab 5.
+# Before you use it, replace your-github-user below with your GitHub user name in lower case
+# (lab 7, step B3 gives a one-line command for this).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: coding-agent-db
+    newName: ghcr.io/your-github-user/coding-agent-db
+    newTag: main
+  - name: coding-helper-model
+    newName: ghcr.io/your-github-user/coding-helper-model
+    newTag: "1.0.0"
+  - name: coding-agent-mcp
+    newName: ghcr.io/your-github-user/coding-agent-mcp
+    newTag: main
+  - name: coding-agent
+    newName: ghcr.io/your-github-user/coding-agent
+    newTag: main
+  - name: coding-agent-ui
+    newName: ghcr.io/your-github-user/coding-agent-ui
+    newTag: main

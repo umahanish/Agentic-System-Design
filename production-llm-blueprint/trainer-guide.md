@@ -2,6 +2,10 @@
 
 ## Before the course
 
+**Beginners in the group?** Run the [beginner labs](beginner-labs/README.md) first (about three sessions):
+they build a small working version of this blueprint, and students can do them alone. Labs 1 to 5 are
+free; labs 6 and 7 use one cloud account and end with a teardown.
+
 - Run `python3 production-llm-blueprint/run_all_checks.py`. Every line should say PASS or SKIP.
 - Decide with your students' organisation: **which cloud** (one per student or group), **whose account**
   (a sandbox account per student, never production), **the budget** per student, and **who tears down**.

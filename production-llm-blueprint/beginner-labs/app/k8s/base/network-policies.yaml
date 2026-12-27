@@ -1,0 +1,81 @@
+# Zero trust, the simple version: no pod accepts traffic unless a rule below allows it.
+# The same picture as compose.yaml: only the agent may talk to the database, the model and the MCP server.
+# (Your cluster must enforce NetworkPolicy: kind 0.24+, GKE Dataplane V2, EKS with network policy on,
+#  AKS with a network policy engine. Where it is not enforced, these rules are simply ignored.)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ui-from-anywhere-in-cluster
+spec:
+  podSelector:
+    matchLabels:
+      app: ui
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-from-ui
+spec:
+  podSelector:
+    matchLabels:
+      app: agent
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: ui
+      ports:
+        - port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-from-agent-and-jobs
+spec:
+  podSelector:
+    matchLabels:
+      app: db
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: agent
+        - podSelector:
+            matchLabels:
+              app: daily-summary
+      ports:
+        - port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: model-and-tools-from-agent
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: ["model", "mcp-tools"]
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: agent
+      ports:
+        - port: 11434
+        - port: 8000

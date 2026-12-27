@@ -1,0 +1,127 @@
+# Lab 5, part A: the MLOps pipeline for your model. It does not run from here.
+# To turn it on in your fork:
+#   mkdir -p .github/workflows && cp production-llm-blueprint/beginner-labs/pipelines/model-mlops.yml .github/workflows/
+#
+# Every change to app/model/ (Modelfile, golden questions, VERSION) goes through four gates:
+#   1. check the files           (fast, no model)
+#   2. build the model image     (Ollama + base model + your Modelfile)
+#   3. evaluate it               (golden.jsonl; a critical failure or a low score stops here)
+#   4. publish it                (only from main: ghcr.io/<you>/coding-helper-model:<VERSION>)
+# A pull request runs gates 1 to 3, so you see the score before you merge.
+# Free on public repositories (GitHub-hosted runners); about 10 minutes, most of it the model download.
+name: model-mlops
+on:
+  pull_request:
+    paths: ["production-llm-blueprint/beginner-labs/app/model/**"]
+  push:
+    branches: [main]
+    paths: ["production-llm-blueprint/beginner-labs/app/model/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: model-mlops-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  MODEL_DIR: production-llm-blueprint/beginner-labs/app/model
+  MIN_SCORE: "0.7"
+jobs:
+  check-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: "Gate 1: Modelfile, VERSION and golden.jsonl are valid"
+        run: python "$MODEL_DIR/check_model_files.py"
+      - name: The evaluation script itself works (no model needed)
+        run: |
+          python "$MODEL_DIR/eval_model.py" --target fake
+          if python "$MODEL_DIR/eval_model.py" --target fake-broken; then
+            echo "::error::eval_model.py passed a broken model"; exit 1
+          fi
+
+  build-evaluate-publish:
+    needs: check-files
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write          # push to ghcr.io (used only on main)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Work out the image name and version
+        id: meta
+        run: |
+          owner="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"   # image names must be lower case
+          echo "image=ghcr.io/${owner}/coding-helper-model" >> "$GITHUB_OUTPUT"
+          echo "version=$(tr -d '[:space:]' < "$MODEL_DIR/VERSION")" >> "$GITHUB_OUTPUT"
+      - name: "Gate 2: build the model image"
+        run: docker build -t coding-helper-model:candidate "$MODEL_DIR"
+      - name: Start the candidate model
+        run: |
+          docker run -d --name candidate -p 11434:11434 coding-helper-model:candidate
+          for _ in $(seq 1 60); do curl -fs http://localhost:11434/api/version && break; sleep 2; done
+      - name: "Gate 3: evaluate it with the golden questions"
+        run: |
+          python "$MODEL_DIR/eval_model.py" --url http://localhost:11434 --model coding-helper \
+            --min-score "$MIN_SCORE" --report eval-report.json
+      - name: Write the model card (what was built, from what, and how well it scored)
+        if: always()
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib
+          model_dir = pathlib.Path(os.environ["MODEL_DIR"])
+          modelfile = (model_dir / "Modelfile").read_text()
+          base = next(l.split()[1] for l in modelfile.splitlines() if l.upper().startswith("FROM "))
+          report = json.loads(pathlib.Path("eval-report.json").read_text()) if pathlib.Path("eval-report.json").exists() else {}
+          card = {"model": "coding-helper", "version": os.environ["VERSION"], "image": os.environ["IMAGE"],
+                  "base_model": base, "modelfile_sha256": hashlib.sha256(modelfile.encode()).hexdigest(),
+                  "git_commit": os.environ["GITHUB_SHA"], "eval_score": report.get("score"),
+                  "eval_verdict": report.get("verdict", "not run"), "critical_failures": report.get("critical_failures")}
+          pathlib.Path("model-card.json").write_text(json.dumps(card, indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("## Model card\n\n| Field | Value |\n|---|---|\n")
+              out.writelines(f"| {k} | {v} |\n" for k, v in card.items())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model-card-and-eval-report
+          path: |
+            model-card.json
+            eval-report.json
+          if-no-files-found: warn
+      - name: Show the model's log if anything failed
+        if: failure()
+        run: docker logs candidate || true
+      - name: Sign in to GitHub's container registry
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: "Gate 4: publish (each VERSION once: bump VERSION for every new model)"
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if docker manifest inspect "${IMAGE}:${VERSION}" >/dev/null 2>&1; then
+            echo "::error::${IMAGE}:${VERSION} already exists. Raise app/model/VERSION (for example to 1.0.1) and push again."
+            exit 1
+          fi
+          docker tag coding-helper-model:candidate "${IMAGE}:${VERSION}"
+          docker tag coding-helper-model:candidate "${IMAGE}:sha-${GITHUB_SHA::7}"
+          docker push "${IMAGE}:${VERSION}"
+          docker push "${IMAGE}:sha-${GITHUB_SHA::7}"
+          echo "Published **${IMAGE}:${VERSION}**" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,6 @@
+# Lab 7, part A: a rehearsal on your laptop with kind (Kubernetes in Docker). Free.
+# The images are the ones you built in lab 3, copied into kind with `kind load docker-image`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
