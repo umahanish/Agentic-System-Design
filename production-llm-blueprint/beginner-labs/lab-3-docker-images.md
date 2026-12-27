@@ -24,6 +24,9 @@ here follows the same good habits:
 
 1. **A pinned, small base image** (`python:3.12-slim`, never `latest`), so builds are repeatable.
 2. **Packages first, code second,** so Docker reuses the slow package layer when only your code changes.
+   The images install from `requirements.lock`, which pins every package **and its hash**: if a package on
+   the internet changes, the build stops instead of installing it. (`requirements.txt` is the short list
+   you edit; the lock file's first lines say how to make it again after a change.)
 3. **Only the files it needs** (`COPY agent.py memory.py ...`, plus a `.dockerignore`), so no secrets or junk get in.
 4. **A normal user, not root** (`USER 10001`), so a bug in the app cannot take over the container.
 5. **A health check,** so Docker (and later Kubernetes) knows when the part is really ready.

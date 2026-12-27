@@ -97,7 +97,7 @@ def main() -> None:
     host = os.getenv("HOST", "0.0.0.0")  # noqa: S104
     # Plain HTTP inside the cluster; HTTPS ends at the gateway in front of it (blueprint step 06).
     print(f"coding-agent listening on {host}:{port}  (model: {get_agent().model.name})", flush=True)
-    ThreadingHTTPServer((host, port), Handler).serve_forever()
+    ThreadingHTTPServer((host, port), Handler).serve_forever()  # NOSONAR
 
 
 if __name__ == "__main__":

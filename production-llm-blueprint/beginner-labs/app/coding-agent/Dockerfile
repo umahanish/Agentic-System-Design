@@ -7,9 +7,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
-# Install the packages first: Docker reuses this layer until requirements.txt changes.
-COPY requirements.txt .
-RUN pip install --only-binary :all: -r requirements.txt
+# Install the packages first: Docker reuses this layer until the lock file changes.
+# requirements.lock pins every package and its hash, so a changed or tampered package fails the build.
+COPY requirements.lock .
+RUN pip install --only-binary :all: --no-deps --require-hashes -r requirements.lock
 
 COPY agent.py memory.py instructions.md ./
 COPY skills/ skills/

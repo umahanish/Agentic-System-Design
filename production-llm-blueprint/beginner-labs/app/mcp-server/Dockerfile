@@ -2,8 +2,9 @@
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --only-binary :all: -r requirements.txt
+# requirements.lock pins every package and its hash, so a changed or tampered package fails the build.
+COPY requirements.lock .
+RUN pip install --only-binary :all: --no-deps --require-hashes -r requirements.lock
 COPY server.py .
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin mcp
 USER 10001
