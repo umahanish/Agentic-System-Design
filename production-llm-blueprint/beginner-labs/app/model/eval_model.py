@@ -22,13 +22,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
-def safe_path(value: str) -> Path:
-    """A file inside the model folder or the current folder; anything else is refused."""
-    path = os.path.realpath(value)
-    for base in (os.path.realpath(HERE), os.path.realpath(os.getcwd())):
-        if os.path.commonpath([base, path]) == base:
-            return Path(path)
-    raise SystemExit(f"{value}: use a file inside {HERE} or the current folder")
+def golden_file(name: str) -> Path:
+    """A questions file in the model folder, by name only (for example golden.jsonl)."""
+    return HERE / os.path.basename(name)
+
+
+def report_file(name: str) -> Path:
+    """The report goes in the folder you run the script from, by name only (for example eval-report.json)."""
+    return Path.cwd() / os.path.basename(name)
 
 
 def load_cases(path: Path) -> list[dict]:
@@ -76,12 +77,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--target", choices=["ollama", "fake", "fake-broken"], default="ollama")
     parser.add_argument("--url", default="http://localhost:11434", help="the model server (Ollama or vLLM)")
     parser.add_argument("--model", default="coding-helper")
-    parser.add_argument("--golden", default=str(HERE / "golden.jsonl"))
+    parser.add_argument("--golden", default="golden.jsonl", help="a file name in the model folder")
     parser.add_argument("--min-score", type=float, default=0.7)
-    parser.add_argument("--report", help="write the full results to this JSON file")
+    parser.add_argument("--report", help="write the full results to this file name in the current folder")
     args = parser.parse_args(argv)
 
-    cases = load_cases(safe_path(args.golden))
+    cases = load_cases(golden_file(args.golden))
     if args.target == "ollama":
         report = evaluate(cases, lambda c: ask_model(args.url, args.model, c["prompt"]))
     else:
@@ -96,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\nScore {report['passed']}/{report['total']} = {report['score']:.0%} (need {args.min_score:.0%}); "
           f"critical failures: {report['critical_failures'] or 'none'}  ->  {report['verdict']}")
     if args.report:
-        safe_path(args.report).write_text(json.dumps(report, indent=2), encoding="utf-8")
+        report_file(args.report).write_text(json.dumps(report, indent=2), encoding="utf-8")
     return 0 if ok else 1
 
 

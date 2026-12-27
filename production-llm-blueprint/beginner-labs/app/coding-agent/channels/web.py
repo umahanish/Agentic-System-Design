@@ -48,7 +48,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-        self.wfile.write(data)
+        # Safe to echo: the body is JSON with <, > and & escaped, sent as application/json with nosniff.
+        self.wfile.write(data)  # NOSONAR
 
     def do_GET(self) -> None:  # noqa: N802
         url = urllib.parse.urlparse(self.path)
@@ -94,6 +95,7 @@ def main() -> None:
     port = int(os.getenv("PORT", "8080"))
     # Inside a container the server must listen on all interfaces; Docker and Kubernetes decide who reaches it.
     host = os.getenv("HOST", "0.0.0.0")  # noqa: S104
+    # Plain HTTP inside the cluster; HTTPS ends at the gateway in front of it (blueprint step 06).
     print(f"coding-agent listening on {host}:{port}  (model: {get_agent().model.name})", flush=True)
     ThreadingHTTPServer((host, port), Handler).serve_forever()
 

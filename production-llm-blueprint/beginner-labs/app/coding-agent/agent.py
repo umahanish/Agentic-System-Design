@@ -149,8 +149,8 @@ def load_skills(folder: Path = HERE / "skills") -> list[Skill]:
     for path in sorted(folder.glob("*.md")):
         text = path.read_text(encoding="utf-8")
         head, _, body = text.partition("\n---\n")
-        meta = dict(line.split(":", 1) for line in head.strip("-\n").splitlines() if ":" in line)
-        meta = {k.strip(): v.strip() for k, v in meta.items()}
+        pairs = (line.split(":", 1) for line in head.strip("-\n").splitlines() if ":" in line)
+        meta = {key.strip(): value.strip() for key, value in pairs}
         skills.append(Skill(meta.get("name", path.stem), meta.get("description", ""),
                             [t.strip().lower() for t in meta.get("triggers", "").split(",") if t.strip()],
                             body.strip()))
