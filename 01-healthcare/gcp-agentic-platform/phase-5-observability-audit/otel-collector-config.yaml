@@ -1,0 +1,143 @@
+# I. OpenTelemetry Collector configuration (otel-collector-config.yaml), Phase 5 step 1.
+#
+# Every trace, log and metric from the agents passes through this collector before it leaves the
+# cluster, and the collector removes PHI on the way. Telemetry is where PHI leaks most often: a prompt
+# copied into a span attribute, a FHIR URL with a patient id in it, an exception message with a phone
+# number. The orchestrator already logs only tokens; this is the second wall.
+#
+# Pipeline order matters: memory_limiter -> drop noise -> delete PHI-bearing fields -> scrub patterns
+# in what is left -> redaction allow-list check -> batch -> export to Cloud Trace, Cloud Logging and
+# Managed Service for Prometheus in the -apps project (me-central1).
+#
+# Run it with the OpenTelemetry Collector Contrib distribution or the Google-Built OpenTelemetry
+# Collector, pinned to one version, as a Deployment in the `observability` namespace with its own
+# Workload Identity (roles/cloudtrace.agent, roles/logging.logWriter, roles/monitoring.metricWriter).
+
+extensions:
+  health_check:
+    endpoint: ${env:MY_POD_IP}:13133
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:MY_POD_IP}:4317
+      http:
+        endpoint: ${env:MY_POD_IP}:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+
+  # Health checks and metric scrapes are noise and cost money.
+  filter/noise:
+    error_mode: ignore
+    traces:
+      span:
+        - attributes["url.path"] == "/healthz"
+        - attributes["url.path"] == "/metrics"
+
+  resourcedetection:
+    detectors: [gcp]
+    timeout: 5s
+
+  # 1. Delete whole fields that carry clinical or personal content. Prompts and completions never
+  #    leave the pod: the GenAI semantic conventions put them in these attributes if a library is
+  #    configured to capture content, so they are removed whatever the library does.
+  attributes/drop-phi:
+    actions:
+      - key: gen_ai.prompt
+        action: delete
+      - key: gen_ai.completion
+        action: delete
+      - key: gen_ai.input.messages
+        action: delete
+      - key: gen_ai.output.messages
+        action: delete
+      - key: gen_ai.system_instructions
+        action: delete
+      - key: http.request.body
+        action: delete
+      - key: http.response.body
+        action: delete
+      - key: db.query.text
+        action: delete
+      - key: db.statement
+        action: delete
+      - key: enduser.id
+        action: hash
+      - key: user.id
+        action: hash
+      - key: client.address
+        action: delete
+      - key: patient.id
+        action: hash
+
+  # 2. Scrub identifiers inside the fields that stay (span names, URLs, log bodies, exceptions).
+  #    The patterns match the orchestrator's de-identification rules and the DLP template.
+  transform/scrub-phi:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - replace_pattern(name, "Patient/[A-Za-z0-9.-]+", "Patient/{id}")
+          - replace_pattern(attributes["url.full"], "Patient/[A-Za-z0-9.-]+", "Patient/{id}")
+          - replace_pattern(attributes["url.path"], "Patient/[A-Za-z0-9.-]+", "Patient/{id}")
+          - replace_pattern(attributes["url.query"], "=[^&]*", "={redacted}")
+      - context: spanevent
+        statements:
+          - replace_pattern(attributes["exception.message"], "\\b[23]\\d{10}\\b", "[QID]")
+          - replace_pattern(attributes["exception.message"], "\\bMRN-\\d{4,10}\\b", "[MRN]")
+          - replace_pattern(attributes["exception.message"], "(\\+974[\\s-]?)?\\b[3-7]\\d{3}[\\s-]?\\d{4}\\b", "[PHONE]")
+          - replace_pattern(attributes["exception.message"], "[\\w.+-]+@[\\w-]+\\.[\\w.-]+", "[EMAIL]")
+    log_statements:
+      - context: log
+        statements:
+          - replace_pattern(body, "\\b[23]\\d{10}\\b", "[QID]")
+          - replace_pattern(body, "\\bMRN-\\d{4,10}\\b", "[MRN]")
+          - replace_pattern(body, "(\\+974[\\s-]?)?\\b[3-7]\\d{3}[\\s-]?\\d{4}\\b", "[PHONE]")
+          - replace_pattern(body, "[\\w.+-]+@[\\w-]+\\.[\\w.-]+", "[EMAIL]")
+          - replace_pattern(body, "\\bpt-\\d{4,10}\\b", "[PATIENT_ID]")
+          - replace_pattern(body, "\\b\\d{4}-\\d{2}-\\d{2}\\b", "[DATE]")
+
+  # 3. Last check on span attributes: mask any value that still looks like an identifier, and report
+  #    how many were masked (an alert in slo-alerts.tf fires if this is ever non-zero).
+  redaction/backstop:
+    allow_all_keys: true
+    blocked_values:
+      - "\\b[23]\\d{10}\\b"
+      - "\\bMRN-\\d{4,10}\\b"
+      - "(\\+974[\\s-]?)?\\b[3-7]\\d{3}[\\s-]?\\d{4}\\b"
+      - "[\\w.+-]+@[\\w-]+\\.[\\w.-]+"
+    summary: info
+
+  batch:
+    send_batch_size: 512
+    timeout: 5s
+
+exporters:
+  googlecloud:
+    log:
+      default_log_name: healthcare-agents
+  googlemanagedprometheus: {}
+
+service:
+  extensions: [health_check]
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/noise, resourcedetection, attributes/drop-phi, transform/scrub-phi, redaction/backstop, batch]
+      exporters: [googlecloud]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resourcedetection, attributes/drop-phi, transform/scrub-phi, batch]
+      exporters: [googlecloud]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resourcedetection, attributes/drop-phi, batch]
+      exporters: [googlemanagedprometheus]

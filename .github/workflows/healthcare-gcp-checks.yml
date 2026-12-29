@@ -1,0 +1,55 @@
+# Checks the healthcare GCP build guide (01-healthcare/gcp-agentic-platform) on each pull request that
+# touches it. Nothing signs in to a cloud or applies anything: terraform runs with -backend=false, and
+# kubeconform and otelcol-contrib only validate files. Every tool is pinned and checksum verified.
+name: healthcare-gcp-checks
+on:
+  pull_request:
+    paths:
+      - "01-healthcare/gcp-agentic-platform/**"
+      - ".github/workflows/healthcare-gcp-checks.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  MODULE: 01-healthcare/gcp-agentic-platform
+  TF_VERSION: "1.17.3"
+  KUBECONFORM_VERSION: "v0.8.0"
+  OTELCOL_VERSION: "0.148.0"
+  K8S_VERSION: "1.35.0"
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML (pinned by constraints.txt)
+        run: python -m pip install --only-binary :all: -c constraints.txt pyyaml
+      - name: Install Terraform, kubeconform and otelcol-contrib (checksums verified)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          get() { curl --proto "=https" --tlsv1.2 -fsSLO "$1"; }
+          t="https://releases.hashicorp.com/terraform/${TF_VERSION}"
+          get "${t}/terraform_${TF_VERSION}_linux_amd64.zip"
+          get "${t}/terraform_${TF_VERSION}_SHA256SUMS"
+          grep "linux_amd64.zip" "terraform_${TF_VERSION}_SHA256SUMS" | sha256sum -c -
+          k="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}"
+          get "${k}/kubeconform-linux-amd64.tar.gz"
+          get "${k}/CHECKSUMS"
+          grep " kubeconform-linux-amd64.tar.gz$" CHECKSUMS | sha256sum -c -
+          o="https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v${OTELCOL_VERSION}"
+          get "${o}/otelcol-contrib_${OTELCOL_VERSION}_linux_amd64.tar.gz"
+          get "${o}/opentelemetry-collector-releases_otelcol-contrib_checksums.txt"
+          grep " otelcol-contrib_${OTELCOL_VERSION}_linux_amd64.tar.gz$" opentelemetry-collector-releases_otelcol-contrib_checksums.txt | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          unzip -q "terraform_${TF_VERSION}_linux_amd64.zip" -d "$RUNNER_TEMP/bin"
+          tar -xzf kubeconform-linux-amd64.tar.gz -C "$RUNNER_TEMP/bin" kubeconform
+          tar -xzf "otelcol-contrib_${OTELCOL_VERSION}_linux_amd64.tar.gz" -C "$RUNNER_TEMP/bin" otelcol-contrib
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Offline checks, terraform validate, kubeconform and otelcol validate
+        env:
+          REQUIRE_ALL: "1"
+        run: python "${MODULE}/run_all_checks.py" --tools

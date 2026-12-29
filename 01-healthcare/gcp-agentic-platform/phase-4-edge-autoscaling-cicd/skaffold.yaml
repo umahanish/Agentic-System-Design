@@ -1,0 +1,20 @@
+# Cloud Deploy renders and applies these manifests to each target (clouddeploy.yaml).
+apiVersion: skaffold/v4beta13
+kind: Config
+metadata:
+  name: healthcare-agents
+manifests:
+  rawYaml:
+    - ../phase-3-gke-agent-runtime/k8s-agents.yaml
+    - keda-agent-scaler.yaml
+deploy:
+  kubectl: {}
+verify:
+  # Runs in the target after each deploy: the offline safety suite inside the new image.
+  - name: clinical-safety-smoke
+    container:
+      name: clinical-safety-smoke
+      image: me-central1-docker.pkg.dev/PROJECT_APP/agents/agent-runtime
+      command: ["python", "-I", "-c"]
+      args:
+        - "import sys, uuid; sys.path.insert(0, '/app'); import agent_orchestrator as a; r = a.build(a.MockModel()).handle(uuid.uuid4().hex, a.CLINICIAN, 'chest pain'); assert r.outcome == 'emergency'"

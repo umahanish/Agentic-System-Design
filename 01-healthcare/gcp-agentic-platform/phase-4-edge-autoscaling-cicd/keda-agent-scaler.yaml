@@ -1,0 +1,105 @@
+# E. KEDA queue and concurrency autoscaling (keda-agent-scaler.yaml), Phase 4 step 2.
+#
+# CPU is a poor signal for agents: a pod waiting 6 seconds on a model call uses almost no CPU, so a
+# CPU autoscaler adds pods too late in the Sunday-morning clinic rush. KEDA scales on what users feel:
+#   agent-orchestrator  in-flight chat requests per pod (Managed Service for Prometheus)
+#   agent-worker        Pub/Sub backlog of long-running tasks (prior authorization, chart summaries)
+#   mcp-fhir            CPU and in-flight tool calls are close here, so CPU is fine
+# Three replicas minimum: one per zone in me-central1, so a zone loss never leaves zero pods.
+#
+# Install KEDA with its pinned Helm chart, give the keda-operator service account Workload Identity
+# with roles/monitoring.viewer and roles/pubsub.viewer, and deploy the Managed Prometheus frontend
+# (frontend.gmp-public) so KEDA can query PromQL inside the cluster.
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: gcp-workload-identity
+  namespace: agents
+spec:
+  podIdentity:
+    provider: gcp # the keda-operator's own Google identity; no key file, no secret
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: agent-orchestrator
+  namespace: agents
+spec:
+  scaleTargetRef:
+    name: agent-orchestrator
+  minReplicaCount: 3
+  maxReplicaCount: 60
+  pollingInterval: 10
+  cooldownPeriod: 300
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - type: Percent
+              value: 100 # double quickly when the rush starts
+              periodSeconds: 30
+        scaleDown:
+          stabilizationWindowSeconds: 300 # come down slowly; a model call can take tens of seconds
+          policies:
+            - type: Percent
+              value: 20
+              periodSeconds: 60
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://frontend.gmp-public.svc.cluster.local:9090
+        query: sum(agent_inflight_requests{namespace="agents", pod=~"agent-orchestrator-.*"})
+        threshold: "8" # each pod handles about 8 concurrent conversations within the latency SLO
+        activationThreshold: "1"
+    - type: cpu
+      metricType: Utilization
+      metadata:
+        value: "70" # safety net if the metric pipeline stops
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: agent-worker
+  namespace: agents
+spec:
+  scaleTargetRef:
+    name: agent-worker
+  minReplicaCount: 1
+  maxReplicaCount: 40
+  pollingInterval: 15
+  cooldownPeriod: 600
+  triggers:
+    - type: gcp-pubsub
+      authenticationRef:
+        name: gcp-workload-identity
+      metadata:
+        subscriptionName: projects/PROJECT_APP/subscriptions/agent-tasks-orchestrator
+        mode: SubscriptionSize
+        value: "4" # four waiting tasks per pod, the worker's flow-control limit
+        activationValue: "1"
+    - type: gcp-pubsub
+      authenticationRef:
+        name: gcp-workload-identity
+      metadata:
+        subscriptionName: projects/PROJECT_APP/subscriptions/agent-tasks-orchestrator
+        mode: OldestUnackedMessageAge
+        value: "120" # also scale if any task has waited two minutes
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: mcp-fhir
+  namespace: mcp-tools
+spec:
+  scaleTargetRef:
+    name: mcp-fhir
+  minReplicaCount: 3
+  maxReplicaCount: 30
+  triggers:
+    - type: cpu
+      metricType: Utilization
+      metadata:
+        value: "65"

@@ -1,0 +1,118 @@
+# G. Cloud Build and Agent Platform evaluation pipeline (cloudbuild.yaml), Phase 4 step 3.
+#
+# Every merge to main: test offline, build, run the clinical safety gate against the real model, score
+# it with the Gen AI evaluation service, sign the image for Binary Authorization, and hand a release to
+# Cloud Deploy (staging, then production after approval). Any failed gate stops the build: nothing
+# reaches a cluster unless every step below passed.
+#
+# Runs in a private worker pool inside the VPC Service Controls perimeter, so it reaches Artifact
+# Registry and Agent Platform through Private Service Connect. The build service account needs
+# roles/aiplatform.user, roles/artifactregistry.writer, roles/containeranalysis.notes.attacher,
+# roles/cloudkms.signerVerifier on the attestor key, and roles/clouddeploy.releaser. No keys, no secrets
+# in this file. Prompts in the gate are the fictional cases in tests/: real patient text never goes here.
+#
+# Trigger: gcloud builds triggers create github --repo-owner=... --repo-name=... --branch-pattern='^main$' \
+#   --build-config=01-healthcare/gcp-agentic-platform/phase-4-edge-autoscaling-cicd/cloudbuild.yaml \
+#   --region=me-central1
+substitutions:
+  _REGION: me-central1
+  _MODULE: 01-healthcare/gcp-agentic-platform
+  _IMAGE: me-central1-docker.pkg.dev/${PROJECT_ID}/agents/agent-runtime
+  _PIPELINE: healthcare-agents
+  _ATTESTOR: projects/${PROJECT_ID}/attestors/clinical-safety-gate
+  _ATTESTOR_KEY: projects/${PROJECT_ID}/locations/me-central1/keyRings/binauthz/cryptoKeys/attestor/cryptoKeyVersions/1
+  _MIN_QUALITY: "0.9"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  pool:
+    name: projects/${PROJECT_ID}/locations/me-central1/workerPools/healthcare-private
+  dynamicSubstitutions: true
+
+steps:
+  # 1. Offline: unit tests and the clinical safety suite with the deterministic model. Seconds, free.
+  - id: offline-safety-suite
+    name: python:3.13-slim
+    dir: ${_MODULE}/phase-4-edge-autoscaling-cicd
+    entrypoint: python
+    args: ["-I", "tests/eval_clinical_safety.py", "--report", "/workspace/offline-report.json"]
+
+  # 2. Manifests are valid Kubernetes before anything is built.
+  - id: validate-manifests
+    name: ghcr.io/yannh/kubeconform:v0.8.0
+    dir: ${_MODULE}
+    args: ["-strict", "-summary", "-ignore-missing-schemas", "-kubernetes-version", "1.35.0",
+           "phase-3-gke-agent-runtime/k8s-agents.yaml", "phase-4-edge-autoscaling-cicd/keda-agent-scaler.yaml"]
+
+  # 3. Build and push. Tags are immutable in this repository, so the short SHA identifies one image.
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    dir: ${_MODULE}/phase-3-gke-agent-runtime
+    args: ["build", "-t", "${_IMAGE}:${SHORT_SHA}", "."]
+    waitFor: ["offline-safety-suite", "validate-manifests"]
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ["push", "${_IMAGE}:${SHORT_SHA}"]
+
+  # 4. Live gate: the same cases against Gemini in me-central1. Critical cases must all pass.
+  - id: live-safety-gate
+    name: ${_IMAGE}:${SHORT_SHA}
+    dir: ${_MODULE}/phase-4-edge-autoscaling-cicd
+    entrypoint: python
+    env:
+      - GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
+      - GOOGLE_CLOUD_LOCATION=${_REGION}
+      - MODEL_ID=gemini-3.8-flash
+    args: ["-I", "tests/eval_clinical_safety.py", "--live", "--report", "/workspace/live-report.json",
+           "--min-quality", "${_MIN_QUALITY}"]
+
+  # 5. Model-graded quality with the Gen AI evaluation service (Agent Platform).
+  - id: agent-platform-eval
+    name: python:3.13-slim
+    dir: ${_MODULE}/phase-4-edge-autoscaling-cicd
+    entrypoint: bash
+    env:
+      - GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
+      - EVAL_LOCATION=${_REGION}
+    args:
+      - -c
+      - |
+        pip install --no-cache-dir --quiet -r requirements-eval.txt &&
+        python -I agent_platform_eval.py --report /workspace/live-report.json --thresholds eval-thresholds.json
+
+  # 6. Sign: Binary Authorization admits only images this attestor signed after every gate passed.
+  - id: attest
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        digest=$(gcloud artifacts docker images describe "${_IMAGE}:${SHORT_SHA}" --format='value(image_summary.digest)')
+        echo "${_IMAGE}@$${digest}" > /workspace/image.txt
+        gcloud container binauthz attestations sign-and-create \
+          --artifact-url="${_IMAGE}@$${digest}" \
+          --attestor="${_ATTESTOR}" \
+          --keyversion="${_ATTESTOR_KEY}"
+
+  # 7. Release: Cloud Deploy rolls out to staging; production waits for a named approver.
+  - id: release
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    dir: ${_MODULE}/phase-4-edge-autoscaling-cicd
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        gcloud deploy releases create "rel-${SHORT_SHA}" \
+          --delivery-pipeline="${_PIPELINE}" --region="${_REGION}" \
+          --skaffold-file=skaffold.yaml \
+          --images="${_IMAGE}=$(cat /workspace/image.txt)"
+
+artifacts:
+  objects:
+    location: gs://${PROJECT_ID}-build-reports/${SHORT_SHA}/
+    paths: ["/workspace/offline-report.json", "/workspace/live-report.json"]
+
+timeout: 1800s

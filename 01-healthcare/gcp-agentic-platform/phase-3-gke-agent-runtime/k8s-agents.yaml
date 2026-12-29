@@ -1,0 +1,642 @@
+# B. GKE Agent Orchestrator and Isolated MCP Server (k8s-agents.yaml), Phase 3 steps 2 and 3.
+#
+# Two namespaces with a wall between them:
+#   agents     the de-identifying orchestrator (HTTP API and Pub/Sub worker). Calls Gemini, never FHIR.
+#   mcp-tools  the MCP FHIR server. The only workload whose Google identity can read the FHIR store.
+# Every namespace starts from "deny all, in and out"; each policy below opens one path.
+#
+# Replace PROJECT_APP, PROJECT_SEC and PROJECT_PHI (the -apps, -sec and -phi project ids) with the Terraform
+# outputs. Cloud Deploy (Phase 4) replaces the image tags with signed digests, which Binary
+# Authorization requires.
+#
+# CIDRs come from phase-1 main.tf: 10.50.0.1 Private Service Connect for Google APIs, 10.40.0.0/16
+# Private Service Access (Memorystore), 10.10.1.0/24 the proxy-only subnet the internal Gateway uses.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agents
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    data-class: phi-tokenized
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mcp-tools
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    data-class: phi
+---
+# Workload Identity: each Kubernetes service account acts as one Google service account (main.tf).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-orchestrator
+  namespace: agents
+  annotations:
+    iam.gke.io/gcp-service-account: orchestrator@PROJECT_APP.iam.gserviceaccount.com
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-fhir
+  namespace: mcp-tools
+  annotations:
+    iam.gke.io/gcp-service-account: mcp-fhir@PROJECT_APP.iam.gserviceaccount.com
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orchestrator-config
+  namespace: agents
+data:
+  MODEL_BACKEND: gemini
+  MODEL_ID: gemini-3.8-flash # check the Agent Platform model versions page; ids change and retire
+  GOOGLE_CLOUD_PROJECT: PROJECT_APP
+  GOOGLE_CLOUD_LOCATION: me-central1 # regional endpoint: prompts are processed in Doha
+  MCP_SERVER_URL: http://mcp-fhir.mcp-tools.svc.cluster.local:8080/mcp # mTLS from Cloud Service Mesh
+  REDIS_HOST: REDIS_PRIVATE_IP # Terraform output redis_host
+  REDIS_AUTH_FILE: /var/run/secrets/redis/auth
+  REDIS_CA_FILE: /var/run/secrets/redis-ca/server-ca.pem
+  PUBSUB_SUBSCRIPTION: projects/PROJECT_APP/subscriptions/agent-tasks-orchestrator
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317
+---
+# The Redis AUTH string from Secret Manager, mounted as a file by GKE's Secret Manager add-on.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: redis-auth
+  namespace: agents
+spec:
+  provider: gke
+  parameters:
+    secrets: |
+      - resourceName: "projects/PROJECT_SEC/locations/me-central1/secrets/redis-auth/versions/latest"
+        path: "auth"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-orchestrator
+  namespace: agents
+  labels:
+    app: agent-orchestrator
+spec:
+  replicas: 3 # KEDA (Phase 4) owns the count after the first deploy
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: agent-orchestrator
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: agent-orchestrator
+    spec:
+      serviceAccountName: agent-orchestrator
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60 # let an in-flight model call finish
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: agent-orchestrator
+      containers:
+        - name: orchestrator
+          image: me-central1-docker.pkg.dev/PROJECT_APP/agents/agent-runtime:1.0.0
+          args: ["agent_orchestrator.py", "--serve"]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: HOST
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: PORT
+              value: "8080"
+          envFrom:
+            - configMapRef:
+                name: orchestrator-config
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+              ephemeral-storage: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: redis-auth
+              mountPath: /var/run/secrets/redis
+              readOnly: true
+            - name: redis-ca
+              mountPath: /var/run/secrets/redis-ca
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: redis-auth
+          csi:
+            driver: secrets-store-gke.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: redis-auth
+        - name: redis-ca
+          configMap:
+            name: redis-server-ca # Memorystore's server CA (gcloud redis instances describe ... serverCaCerts)
+---
+# Same image, worker mode: long-running tasks (prior authorization, chart summaries) from Pub/Sub.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-worker
+  namespace: agents
+  labels:
+    app: agent-worker
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: agent-worker
+  template:
+    metadata:
+      labels:
+        app: agent-worker
+    spec:
+      serviceAccountName: agent-orchestrator
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: me-central1-docker.pkg.dev/PROJECT_APP/agents/agent-runtime:1.0.0
+          args: ["agent_orchestrator.py", "--worker"]
+          envFrom:
+            - configMapRef:
+                name: orchestrator-config
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+              ephemeral-storage: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: redis-auth
+              mountPath: /var/run/secrets/redis
+              readOnly: true
+            - name: redis-ca
+              mountPath: /var/run/secrets/redis-ca
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: redis-auth
+          csi:
+            driver: secrets-store-gke.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: redis-auth
+        - name: redis-ca
+          configMap:
+            name: redis-server-ca
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-fhir
+  namespace: mcp-tools
+  labels:
+    app: mcp-fhir
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: mcp-fhir
+  template:
+    metadata:
+      labels:
+        app: mcp-fhir
+    spec:
+      serviceAccountName: mcp-fhir
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: mcp-fhir
+      containers:
+        - name: mcp-fhir
+          image: me-central1-docker.pkg.dev/PROJECT_APP/agents/agent-runtime:1.0.0
+          args: ["mcp_fhir_server.py", "--serve"]
+          ports:
+            - name: mcp
+              containerPort: 8080
+          env:
+            - name: HOST
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: PORT
+              value: "8080"
+            - name: FHIR_STORE # Terraform output fhir_store
+              value: projects/PROJECT_PHI/locations/me-central1/datasets/clinical/fhirStores/fhir-r4
+          readinessProbe:
+            tcpSocket:
+              port: mcp
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+              ephemeral-storage: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+              ephemeral-storage: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-orchestrator
+  namespace: agents
+spec:
+  selector:
+    app: agent-orchestrator
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-fhir
+  namespace: mcp-tools
+spec:
+  selector:
+    app: mcp-fhir
+  ports:
+    - name: mcp
+      port: 8080
+      targetPort: mcp
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: agent-orchestrator
+  namespace: agents
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: agent-orchestrator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-fhir
+  namespace: mcp-tools
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: mcp-fhir
+---
+# ------------------------------------------------------------------------------------------------
+# Zero-trust NetworkPolicies (Phase 3, step 2). Dataplane V2 enforces them.
+# ------------------------------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: agents
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: mcp-tools
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+---
+# Orchestrator in: only the internal Gateway's proxies (Apigee reaches the Gateway) and health checks.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orchestrator-ingress
+  namespace: agents
+spec:
+  podSelector:
+    matchLabels:
+      app: agent-orchestrator
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.10.1.0/24 # proxy-only subnet (internal Application Load Balancer)
+        - ipBlock:
+            cidr: 35.191.0.0/16 # Google health checkers
+        - ipBlock:
+            cidr: 130.211.0.0/22
+      ports:
+        - port: 8080
+          protocol: TCP
+    - from: # Managed Service for Prometheus scrapes /metrics
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: gmp-system
+      ports:
+        - port: 8080
+          protocol: TCP
+---
+# Orchestrator and worker out: DNS, the MCP server, Google APIs via PSC (Gemini, Pub/Sub, DLP),
+# Memorystore (TLS 6378), the GKE metadata server (Workload Identity) and the OTel collector.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orchestrator-egress
+  namespace: agents
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: ["agent-orchestrator", "agent-worker"]
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: mcp-tools
+          podSelector:
+            matchLabels:
+              app: mcp-fhir
+      ports:
+        - port: 8080
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 10.50.0.1/32 # Private Service Connect endpoint for Google APIs
+      ports:
+        - port: 443
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 10.40.0.0/16 # Private Service Access: Memorystore
+      ports:
+        - port: 6378
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.252/32 # GKE metadata server (Dataplane V2)
+      ports:
+        - port: 988
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.254/32
+      ports:
+        - port: 80
+          protocol: TCP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+          podSelector:
+            matchLabels:
+              app: otel-collector
+      ports:
+        - port: 4317
+          protocol: TCP
+---
+# MCP server in: only the orchestrator pods. Nothing else in the cluster can call a FHIR tool.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcp-fhir-ingress
+  namespace: mcp-tools
+spec:
+  podSelector:
+    matchLabels:
+      app: mcp-fhir
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agents
+          podSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values: ["agent-orchestrator", "agent-worker"]
+      ports:
+        - port: 8080
+          protocol: TCP
+---
+# MCP server out: DNS, the Cloud Healthcare API via PSC and the metadata server. No internet.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcp-fhir-egress
+  namespace: mcp-tools
+spec:
+  podSelector:
+    matchLabels:
+      app: mcp-fhir
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 10.50.0.1/32
+      ports:
+        - port: 443
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.252/32
+      ports:
+        - port: 988
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.254/32
+      ports:
+        - port: 80
+          protocol: TCP
+---
+# ------------------------------------------------------------------------------------------------
+# Internal Gateway: Apigee (Phase 4) reaches the orchestrator here through Private Service Connect.
+# There is no public load balancer in front of GKE; the public edge is Cloud Armor + Apigee.
+# ------------------------------------------------------------------------------------------------
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: agents-internal
+  namespace: agents
+spec:
+  gatewayClassName: gke-l7-rilb
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: agents-internal-tls # a certificate from Certificate Authority Service
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: agent-chat
+  namespace: agents
+spec:
+  parentRefs:
+    - name: agents-internal
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /v1/chat
+      backendRefs:
+        - name: agent-orchestrator
+          port: 8080
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata:
+  name: agent-orchestrator
+  namespace: agents
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck:
+        port: 8080
+        requestPath: /healthz
+  targetRef:
+    group: ""
+    kind: Service
+    name: agent-orchestrator
+---
+# Managed Service for Prometheus scrapes the orchestrator's /metrics (KEDA and the SLO alerts use it).
+apiVersion: monitoring.googleapis.com/v1
+kind: PodMonitoring
+metadata:
+  name: agent-orchestrator
+  namespace: agents
+spec:
+  selector:
+    matchLabels:
+      app: agent-orchestrator
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
