@@ -91,7 +91,7 @@ MCP server were tested talking to each other over streamable HTTP with fastmcp 4
 
 **Models.** `MODEL_ID` defaults to `gemini-3.8-flash` on the `me-central1` regional endpoint. Route the
 hardest clinician-copilot turns to `gemini-4-argon` and simple classification to
-`gemini-3.5-flash-lite`. Model Armor (Agent Platform) can screen prompts and responses as a further
+`gemini-3.5-flash-lite`. Model Armor can screen prompts and responses as a further
 layer; the deterministic checks here stay in front because they cost nothing and never time out.
 
 **Where LangGraph or ADK fit.** The diagram names them. Either replaces step 4's loop with a graph

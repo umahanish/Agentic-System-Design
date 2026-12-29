@@ -16,8 +16,9 @@ so students can read the whole request path:
       -> 6. re-identify for the signed-in person and return
 
 Offline by default: a deterministic MockModel and the synthetic FHIR backend, so every lab and test
-runs with no account and no key. On GKE set MODEL_BACKEND=gemini to call Gemini through Gemini
-Enterprise Agent Platform (formerly Vertex AI) in me-central1 with Workload Identity.
+runs with no account and no key. On GKE set MODEL_BACKEND=gemini to call Gemini through the Gemini
+platform (formerly Gemini Enterprise Agent Platform, and Vertex AI before that) in me-central1 with
+Workload Identity. Set FHIR_STORE to read a real FHIR store instead of the fictional file (Lab 8).
 
     python agent_orchestrator.py --demo
     python agent_orchestrator.py "I need an endocrinology appointment. I am Layla Haddad, MRN-400117."
@@ -43,7 +44,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mcp_fhir_server import Caller, FhirTools, SyntheticBackend, ToolError  # noqa: E402
+from mcp_fhir_server import Caller, FhirTools, ToolError, backend_from_env  # noqa: E402
 
 log = logging.getLogger("orchestrator")
 
@@ -289,7 +290,7 @@ class MockModel:
 
 
 class GeminiModel:
-    """Gemini on Gemini Enterprise Agent Platform. Needs `pip install google-genai` and ADC/Workload Identity.
+    """Gemini on the Gemini platform (formerly Vertex AI). Needs `pip install google-genai` and ADC/Workload Identity.
 
     MODEL_ID defaults to gemini-3.8-flash for routine turns; set gemini-4-argon for the hardest ones.
     Check the model versions page before class: model ids change and retire.
@@ -463,7 +464,7 @@ def build(model: Model | None = None) -> Orchestrator:
         auth = Path(os.environ["REDIS_AUTH_FILE"]).read_text(encoding="utf-8").strip()
         vault = RedisVault(redis_host, auth, ca_file=os.environ.get("REDIS_CA_FILE"))
     url = os.environ.get("MCP_SERVER_URL")  # set on GKE; offline the tools run in-process
-    tools = RemoteMcpTools(url) if url else FhirTools(SyntheticBackend())
+    tools = RemoteMcpTools(url) if url else FhirTools(backend_from_env())  # FHIR_STORE: Lab 8 sandbox
     return Orchestrator(model=model, tools=tools, deid=Deidentifier(vault))
 
 

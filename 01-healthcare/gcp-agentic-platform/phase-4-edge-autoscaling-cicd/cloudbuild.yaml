@@ -1,4 +1,4 @@
-# G. Cloud Build and Agent Platform evaluation pipeline (cloudbuild.yaml), Phase 4 step 3.
+# G. Cloud Build and Gemini platform (formerly Vertex AI) evaluation pipeline (cloudbuild.yaml), Phase 4 step 3.
 #
 # Every merge to main: test offline, build, run the clinical safety gate against the real model, score
 # it with the Gen AI evaluation service, sign the image for Binary Authorization, and hand a release to
@@ -6,7 +6,7 @@
 # reaches a cluster unless every step below passed.
 #
 # Runs in a private worker pool inside the VPC Service Controls perimeter, so it reaches Artifact
-# Registry and Agent Platform through Private Service Connect. The build service account needs
+# Registry and the Gemini platform through Private Service Connect. The build service account needs
 # roles/aiplatform.user, roles/artifactregistry.writer, roles/containeranalysis.notes.attacher,
 # roles/cloudkms.signerVerifier on the attestor key, and roles/clouddeploy.releaser. No keys, no secrets
 # in this file. Prompts in the gate are the fictional cases in tests/: real patient text never goes here.
@@ -67,7 +67,7 @@ steps:
     args: ["-I", "tests/eval_clinical_safety.py", "--live", "--report", "/workspace/live-report.json",
            "--min-quality", "${_MIN_QUALITY}"]
 
-  # 5. Model-graded quality with the Gen AI evaluation service (Agent Platform).
+  # 5. Model-graded quality with the Gemini platform evaluation service.
   - id: agent-platform-eval
     name: python:3.13-slim
     dir: ${_MODULE}/phase-4-edge-autoscaling-cicd

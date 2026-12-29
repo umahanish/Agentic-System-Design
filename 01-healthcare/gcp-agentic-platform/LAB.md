@@ -2,7 +2,7 @@
 
 [Back to the build guide](README.md)
 
-Seven labs, one per phase plus a capstone. Labs 3 to 6 need only Python 3.10 or later. Labs 1 and 2
+Seven offline labs, one per phase plus a capstone, and an optional eighth on real Google Cloud. Labs 3 to 6 need only Python 3.10 or later. Labs 1 and 2
 need Terraform and kubeconform (free downloads); no Google Cloud account, no API key, no cost. Every
 command works on Windows, macOS and Linux; on Windows use `python` where this page says `python3` if
 that is how Python is installed.
@@ -99,9 +99,8 @@ scenario; the group works through the runbook out loud and times itself.
 
 Write down every step where the runbook was unclear, and fix it in a pull request.
 
-## Optional: live run with your own Google Cloud project
+## Lab 8 (optional): Plan, apply and tear down in your own sandbox project
 
-Only with a training project and a budget alert. Apply Phase 1 with `environment = "nonprod"`, deploy
-Phase 3, and run `MODEL_BACKEND=gemini GOOGLE_CLOUD_PROJECT=your-project python3 agent_orchestrator.py --demo`
-after `pip install google-genai==3.12.0` and `gcloud auth application-default login`. Use only the
-fictional data in this folder. Tear it down the same day.
+Real Google Cloud, real `terraform plan`: a CMEK-encrypted FHIR store in Doha, loaded with the fictional
+patients, read by the same MCP tools and orchestrator. It costs a little money, needs your own sandbox
+project and a budget alert, and ends with a teardown. Full steps: [live-lab/README.md](live-lab/README.md).

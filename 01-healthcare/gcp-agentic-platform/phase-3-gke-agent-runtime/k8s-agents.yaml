@@ -56,7 +56,7 @@ metadata:
   namespace: agents
 data:
   MODEL_BACKEND: gemini
-  MODEL_ID: gemini-3.8-flash # check the Agent Platform model versions page; ids change and retire
+  MODEL_ID: gemini-3.8-flash # check the Gemini platform model versions page; ids change and retire
   GOOGLE_CLOUD_PROJECT: PROJECT_APP
   GOOGLE_CLOUD_LOCATION: me-central1 # regional endpoint: prompts are processed in Doha
   MCP_SERVER_URL: http://mcp-fhir.mcp-tools.svc.cluster.local:8080/mcp # mTLS from Cloud Service Mesh

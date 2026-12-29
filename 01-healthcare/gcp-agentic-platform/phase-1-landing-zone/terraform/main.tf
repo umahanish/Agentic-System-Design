@@ -20,7 +20,7 @@ locals {
     network  = "${local.prefix}-net"  # Shared VPC host: subnets, NAT, DNS, PSC, VPN
     security = "${local.prefix}-sec"  # KMS keys, Secret Manager, Sensitive Data Protection templates
     data     = "${local.prefix}-phi"  # FHIR store, Cloud SQL, Memorystore, buckets: PHI lives only here
-    app      = "${local.prefix}-apps" # GKE, Artifact Registry, Pub/Sub, Agent Platform calls
+    app      = "${local.prefix}-apps" # GKE, Artifact Registry, Pub/Sub, Gemini calls
   }
 
   apis = {

@@ -5,7 +5,7 @@ phases, from an empty organization to a running, audited, recoverable platform. 
 guide, the code for that phase, and a check students can run on their own laptop with no Google Cloud
 account and no cost.
 
-**Part of:** [01. Healthcare](../README.md) · **Labs:** [LAB.md](LAB.md) · **Region and compliance:** [region-and-compliance.md](region-and-compliance.md) · **Threat model:** [threat-model.md](threat-model.md) · **Sources:** [sources.md](sources.md)
+**Part of:** [01. Healthcare](../README.md) · **Labs:** [LAB.md](LAB.md) (optional live lab: [live-lab](live-lab/README.md)) · **Region and compliance:** [region-and-compliance.md](region-and-compliance.md) · **Threat model:** [threat-model.md](threat-model.md) · **Sources:** [sources.md](sources.md)
 
 All patients, numbers and clinicians in this folder are fictional.
 
@@ -29,7 +29,7 @@ flowchart LR
     AP --> GW["Internal Gateway<br/>(GKE, private)"]
     GW --> OR["Agent orchestrator<br/>red flags, injection check,<br/>de-identify"]
     OR <--> TM[("Memorystore<br/>token map")]
-    OR <-->|"tokens only"| GM["Gemini on<br/>Agent Platform<br/>me-central1"]
+    OR <-->|"tokens only"| GM["Gemini on the<br/>Gemini platform<br/>me-central1"]
     OR -->|"MCP"| MCP["MCP FHIR server<br/>isolated namespace"]
     MCP --> FHIR[("Cloud Healthcare API<br/>FHIR R4")]
     OR --> SQL[("Cloud SQL<br/>agent state")]
@@ -57,8 +57,8 @@ swaps the tokens back only in the reply to the signed-in person. Try it offline 
 | PHI redaction and guardrail proxy | Phase 3 | **D** de-identify, red flags, injection and output checks; Sensitive Data Protection template in **A** |
 | MCP tool servers (FHIR lookup, appointment scheduling, clinical RAG) | Phase 3 | **C** `mcp_fhir_server.py`, isolated by **B** |
 | Web and mobile BFF services | Phase 3 | The orchestrator's HTTP API stands in; a real BFF adds per-channel shaping |
-| Vertex AI (Gemini 1.5 Pro / Flash) | Phase 3 | Now **Gemini Enterprise Agent Platform** with current Gemini models (see below) |
-| Vertex AI Vector Search (clinical knowledge base) | Phase 3 | Clinical RAG tool; offline keyword version in **C** |
+| Vertex AI (Gemini 1.5 Pro / Flash) | Phase 3 | Now the **Gemini platform** with current Gemini models (see below) |
+| Vertex AI Vector Search (clinical knowledge base) | Phase 3 | Now "Vector search in Gemini": clinical RAG tool; offline keyword version in **C** |
 | Short-term session memory (Memorystore for Redis) | Phase 2 | **A** `google_redis_instance.session` |
 | Event broker (Pub/Sub and Kafka bridge) | Phases 2 and 4 | Pub/Sub topics in **A**; the Kafka bridge is out of scope here |
 | FHIR interoperability (Cloud Healthcare API FHIR R4) | Phase 2 | **A** `google_healthcare_fhir_store.r4` |
@@ -76,13 +76,17 @@ swaps the tokens back only in the reply to the signed-in person. Try it offline 
 
 The diagram is a good target. A few labels are out of date or promise more than an architecture can:
 
-1. **Vertex AI is now Gemini Enterprise Agent Platform.** Google renamed it on April 22, 2026. The API is
-   still `aiplatform.googleapis.com`, so Terraform and IAM roles keep their names.
+1. **Vertex AI is now the Gemini platform.** Google renamed Vertex AI to Gemini Enterprise Agent Platform on
+   April 22, 2026, then renamed it again to the **Gemini platform** (Google's name-changes page, updated
+   December 8, 2026). Terraform resources (`google_vertex_ai_*`), IAM roles (`roles/aiplatform.user`) and the
+   `aiplatform.googleapis.com` API keep their old names, so the code does not change with the brand.
 2. **Gemini 1.5 Pro and Flash are retired** (September 2025). This build uses `gemini-3.8-flash` for routine
-   turns and `gemini-4-argon` for the hardest ones, both generally available on December 29, 2026, and
-   listed for the Middle East region group that includes Doha. Check the model versions page before
-   each class: ids change and retire.
-3. **Agent Runtime (the managed agent host) is not offered in me-central1**, so the orchestrator runs on
+   turns, `gemini-4-argon` for the hardest ones and `gemini-3.5-flash-lite` for simple classification. All
+   three are stable model ids on Google's Gemini models page and generally available on the Gemini platform's
+   model versions page (checked December 29, 2026). "Argon" is the public name of Google's flagship model
+   since October 13, 2026, not a codename. All three are listed for the Middle East region group that
+   includes Doha. Check the model versions page before each class: ids change and retire.
+3. **Agent runtime (the managed agent host) is not offered in me-central1**, so the orchestrator runs on
    GKE, as the diagram already shows.
 4. **"Public subnets (3 availability zones)":** on Google Cloud the external load balancer and Cloud Armor
    are global and need no subnet, and the three zones are `me-central1-a`, `-b` and `-c`. The edge tier
@@ -94,8 +98,9 @@ The diagram is a good target. A few labels are out of date or promise more than 
    external IPs on every VM in the folder.
 7. **"HIPAA & PHI compliant":** an architecture can support compliance but cannot be compliant on its own.
    What HIPAA and Qatar's PDPPL each mean for a Doha hospital is in [region-and-compliance.md](region-and-compliance.md).
-8. **Apigee in Doha:** I could not confirm from Google's Apigee locations page that `me-central1` is an
-   Apigee runtime region. Check it before you plan Phase 4; the guide gives the fallback.
+8. **Apigee in Doha: confirmed.** Google's Apigee locations page lists `me-central1` as a runtime region and an
+   analytics region, and offers a Qatar data residency jurisdiction (`qa`) whose control plane is also in
+   `me-central1`. Phase 4 now provisions Apigee that way ([`apigee.tf`](phase-4-edge-autoscaling-cicd/terraform/apigee.tf)).
 9. **Secondary DR region:** Qatar has one Google Cloud region, so a second region means health data
    leaves the country. Phase 6 explains the in-country and cross-border options.
 
@@ -111,6 +116,8 @@ Cloud Build gate order and the links. Add `--tools` to also run `terraform valid
 and `otelcol-contrib validate` when they are on your PATH (they download providers and schemas).
 GitHub Actions runs all of them on every pull request ([healthcare-gcp-checks.yml](../../.github/workflows/healthcare-gcp-checks.yml)).
 
-Nothing here needs a live deployment. If you do apply it, the Terraform creates billable resources
+Nothing here needs a live deployment. To try it on real Google Cloud cheaply, use the optional
+[live lab](live-lab/README.md): a CMEK FHIR store in your own sandbox project, then teardown. If you do
+apply the full Phase 1, the Terraform creates billable resources
 (Cloud SQL Enterprise Plus, HA Redis, a regional GKE cluster): use `environment = "nonprod"` and the
 teardown notes in each phase.

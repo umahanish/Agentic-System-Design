@@ -40,3 +40,27 @@ variable "trusted_third_party_images" {
     "otel/opentelemetry-collector-contrib*",
   ]
 }
+
+variable "create_apigee" {
+  description = "Create the Apigee organization and instance. Off by default: Apigee is billed, and a project has one organization."
+  type        = bool
+  default     = false
+}
+
+variable "apigee_runtime_key" {
+  description = "CMEK key in me-central1 for the Apigee runtime database and instance disks."
+  type        = string
+  default     = null
+}
+
+variable "apigee_consumer_data_key" {
+  description = "CMEK key in me-central1 for API consumer data (data residency)."
+  type        = string
+  default     = null
+}
+
+variable "apigee_control_plane_key" {
+  description = "CMEK key for control plane data in the Qatar jurisdiction. Check the key location Apigee asks for when you provision."
+  type        = string
+  default     = null
+}

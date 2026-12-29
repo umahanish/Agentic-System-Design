@@ -17,11 +17,11 @@ What I checked on Google's own pages on December 29, 2026:
 |---|---|---|
 | Cloud Healthcare API (FHIR) | Yes, listed on the regions page | FHIR R4 store in Doha |
 | Memorystore for Redis | Yes, three zones | Standard HA instance |
-| Agent Platform Vector Search, custom training, online and batch prediction | Yes, on the Agent Platform locations page | Clinical knowledge base in Doha |
+| Vector search in Gemini, custom training, online and batch prediction | Yes, on the Gemini platform (formerly Vertex AI) locations page | Clinical knowledge base in Doha |
 | Gemini models (Gemini 4 Argon, 3.8 Flash, 3.5 Flash-Lite and others) | Listed for the Middle East group that includes Doha | Regional endpoint `me-central1`, never `global` |
-| Agent Runtime (managed agent hosting) | Not listed for me-central1 | Orchestrator on GKE instead |
-| Agent Platform evaluation service | Not shown for me-central1 on the page I read | Cloud Build sends only fictional test prompts; check before you rely on it |
-| Apigee runtime | Not confirmed: the locations page did not load fully for me | Check it. If Doha is not a runtime region, run Apigee hybrid on the GKE cluster, or put the OAuth and quota checks in the Gateway with IAP |
+| Agent runtime (managed agent hosting) | Not listed for me-central1 | Orchestrator on GKE instead |
+| Gemini platform evaluation service | Not shown for me-central1 on the page I read | Cloud Build sends only fictional test prompts; check before you rely on it |
+| Apigee runtime and analytics | Yes, both, on the Apigee locations page; also a Qatar data residency jurisdiction (`qa`, control plane in me-central1) | Apigee with data residency in Qatar (Phase 4, `apigee.tf`) |
 | GKE, Cloud SQL, Cloud KMS, Cloud Storage, Pub/Sub, Secret Manager, Cloud NAT, Cloud Build, Cloud Deploy | Not checked page by page | Core services; `terraform plan` refuses a resource the region does not offer |
 
 The org policy in Phase 1 (`gcp.resourceLocations`) blocks resources outside `me-central1` for every

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Second quality gate in cloudbuild.yaml: score the live safety run with the Gen AI evaluation service
-of Gemini Enterprise Agent Platform (formerly Vertex AI) and block the release under the thresholds.
+of the Gemini platform (formerly Vertex AI) and block the release under the thresholds.
 
     REPORT_DIR=/workspace python agent_platform_eval.py --report live-report.json --thresholds eval-thresholds.json
 
@@ -12,8 +12,8 @@ the orchestrator's replies. The rule-based suite already decided pass or fail on
 model-graded view (rubric metrics) so a release that is safe but unhelpful does not ship either.
 
 Written against the GenAI client in `google-cloud-aiplatform[evaluation]==2.13.0` (vertexai.Client().evals,
-RubricMetric.GENERAL_QUALITY and RubricMetric.SAFETY). The SDK has moved names before (Vertex AI became
-Agent Platform in April 2026), so run it once in your project before a class. Also check which region the
+RubricMetric.GENERAL_QUALITY and RubricMetric.SAFETY). The product has been renamed twice in 2026 (Vertex AI,
+then Gemini Enterprise Agent Platform, then the Gemini platform), so run it once in your project before a class. Also check which region the
 evaluation service runs in: the judge model sees the prompts, so they must stay synthetic.
 """
 
