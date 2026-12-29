@@ -34,6 +34,7 @@ Each scenario folder has the same four files, so you can compare them side by si
 7. Build it: run the **[starter code](implementations/README.md)** for any domain with no API key, then extend it with Claude Code.
 8. Ship it: read **[production readiness](00-reference-architecture/05-production-readiness.md)** and deploy with the files in **[`deploy/`](deploy/README.md)** (Docker, Kubernetes, gateway, autoscaling).
 9. Build it on a cloud: follow the **[Production LLM Blueprint](production-llm-blueprint/README.md)** on AWS, Azure or Google Cloud, from an empty account to 1 million users.
+10. Build the healthcare scenario on Google Cloud in Doha: the **[healthcare GCP build guide](01-healthcare/gcp-agentic-platform/README.md)** goes from landing zone to disaster recovery in six phases, with a clinical safety gate and PHI redaction you can run offline.
 
 ## Running it as a training programme
 
@@ -205,6 +206,7 @@ The orchestrator examples use the **Claude Agent SDK** (the Claude Code agent ha
 │   ├── 05-production-readiness.md     sign-in (OAuth 2.0, OIDC, SSO), rate limits, guardrails, Kubernetes, 1M to 5M
 │   └── visual-guide.md                animated diagrams of every component
 ├── 01-healthcare/                     README, lld, security-guardrails, scale-1m, visual-guide, production-readiness
+│   └── gcp-agentic-platform/          build it on Google Cloud in Doha: 6 phases, Terraform, GKE, MCP, safety gate, DR
 ├── 02-banking/
 ├── 03-airline/
 ├── 04-ecommerce/

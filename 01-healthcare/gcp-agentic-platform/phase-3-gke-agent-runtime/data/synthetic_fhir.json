@@ -1,0 +1,41 @@
+{
+  "_note": "Fictional patients, clinicians and slots made up for teaching. No real person, record or hospital.",
+  "patients": [
+    {
+      "resourceType": "Patient",
+      "id": "pt-1001",
+      "identifier": [{"system": "urn:example:mrn", "value": "MRN-400117"},
+                     {"system": "urn:example:national-id", "value": "29912345678"}],
+      "name": [{"given": ["Layla"], "family": "Haddad"}],
+      "gender": "female",
+      "birthDate": "1987-03-14",
+      "telecom": [{"system": "phone", "value": "+974 5555 0101"},
+                  {"system": "email", "value": "layla.haddad@example.org"}],
+      "conditions": ["Type 2 diabetes mellitus"],
+      "allergies": ["Penicillin"]
+    },
+    {
+      "resourceType": "Patient",
+      "id": "pt-1002",
+      "identifier": [{"system": "urn:example:mrn", "value": "MRN-400233"},
+                     {"system": "urn:example:national-id", "value": "28812398765"}],
+      "name": [{"given": ["Omar"], "family": "Rahman"}],
+      "gender": "male",
+      "birthDate": "1975-11-02",
+      "telecom": [{"system": "phone", "value": "+974 5555 0202"},
+                  {"system": "email", "value": "omar.rahman@example.org"}],
+      "conditions": ["Hypertension"],
+      "allergies": []
+    }
+  ],
+  "slots": [
+    {"id": "slot-201", "service": "Endocrinology", "start": "2027-01-10T09:00:00+03:00", "clinician": "Dr. Amal Example", "status": "free"},
+    {"id": "slot-202", "service": "Endocrinology", "start": "2027-01-10T10:30:00+03:00", "clinician": "Dr. Amal Example", "status": "free"},
+    {"id": "slot-301", "service": "Cardiology", "start": "2027-01-11T08:30:00+03:00", "clinician": "Dr. Karim Sample", "status": "free"}
+  ],
+  "knowledge_base": [
+    {"id": "kb-01", "title": "Fasting before a glucose test (fictional clinic leaflet)", "text": "Do not eat for 8 hours before a fasting glucose test. Water is allowed. Take your usual medicines unless your doctor told you otherwise."},
+    {"id": "kb-02", "title": "Blood pressure clinic preparation (fictional clinic leaflet)", "text": "Avoid caffeine and exercise for 30 minutes before your blood pressure check. Bring a list of your medicines."},
+    {"id": "kb-03", "title": "When to call emergency services (fictional clinic leaflet)", "text": "Chest pain, trouble breathing, signs of stroke or thoughts of self-harm need emergency care now. In Qatar call 999."}
+  ]
+}

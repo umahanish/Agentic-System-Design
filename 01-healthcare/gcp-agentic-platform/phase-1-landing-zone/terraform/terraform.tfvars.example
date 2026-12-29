@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (git ignores *.tfvars) and fill in your own values. Fictional examples below.
+org_id           = "123456789012"
+billing_account  = "000000-AAAAAA-BBBBBB"
+access_policy_id = "987654321"
+prefix           = "hc-doha"
+environment      = "nonprod"
+region           = "me-central1"
+dr_region        = "" # leave empty until legal approves a copy outside Qatar (Phase 6)
+admin_cidrs      = ["10.10.0.0/24"]

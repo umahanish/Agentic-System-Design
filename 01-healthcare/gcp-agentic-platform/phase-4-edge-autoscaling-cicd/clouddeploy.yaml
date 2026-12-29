@@ -1,0 +1,46 @@
+# Cloud Deploy pipeline (Phase 4, step 3): staging first, then production after a named approver.
+# Apply with: gcloud deploy apply --file=clouddeploy.yaml --region=me-central1 --project=PROJECT_APP
+apiVersion: deploy.cloud.google.com/v1
+kind: DeliveryPipeline
+metadata:
+  name: healthcare-agents
+description: Agent runtime to GKE in me-central1
+serialPipeline:
+  stages:
+    - targetId: staging
+      profiles: []
+      strategy:
+        standard:
+          verify: true # skaffold verify: the safety smoke test must pass in the cluster
+    - targetId: prod
+      profiles: []
+      strategy:
+        standard:
+          verify: true
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: staging
+description: Staging cluster with synthetic data only
+gke:
+  cluster: projects/PROJECT_APP_STAGING/locations/me-central1/clusters/hc-doha-n-agents
+  internalIp: true # the control plane has no public endpoint
+executionConfigs:
+  - usages: [RENDER, DEPLOY, VERIFY]
+    privatePool:
+      workerPool: projects/PROJECT_APP/locations/me-central1/workerPools/healthcare-private
+---
+apiVersion: deploy.cloud.google.com/v1
+kind: Target
+metadata:
+  name: prod
+description: Production cluster
+requireApproval: true # a clinical safety officer approves each production rollout
+gke:
+  cluster: projects/PROJECT_APP/locations/me-central1/clusters/hc-doha-p-agents
+  internalIp: true
+executionConfigs:
+  - usages: [RENDER, DEPLOY, VERIFY]
+    privatePool:
+      workerPool: projects/PROJECT_APP/locations/me-central1/workerPools/healthcare-private
