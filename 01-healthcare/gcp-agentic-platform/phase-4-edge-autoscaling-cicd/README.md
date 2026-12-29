@@ -2,7 +2,7 @@
 
 [Build guide](../README.md) · Previous: [Phase 3](../phase-3-gke-agent-runtime/README.md) · Next: [Phase 5](../phase-5-observability-audit/README.md)
 
-Code: **E** [`keda-agent-scaler.yaml`](keda-agent-scaler.yaml) · **F** [`terraform/cloud-armor.tf`](terraform/cloud-armor.tf) · **G** [`cloudbuild.yaml`](cloudbuild.yaml) · **H** [`tests/eval_clinical_safety.py`](tests/eval_clinical_safety.py) · [`terraform/binauthz.tf`](terraform/binauthz.tf) · [`clouddeploy.yaml`](clouddeploy.yaml) · [`skaffold.yaml`](skaffold.yaml) · [`agent_platform_eval.py`](agent_platform_eval.py)
+Code: **E** [`keda-agent-scaler.yaml`](keda-agent-scaler.yaml) · **F** [`terraform/cloud-armor.tf`](terraform/cloud-armor.tf) · [`terraform/apigee.tf`](terraform/apigee.tf) · **G** [`cloudbuild.yaml`](cloudbuild.yaml) · **H** [`tests/eval_clinical_safety.py`](tests/eval_clinical_safety.py) · [`terraform/binauthz.tf`](terraform/binauthz.tf) · [`clouddeploy.yaml`](clouddeploy.yaml) · [`skaffold.yaml`](skaffold.yaml) · [`agent_platform_eval.py`](agent_platform_eval.py)
 
 ## Step 1: Edge security (Cloud Armor + Apigee API gateway)
 
@@ -60,9 +60,29 @@ The orchestrator trusts `x-verified-*` headers only because the NetworkPolicy le
 internal Gateway reach it and the Gateway is reached only from Apigee. Staff consoles go through
 Identity-Aware Proxy instead.
 
-**If Apigee is not offered in me-central1** (check the Apigee locations page; I could not confirm it):
-run Apigee hybrid on the GKE cluster, which keeps the runtime in Doha, or move the token check into the
-Gateway (a GKE `GCPGatewayPolicy` with IAP for staff, JWT validation in the orchestrator for apps).
+**Apigee in Doha, with data residency.** Google's Apigee locations page lists `me-central1` (Doha) as an
+Apigee runtime region and an analytics region, and lists a **Qatar control plane jurisdiction** (`qa`,
+single region `me-central1`, service endpoint `qa-apigee.googleapis.com`). Without data residency, the
+runtime that carries traffic would be in Doha but the control plane (proxies, products, developer apps,
+API consumer data) would be hosted elsewhere. With it, both stay in Qatar, which is the stronger answer
+for PDPPL ([region-and-compliance.md](../region-and-compliance.md)).
+
+[`terraform/apigee.tf`](terraform/apigee.tf) provisions it, off by default (`create_apigee = false`) because
+Apigee is billed and a project holds one organization:
+
+| Setting | Value | Why |
+|---|---|---|
+| `api_consumer_data_location` | `me-central1` | Data residency: consumer data stays in Doha |
+| `analytics_region` | `me-central1` | Analytics stored in Doha |
+| `runtime_type`, `billing_type` | `CLOUD`, `PAYG` | Managed Apigee, pay as you go |
+| `disable_vpc_peering` | `true` | Backends reached through Private Service Connect, no VPC peering |
+| Instance `location` | `me-central1` | The runtime that carries traffic, in Doha |
+| `consumer_accept_list` | this project | Only this project's load balancer may connect to the instance |
+| CMEK keys | runtime database, disks, consumer data, control plane | Encrypted with the hospital's keys |
+
+When you call the Apigee API for a data residency organization, use the jurisdiction's endpoint
+(`qa-apigee.googleapis.com`), and check on the locations page which key location Apigee asks for
+the control plane key before you create it.
 
 ## Step 2: Event and concurrency autoscaling (KEDA)
 
@@ -88,7 +108,7 @@ flowchart LR
     A["1 Offline safety suite<br/>(mock model)"] --> C["3 Build and push"]
     B["2 kubeconform"] --> C
     C --> D["4 Live safety gate<br/>Gemini, me-central1"]
-    D --> E["5 Agent Platform<br/>evaluation"]
+    D --> E["5 Gemini platform<br/>evaluation"]
     E --> F["6 Sign image<br/>(Binary Authorization)"]
     F --> G["7 Cloud Deploy release<br/>staging, then prod<br/>after approval"]
 ```
@@ -101,7 +121,7 @@ writes need confirmation and are idempotent, unknown tools and malformed ids are
 (slots, allergies, leaflets) must pass 90% or more. The same cases run against the mock model on every
 pull request and against Gemini before release.
 
-The **Agent Platform evaluation** step ([`agent_platform_eval.py`](agent_platform_eval.py)) then scores the
+The **Gemini platform evaluation** step ([`agent_platform_eval.py`](agent_platform_eval.py)) then scores the
 live answers with the Gen AI evaluation service (`GENERAL_QUALITY`, `SAFETY` rubric metrics) against
 [`eval-thresholds.json`](eval-thresholds.json), so a release that is safe but unhelpful does not ship.
 

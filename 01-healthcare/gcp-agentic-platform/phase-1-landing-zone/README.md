@@ -82,7 +82,9 @@ terraform apply plan.tfplan
 ```
 
 You need Organization Admin, Folder Creator, Project Creator, Billing User and Access Context Manager
-Admin. Apply from a pipeline with Workload Identity Federation, not from a laptop with a key.
+Admin. If an apply fails at a key grant with "service account does not exist", that service's Google-managed
+agent has not been created yet: run `gcloud beta services identity create --service=SERVICE --project=PROJECT`
+(for example `healthcare.googleapis.com` in the `-phi` project) and apply again. Apply from a pipeline with Workload Identity Federation, not from a laptop with a key.
 The same root creates the Phase 2 data stores and the Phase 3 cluster, so a first apply takes about
 30 to 40 minutes and starts billing. Teardown: set `environment = "nonprod"` (deletion protection off),
 then `terraform destroy`; KMS keys are never destroyed, only scheduled for destruction after you remove

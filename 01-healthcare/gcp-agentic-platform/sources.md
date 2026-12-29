@@ -8,10 +8,13 @@
 - [Agent Platform locations for machine learning services](https://docs.cloud.google.com/vertex-ai/docs/general/locations): me-central1 has Vector Search, custom training and inference; Agent Runtime not listed there
 - [Agent Platform generative AI locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations): Gemini models listed for the Middle East group (Tel Aviv, Doha, Dammam)
 - [Gemini model versions and lifecycle](https://docs.cloud.google.com/gemini/platform/models/model-versions): `gemini-4-argon`, `gemini-3.8-flash`, `gemini-3.5-flash-lite` generally available
+- [Gemini API models](https://ai.google.dev/gemini-api/docs/models): `gemini-4-argon`, `gemini-3.8-flash` and `gemini-3.5-flash-lite` listed as stable model ids
+- [Gemini 3.8 Flash model page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash): model id `gemini-3.8-flash`
+- [Name changes from previous versions](https://docs.cloud.google.com/gemini/platform/name-changes?hl=en) (updated December 8, 2026): Vertex AI, then Gemini Enterprise Agent Platform, then the Gemini platform; Agent Engine is now Agent runtime; Vector Search is Vector search in Gemini
 - [Gemini 4 Argon on Google Cloud](https://cloud.google.com/blog/products/ai-machine-learning/gemini-4-argon-available-on-google-cloud) (October 13, 2026)
 - [Gemini 1.5 Flash 002 retirement thread](https://discuss.ai.google.dev/t/gemini-1-5-flash-002-discontinuation-date-is-september-24-2025-its-too-short-we-hopt-at-least-5-years/47703): September 24, 2025
 - [Introducing Gemini Enterprise Agent Platform](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform/) (April 22, 2026): "the evolution of Vertex AI" (also in the Production LLM Blueprint's sources)
-- [Apigee locations](https://docs.cloud.google.com/apigee/docs/locations): could not read the runtime table; check `me-central1` yourself
+- [Apigee locations](https://docs.cloud.google.com/apigee/docs/locations): Doha (`me-central1`) listed as a runtime region and an analytics region; Qatar control plane jurisdiction `qa` (single region `me-central1`, endpoint `qa-apigee.googleapis.com`). Read December 29, 2026 from Google's documentation mirror at [docs.cloud.google.cn](https://docs.cloud.google.cn/apigee/docs/locations), because the docs.cloud.google.com page was too long to read in full
 - [Cloud Armor custom rules language](https://docs.cloud.google.com/armor/docs/rules-language-reference?hl=en): `int()`, `has()`, `origin.region_code`, `evaluatePreconfiguredWaf`, OWASP CRS 4.22 rule sets such as `sqli-v422-stable`
 - [Gen AI evaluation with the GenAI client](https://cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-genai-sdk): `vertexai.Client().evals.evaluate`; `RubricMetric.GENERAL_QUALITY` and `SAFETY` checked in `google-cloud-aiplatform` 2.13.0
 

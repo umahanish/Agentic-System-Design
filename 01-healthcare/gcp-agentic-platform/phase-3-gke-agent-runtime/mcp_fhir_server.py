@@ -129,16 +129,19 @@ class HealthcareApiBackend:
 
     FHIR_STORE is the full resource name, for example
     projects/PROJECT/locations/me-central1/datasets/clinical/fhirStores/fhir-r4
+    Load the fictional patients into a sandbox store with load_synthetic_fhir.py (LAB.md, Lab 8).
     """
 
     API = "https://healthcare.googleapis.com/v1"
 
-    def __init__(self, fhir_store: str) -> None:
-        import google.auth  # noqa: PLC0415
-        from google.auth.transport.requests import AuthorizedSession  # noqa: PLC0415
+    def __init__(self, fhir_store: str, session: Any = None) -> None:
+        if session is None:
+            import google.auth  # noqa: PLC0415
+            from google.auth.transport.requests import AuthorizedSession  # noqa: PLC0415
 
-        credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
-        self._session = AuthorizedSession(credentials)  # Workload Identity: no key file anywhere
+            credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+            session = AuthorizedSession(credentials)  # Workload Identity on GKE: no key file anywhere
+        self._session = session
         self._base = f"{self.API}/{fhir_store}/fhir"
 
     def _get(self, path: str, params: dict[str, str] | None = None) -> dict[str, Any]:
@@ -148,12 +151,30 @@ class HealthcareApiBackend:
         response.raise_for_status()
         return response.json()
 
+    def _search(self, kind: str, params: dict[str, str]) -> list[dict[str, Any]]:
+        return [entry["resource"] for entry in self._get(kind, params).get("entry", [])]
+
+    @staticmethod
+    def _text(concept: dict[str, Any]) -> str:
+        return concept.get("text") or next((c.get("display", "") for c in concept.get("coding", [])), "")
+
     def patient(self, patient_id: str) -> dict[str, Any] | None:
-        return self._get(f"Patient/{patient_id}") or None
+        record = self._get(f"Patient/{patient_id}")
+        if not record:
+            return None
+        # In FHIR, conditions and allergies are resources of their own that point at the patient.
+        ref = {"patient": f"Patient/{patient_id}", "_count": "50"}
+        record["conditions"] = [self._text(c.get("code", {})) for c in self._search("Condition", ref)]
+        record["allergies"] = [self._text(a.get("code", {})) for a in self._search("AllergyIntolerance", ref)]
+        return record
 
     def slots(self, service: str) -> list[dict[str, Any]]:
-        bundle = self._get("Slot", {"service-type:text": service, "status": "free", "_count": "10"})
-        return [entry["resource"] for entry in bundle.get("entry", [])]
+        found = []
+        for slot in self._search("Slot", {"status": "free", "_count": "50"}):
+            names = [self._text(t) for t in slot.get("serviceType", [])]
+            if any(n.lower() == service.lower() for n in names):
+                found.append({"id": slot["id"], "start": slot["start"], "service": service, "status": "free"})
+        return found
 
     def book(self, patient_id: str, slot_id: str, idempotency_key: str) -> dict[str, Any]:
         appointment = {
@@ -174,8 +195,8 @@ class HealthcareApiBackend:
                 "status": created.get("status")}
 
     def knowledge(self) -> list[dict[str, Any]]:
-        # On the cluster the clinical RAG tool queries Vector Search (Phase 3); see clinical_rag_search.
-        return []
+        # On the cluster the clinical RAG tool queries Vector Search in Gemini; offline it uses the leaflets.
+        return SyntheticBackend().knowledge()
 
 
 # --------------------------------------------------------------------------------------------------
@@ -295,7 +316,7 @@ def build_server(tools: FhirTools):
 
 
 def demo() -> None:
-    tools = FhirTools(SyntheticBackend())
+    tools = FhirTools(backend_from_env())  # FHIR_STORE set: your sandbox store (Lab 8); unset: offline
     clinician = Caller("clinician-demo", frozenset({"user/Patient.read", "user/Slot.read",
                                                     "user/Appointment.write", "user/DocumentReference.read"}))
     print("fhir_patient_lookup:", json.dumps(tools.fhir_patient_lookup(clinician, "pt-1001"), indent=2))

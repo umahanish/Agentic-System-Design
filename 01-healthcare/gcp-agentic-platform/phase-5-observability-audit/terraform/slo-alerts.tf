@@ -85,7 +85,7 @@ resource "google_monitoring_alert_policy" "saturation" {
   notification_channels = var.notification_channels
   documentation {
     mime_type = "text/markdown"
-    content   = "KEDA is at its maximum or nodes cannot be added. Check the ScaledObject, node pool limits and Agent Platform quota."
+    content   = "KEDA is at its maximum or nodes cannot be added. Check the ScaledObject, node pool limits and Gemini platform quota."
   }
 }
 

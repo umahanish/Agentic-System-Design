@@ -27,7 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 P1, P3, P4, P5 = (HERE / "phase-1-landing-zone", HERE / "phase-3-gke-agent-runtime",
                   HERE / "phase-4-edge-autoscaling-cicd", HERE / "phase-5-observability-audit")
-TF_ROOTS = [P1 / "terraform", P4 / "terraform", P5 / "terraform"]
+TF_ROOTS = [P1 / "terraform", P4 / "terraform", P5 / "terraform", HERE / "live-lab" / "terraform"]
 K8S_AGENTS = P3 / "k8s-agents.yaml"
 KEDA = P4 / "keda-agent-scaler.yaml"
 SAFETY_SUITE = "tests/eval_clinical_safety.py"
@@ -49,7 +49,8 @@ def outcome(problems: list[str], name: str, fix: str = "") -> None:
 
 def run(name: str, cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> None:
     full_env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **(env or {}))
-    full_env.pop("GOOGLE_CLOUD_PROJECT", None)  # never call a real model from the checks
+    for live in ("GOOGLE_CLOUD_PROJECT", "FHIR_STORE", "MCP_SERVER_URL", "MODEL_BACKEND", "REDIS_HOST"):
+        full_env.pop(live, None)  # the checks never touch a real model, store or cluster
     proc = subprocess.run(cmd, cwd=cwd, env=full_env, capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=600)
     out = (proc.stdout + proc.stderr).strip().splitlines()
@@ -331,6 +332,7 @@ def main() -> int:
                                         str(Path(tempfile.gettempdir()) / "hc-safety-report.json")], P4)
     run("MCP FHIR server demo", [py, "-I", "mcp_fhir_server.py", "--demo"], P3)
     run("Orchestrator demo", [py, "-I", "agent_orchestrator.py", "--demo"], P3)
+    run("Lab 8 loader builds the FHIR transaction (dry run)", [py, "-I", "load_synthetic_fhir.py", "--dry-run"], P3)
     terraform_rules()
     if importlib.util.find_spec("yaml"):
         manifest_rules()

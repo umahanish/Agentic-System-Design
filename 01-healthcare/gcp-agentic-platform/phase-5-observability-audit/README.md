@@ -35,7 +35,7 @@ collector image to the version you validated, run it with its own Workload Ident
 [`audit-vault.tf`](terraform/audit-vault.tf) makes sure the answer exists:
 
 - **Data Access audit logs on** (they are off by default) for the Healthcare API, Cloud SQL, Storage,
-  Redis, Agent Platform, DLP, Secret Manager and KMS, on the whole folder.
+  Redis, the Gemini platform, DLP, Secret Manager and KMS, on the whole folder.
 - **A folder-level sink** sends every audit log from every project in the folder, including projects
   created later, to one log bucket in the `-sec` project.
 - **The bucket** is in `me-central1`, encrypted with the `logging` CMEK key, keeps entries for
@@ -51,7 +51,7 @@ public buckets, open firewall rules and unusual IAM grants.
 ### PHI incident steps (linked from the PHI leak alert)
 
 1. Do not delete anything. Note the alert time and the session ids in the orchestrator log line.
-2. In the audit vault, query the sessions' service account calls to the FHIR store and Agent Platform
+2. In the audit vault, query the sessions' service account calls to the FHIR store and the Gemini platform
    for the 30 minutes around the alert.
 3. If PHI reached a log or trace, restrict that log bucket's access and ask Google support about
    purging; the audit vault itself is locked and stays as evidence.
