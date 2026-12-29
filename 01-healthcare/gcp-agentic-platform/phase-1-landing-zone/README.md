@@ -45,9 +45,9 @@ Things to point out in class:
   works is a rule you can read: health checks, internal tiers, Google APIs through PSC.
 - **NAT exists but is closed.** The deny-all egress rule also blocks the internet for the app tier. To
   call an approved outside API (a payer, a pharmacy), add one egress rule for its address range.
-- **Google APIs through Private Service Connect.** A private DNS zone points `*.googleapis.com` at
-  `restricted.googleapis.com` on 10.50.0.1. Pods reach Gemini, FHIR and KMS without leaving Google's
-  network, and only APIs that VPC Service Controls protects resolve.
+- **Google APIs through Private Service Connect.** A DNS response policy answers `*.googleapis.com`
+  and `restricted.googleapis.com` with 10.50.0.1 inside the VPC. Pods reach Gemini, FHIR and KMS without
+  leaving Google's network, and only APIs that VPC Service Controls protects are served.
 - **The hospital EHR** connects over HA VPN (created only when you set `ehr_vpn_peer_ips`) or, for
   production volumes, Dedicated or Partner Interconnect. The router advertises the app tier only, so
   the EHR network never learns a route to the PHI tier.
