@@ -25,8 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install PyYAML (pinned by constraints.txt)
-        run: 'python -m pip install --only-binary :all: -c constraints.txt pyyaml'
+      - name: Install PyYAML (exact version and hashes)
+        run: 'python -m pip install --only-binary :all: --require-hashes -r "${MODULE}/ci-requirements.lock"'
       - name: Install Terraform, kubeconform and otelcol-contrib (checksums verified)
         run: |
           set -euo pipefail
