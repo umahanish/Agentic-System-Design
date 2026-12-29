@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          get() { curl --proto "=https" --tlsv1.2 -fsSLO "$1"; }
+          get() { local url="$1"; curl --proto "=https" --tlsv1.2 -fsSLO "$url"; }
           t="https://releases.hashicorp.com/terraform/${TF_VERSION}"
           get "${t}/terraform_${TF_VERSION}_linux_amd64.zip"
           get "${t}/terraform_${TF_VERSION}_SHA256SUMS"

@@ -553,7 +553,9 @@ def serve(orchestrator: Orchestrator, host: str, port: int) -> None:
         def log_message(self, *args: Any) -> None:  # request lines can carry ids: log nothing here
             return
 
-    ThreadingHTTPServer((host, port), Handler).serve_forever()
+    # Plain HTTP inside the pod on purpose: TLS ends at the internal Gateway, and pod-to-pod traffic is
+    # mTLS from Cloud Service Mesh. HOST defaults to 127.0.0.1 off the cluster.
+    ThreadingHTTPServer((host, port), Handler).serve_forever()  # NOSONAR
 
 
 def work(orchestrator: Orchestrator, subscription: str) -> None:

@@ -181,7 +181,7 @@ resource "google_compute_subnetwork" "edge" {
 }
 
 # Proxy-only subnets carry no VM traffic and do not support flow logs; the load balancer logs instead.
-resource "google_compute_subnetwork" "proxy_only" {
+resource "google_compute_subnetwork" "proxy_only" { # NOSONAR: flow logs are not supported here
   project       = google_project.this["network"].project_id
   name          = "${local.prefix}-proxy-only"
   region        = var.region
@@ -908,7 +908,7 @@ resource "google_secret_manager_regional_secret_version" "redis_auth" {
 
 # The access-log bucket is the end of the logging chain: it does not log its own reads (that would loop).
 # Its contents are protected by the perimeter, CMEK and Data Access audit logs instead.
-resource "google_storage_bucket" "access_logs" {
+resource "google_storage_bucket" "access_logs" { # NOSONAR: end of the logging chain
   project                     = google_project.this["data"].project_id
   name                        = "${local.prefix}-access-logs"
   location                    = upper(var.region)
