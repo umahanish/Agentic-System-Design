@@ -28,6 +28,9 @@ HERE = Path(__file__).resolve().parent
 P1, P3, P4, P5 = (HERE / "phase-1-landing-zone", HERE / "phase-3-gke-agent-runtime",
                   HERE / "phase-4-edge-autoscaling-cicd", HERE / "phase-5-observability-audit")
 TF_ROOTS = [P1 / "terraform", P4 / "terraform", P5 / "terraform"]
+K8S_AGENTS = P3 / "k8s-agents.yaml"
+KEDA = P4 / "keda-agent-scaler.yaml"
+SAFETY_SUITE = "tests/eval_clinical_safety.py"
 REQUIRE_ALL = os.environ.get("REQUIRE_ALL") == "1"
 results: list[str] = []
 
@@ -83,9 +86,9 @@ STRUCTURE = {
                                     "Step 3: On-call SLO alert policies (Cloud Monitoring)"],
     "phase-6-disaster-recovery": ["Phase 6: Complete Disaster Recovery & Failover Runbook"],
 }
-FILES_A_TO_I = [P1 / "terraform/main.tf", P3 / "k8s-agents.yaml", P3 / "mcp_fhir_server.py",
-                P3 / "agent_orchestrator.py", P4 / "keda-agent-scaler.yaml", P4 / "terraform/cloud-armor.tf",
-                P4 / "cloudbuild.yaml", P4 / "tests/eval_clinical_safety.py", P5 / "otel-collector-config.yaml"]
+FILES_A_TO_I = [P1 / "terraform/main.tf", K8S_AGENTS, P3 / "mcp_fhir_server.py",
+                P3 / "agent_orchestrator.py", KEDA, P4 / "terraform/cloud-armor.tf",
+                P4 / "cloudbuild.yaml", P4 / SAFETY_SUITE, P5 / "otel-collector-config.yaml"]
 
 
 def structure() -> None:
@@ -114,54 +117,63 @@ def tf_blocks(text: str) -> list[tuple[str, str, str]]:
     return blocks
 
 
+def missing(body: str, rules: list[tuple[str, str]]) -> list[str]:
+    """The description of every (pattern, description) rule whose pattern is not in body."""
+    return [what for pattern, what in rules if not re.search(pattern, body)]
+
+
+SQL_RULES = [(r"ipv4_enabled\s*=\s*false", "ipv4_enabled = false (no public IP)"),
+             (r"encryption_key_name", "a CMEK key"), (r"ssl_mode", "required TLS")]
+BUCKET_RULES = [(r"uniform_bucket_level_access\s*=\s*true", "uniform access"),
+                (r'public_access_prevention\s*=\s*"enforced"', "public access prevention"),
+                (r"default_kms_key_name", "a CMEK key"), (r"versioning \{\s*enabled\s*=\s*true", "versioning")]
+REDIS_RULES = [(r"auth_enabled\s*=\s*true", "AUTH"), (r"SERVER_AUTHENTICATION", "TLS"),
+               (r"customer_managed_key", "a CMEK key")]
+GKE_RULES = [(r"enable_private_nodes\s*=\s*true", "private nodes"),
+             (r"enable_private_endpoint\s*=\s*true", "a private endpoint"), (r"workload_pool", "Workload Identity"),
+             (r"ADVANCED_DATAPATH", "Dataplane V2"), (r"database_encryption", "CMEK secrets"),
+             (r"binary_authorization", "Binary Authorization")]
+
+
+def resource_problems(kind: str, body: str) -> list[str]:
+    """What one Terraform resource is missing, by its type."""
+    if kind == "google_sql_database_instance":
+        return missing(body, SQL_RULES)
+    if kind == "google_storage_bucket":
+        return missing(body, BUCKET_RULES)
+    if kind == "google_redis_instance":
+        return missing(body, REDIS_RULES)
+    if kind == "google_container_cluster":
+        return missing(body, GKE_RULES)
+    if kind == "google_kms_crypto_key" and "ENCRYPT_DECRYPT" in body:
+        return missing(body, [(r"rotation_period", "a rotation period")])
+    if kind == "google_compute_subnetwork" and "REGIONAL_MANAGED_PROXY" not in body:
+        return missing(body, [(r"log_config", "flow logs")])
+    if kind == "google_compute_firewall" and re.search(r'"INGRESS"[\s\S]*allow \{', body) and '"0.0.0.0/0"' in body:
+        return ["an allow rule from anywhere"]
+    return []
+
+
+def file_problems(tf: Path) -> list[str]:
+    text = tf.read_text(encoding="utf-8")
+    where = f"{tf.parent.parent.name}/{tf.name}"
+    problems = []
+    if re.search(r'"roles/(owner|editor)"', text):
+        problems.append(f"{where}: grants a basic role")
+    if re.search(r'password\s*=\s*"[^"]+"|secret_data\s*=\s*"', text):
+        problems.append(f"{where}: plaintext secret")
+    for kind, name, body in tf_blocks(text):
+        problems += [f"{kind}.{name}: needs {what}" for what in resource_problems(kind, body)]
+    return problems
+
+
 def terraform_rules() -> None:
     problems = []
     for root in TF_ROOTS:
-        versions = (root / "versions.tf").read_text(encoding="utf-8")
-        if 'version = "~> 8.0"' not in versions:
-            problems.append(f"{root.name}: provider version not pinned to ~> 8.0")
+        if 'version = "~> 8.0"' not in (root / "versions.tf").read_text(encoding="utf-8"):
+            problems.append(f"{root.parent.name}: provider version not pinned to ~> 8.0")
         for tf in sorted(root.glob("*.tf")):
-            text = tf.read_text(encoding="utf-8")
-            where = f"{tf.parent.parent.name}/{tf.name}"
-            if re.search(r'"roles/(owner|editor)"', text):
-                problems.append(f"{where}: grants a basic role")
-            if re.search(r'password\s*=\s*"[^"]+"|secret_data\s*=\s*"', text):
-                problems.append(f"{where}: plaintext secret")
-            for kind, name, body in tf_blocks(text):
-                ref = f"{kind}.{name}"
-                if kind == "google_sql_database_instance":
-                    if "ipv4_enabled" not in body or re.search(r"ipv4_enabled\s*=\s*true", body):
-                        problems.append(f"{ref}: public IP allowed (set ipv4_enabled = false)")
-                    if "encryption_key_name" not in body:
-                        problems.append(f"{ref}: no CMEK key")
-                    if "ssl_mode" not in body:
-                        problems.append(f"{ref}: TLS not required")
-                if kind == "google_storage_bucket":
-                    for pattern, what in [(r"uniform_bucket_level_access\s*=\s*true", "uniform access"),
-                                          (r'public_access_prevention\s*=\s*"enforced"', "public access prevention"),
-                                          (r"default_kms_key_name", "CMEK key"),
-                                          (r"versioning \{\s*enabled\s*=\s*true", "versioning")]:
-                        if not re.search(pattern, body):
-                            problems.append(f"{ref}: no {what}")
-                if kind == "google_redis_instance":
-                    if not re.search(r"auth_enabled\s*=\s*true", body):
-                        problems.append(f"{ref}: AUTH off")
-                    if "SERVER_AUTHENTICATION" not in body:
-                        problems.append(f"{ref}: no TLS")
-                    if "customer_managed_key" not in body:
-                        problems.append(f"{ref}: no CMEK key")
-                if kind == "google_kms_crypto_key" and "ENCRYPT_DECRYPT" in body and "rotation_period" not in body:
-                    problems.append(f"{ref}: no rotation")
-                if kind == "google_compute_firewall" and "allow {" in body and '"0.0.0.0/0"' in body \
-                        and '"INGRESS"' in body:
-                    problems.append(f"{ref}: allows ingress from anywhere")
-                if kind == "google_container_cluster":
-                    for needed in ("enable_private_nodes    = true", "enable_private_endpoint = true",
-                                   "workload_pool", "ADVANCED_DATAPATH", "database_encryption", "binary_authorization"):
-                        if needed not in body:
-                            problems.append(f"{ref}: missing {needed.split()[0]}")
-                if kind == "google_compute_subnetwork" and "REGIONAL_MANAGED_PROXY" not in body and "log_config" not in body:
-                    problems.append(f"{ref}: no flow logs")
+            problems += file_problems(tf)
     outcome(problems, "Terraform security rules (no public IP, CMEK, TLS, least privilege, pinned provider)",
             "see the phase guide for the setting each rule protects")
 
@@ -175,43 +187,49 @@ def load_yaml(path: Path) -> list[dict]:
     return [d for d in yaml.safe_load_all(path.read_text(encoding="utf-8")) if d]
 
 
-def manifest_rules() -> None:
-    docs = load_yaml(P3 / "k8s-agents.yaml") + load_yaml(P4 / "keda-agent-scaler.yaml")
+def namespace_problems(docs: list[dict]) -> list[str]:
     problems = []
-    namespaces = {d["metadata"]["name"] for d in docs if d["kind"] == "Namespace"}
-    for ns in namespaces:
-        labels = next(d for d in docs if d["kind"] == "Namespace" and d["metadata"]["name"] == ns)["metadata"]["labels"]
-        if labels.get("pod-security.kubernetes.io/enforce") != "restricted":
+    for ns_doc in (d for d in docs if d["kind"] == "Namespace"):
+        ns = ns_doc["metadata"]["name"]
+        if ns_doc["metadata"]["labels"].get("pod-security.kubernetes.io/enforce") != "restricted":
             problems.append(f"namespace {ns}: Pod Security not restricted")
-        deny = [d for d in docs if d["kind"] == "NetworkPolicy" and d["metadata"]["namespace"] == ns
-                and d["spec"].get("podSelector") == {} and set(d["spec"].get("policyTypes", [])) == {"Ingress", "Egress"}]
-        if not deny:
+        if not any(d["kind"] == "NetworkPolicy" and d["metadata"]["namespace"] == ns
+                   and d["spec"].get("podSelector") == {}
+                   and set(d["spec"].get("policyTypes", [])) == {"Ingress", "Egress"} for d in docs):
             problems.append(f"namespace {ns}: no default deny-all NetworkPolicy")
+    return problems
+
+
+def container_problems(where: str, c: dict) -> list[str]:
+    sc, res = c.get("securityContext", {}), c.get("resources", {})
+    checks = [(sc.get("readOnlyRootFilesystem") is True, "writable root filesystem"),
+              (sc.get("allowPrivilegeEscalation") is False, "privilege escalation allowed"),
+              (sc.get("capabilities", {}).get("drop") == ["ALL"], "capabilities not dropped"),
+              (not c["image"].endswith(":latest") and ":" in c["image"].rsplit("/", 1)[-1], "image has no fixed tag")]
+    problems = [f"{where}: {what}" for ok, what in checks if not ok]
+    problems += [f"{where}: no {key} {part}" for part in ("requests", "limits")
+                 for key in ("cpu", "memory", "ephemeral-storage") if key not in res.get(part, {})]
+    return problems
+
+
+def workload_problems(d: dict) -> list[str]:
+    name, pod = d["metadata"]["name"], d["spec"]["template"]["spec"]
+    problems = [] if pod.get("automountServiceAccountToken") is False else [f"{name}: token automounted"]
+    if not pod.get("securityContext", {}).get("runAsNonRoot"):
+        problems.append(f"{name}: may run as root")
+    for c in pod["containers"]:
+        problems += container_problems(f"{name}/{c['name']}", c)
+    return problems
+
+
+def manifest_rules() -> None:
+    docs = load_yaml(K8S_AGENTS) + load_yaml(KEDA)
+    problems = namespace_problems(docs)
     for d in docs:
         if d["kind"] == "ServiceAccount" and d.get("automountServiceAccountToken") is not False:
             problems.append(f"ServiceAccount {d['metadata']['name']}: token automounted")
-        if d["kind"] != "Deployment":
-            continue
-        name, pod = d["metadata"]["name"], d["spec"]["template"]["spec"]
-        if pod.get("automountServiceAccountToken") is not False:
-            problems.append(f"{name}: token automounted")
-        if not pod.get("securityContext", {}).get("runAsNonRoot"):
-            problems.append(f"{name}: may run as root")
-        for c in pod["containers"]:
-            sc, res = c.get("securityContext", {}), c.get("resources", {})
-            if sc.get("readOnlyRootFilesystem") is not True:
-                problems.append(f"{name}/{c['name']}: writable root filesystem")
-            if sc.get("allowPrivilegeEscalation") is not False:
-                problems.append(f"{name}/{c['name']}: privilege escalation allowed")
-            if sc.get("capabilities", {}).get("drop") != ["ALL"]:
-                problems.append(f"{name}/{c['name']}: capabilities not dropped")
-            for part in ("requests", "limits"):
-                for key in ("cpu", "memory", "ephemeral-storage"):
-                    if key not in res.get(part, {}):
-                        problems.append(f"{name}/{c['name']}: no {key} {part[:-1]}")
-            if c["image"].endswith(":latest") or ":" not in c["image"].rsplit("/", 1)[-1]:
-                problems.append(f"{name}/{c['name']}: image has no fixed tag")
-    for d in docs:
+        if d["kind"] == "Deployment":
+            problems += workload_problems(d)
         if d["kind"] == "ScaledObject" and d["spec"]["minReplicaCount"] < 1:
             problems.append(f"ScaledObject {d['metadata']['name']}: can scale to zero")
     outcome(problems, f"Kubernetes rules on {len(docs)} resources (deny-all, non-root, read-only, limits)",
@@ -287,7 +305,7 @@ def tools() -> None:
         run("kubeconform (with CRD schemas)", [kc, "-strict", "-summary", "-kubernetes-version", "1.35.0",
             "-schema-location", "default", "-schema-location",
             "https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json",
-            str(P3 / "k8s-agents.yaml"), str(P4 / "keda-agent-scaler.yaml")], HERE)
+            str(K8S_AGENTS), str(KEDA)], HERE)
     else:
         record("SKIP", "kubeconform", "kubeconform not on PATH")
     otel = shutil.which("otelcol-contrib")
@@ -305,8 +323,8 @@ def main() -> int:
     py = sys.executable
     print(f"Python {sys.version.split()[0]}\n")
     structure()
-    run("Clinical safety suite (14 tests)", [py, "-m", "unittest", "tests/eval_clinical_safety.py"], P4)
-    run("Clinical safety gate report", [py, "tests/eval_clinical_safety.py", "--report",
+    run("Clinical safety suite (14 tests)", [py, "-m", "unittest", SAFETY_SUITE], P4)
+    run("Clinical safety gate report", [py, SAFETY_SUITE, "--report",
                                         str(Path(tempfile.gettempdir()) / "hc-safety-report.json")], P4)
     run("MCP FHIR server demo", [py, "-I", "mcp_fhir_server.py", "--demo"], P3)
     run("Orchestrator demo", [py, "-I", "agent_orchestrator.py", "--demo"], P3)

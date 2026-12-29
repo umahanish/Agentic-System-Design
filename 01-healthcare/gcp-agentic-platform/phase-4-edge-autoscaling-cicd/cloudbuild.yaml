@@ -75,11 +75,12 @@ steps:
     env:
       - GOOGLE_CLOUD_PROJECT=${PROJECT_ID}
       - EVAL_LOCATION=${_REGION}
+      - REPORT_DIR=/workspace
     args:
       - -c
       - |
-        pip install --no-cache-dir --quiet -r requirements-eval.txt &&
-        python -I agent_platform_eval.py --report /workspace/live-report.json --thresholds eval-thresholds.json
+        pip install --no-cache-dir --quiet --only-binary :all: -r requirements-eval.txt &&
+        python -I agent_platform_eval.py --report live-report.json --thresholds eval-thresholds.json
 
   # 6. Sign: Binary Authorization admits only images this attestor signed after every gate passed.
   - id: attest

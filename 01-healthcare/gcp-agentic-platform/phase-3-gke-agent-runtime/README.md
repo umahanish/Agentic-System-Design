@@ -2,7 +2,7 @@
 
 [Build guide](../README.md) · Previous: [Phase 2](../phase-2-phi-data-stores/README.md) · Next: [Phase 4](../phase-4-edge-autoscaling-cicd/README.md)
 
-Code: **A** [`main.tf`](../phase-1-landing-zone/terraform/main.tf) (Phase 3 section) · **B** [`k8s-agents.yaml`](k8s-agents.yaml) · **C** [`mcp_fhir_server.py`](mcp_fhir_server.py) · **D** [`agent_orchestrator.py`](agent_orchestrator.py) · [`Dockerfile`](Dockerfile) · [`requirements.txt`](requirements.txt) · [`data/synthetic_fhir.json`](data/synthetic_fhir.json)
+Code: **A** [`main.tf`](../phase-1-landing-zone/terraform/main.tf) (Phase 3 section) · **B** [`k8s-agents.yaml`](k8s-agents.yaml) · **C** [`mcp_fhir_server.py`](mcp_fhir_server.py) · **D** [`agent_orchestrator.py`](agent_orchestrator.py) · [`Dockerfile`](Dockerfile) · [`requirements.txt`](requirements.txt) · [`requirements.lock`](requirements.lock) · [`data/synthetic_fhir.json`](data/synthetic_fhir.json)
 
 ## Step 1: Provision regional GKE cluster
 
@@ -97,6 +97,12 @@ layer; the deterministic checks here stay in front because they cost nothing and
 **Where LangGraph or ADK fit.** The diagram names them. Either replaces step 4's loop with a graph
 (nodes for triage, scheduling, chart summary), and steps 1 to 3, 5 and 6 stay exactly where they are:
 around the graph, not inside it.
+
+**The image.** The [`Dockerfile`](Dockerfile) installs from [`requirements.lock`](requirements.lock), which
+pins all 82 packages (dependencies included) to exact versions and wheel hashes, with `--only-binary`
+so no setup script runs at build time, and runs as a fixed non-root user. After changing
+`requirements.txt`, regenerate the lock with a resolver that writes hashes (for example
+`uv pip compile --generate-hashes --python-version 3.13 requirements.txt -o requirements.lock`).
 
 ## Deploy (live environment only)
 

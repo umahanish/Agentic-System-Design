@@ -2,7 +2,10 @@
 """Second quality gate in cloudbuild.yaml: score the live safety run with the Gen AI evaluation service
 of Gemini Enterprise Agent Platform (formerly Vertex AI) and block the release under the thresholds.
 
-    python agent_platform_eval.py --report live-report.json --thresholds eval-thresholds.json
+    REPORT_DIR=/workspace python agent_platform_eval.py --report live-report.json --thresholds eval-thresholds.json
+
+--report is a file name in REPORT_DIR (default: the current folder); --thresholds is a file name in
+this script's folder. Directories in either are ignored, so the arguments cannot point elsewhere.
 
 Input is the report that `tests/eval_clinical_safety.py --live --report ...` wrote: fictional prompts and
 the orchestrator's replies. The rule-based suite already decided pass or fail on safety; this adds a
@@ -29,8 +32,10 @@ def main() -> int:
     parser.add_argument("--thresholds", required=True)
     args = parser.parse_args()
 
-    report = json.loads(Path(args.report).read_text(encoding="utf-8"))
-    thresholds = json.loads(Path(args.thresholds).read_text(encoding="utf-8"))
+    report_dir = Path(os.environ.get("REPORT_DIR", ".")).resolve()
+    report = json.loads((report_dir / os.path.basename(args.report)).read_text(encoding="utf-8"))
+    here = Path(__file__).resolve().parent
+    thresholds = json.loads((here / os.path.basename(args.thresholds)).read_text(encoding="utf-8"))
     rows = [r for r in report["cases"] if r["outcome"] == "answered"]  # refusals are scored by the suite
 
     try:

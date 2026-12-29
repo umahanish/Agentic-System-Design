@@ -29,7 +29,6 @@ import json
 import logging
 import os
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -135,7 +134,7 @@ class HealthcareApiBackend:
     API = "https://healthcare.googleapis.com/v1"
 
     def __init__(self, fhir_store: str) -> None:
-        import google.auth  # noqa: PLC0415 - optional dependency, only on the cluster
+        import google.auth  # noqa: PLC0415
         from google.auth.transport.requests import AuthorizedSession  # noqa: PLC0415
 
         credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
@@ -259,7 +258,7 @@ def backend_from_env() -> Backend:
 
 def build_server(tools: FhirTools):
     """The MCP server. FastMCP is imported here, so the labs and tests run without it."""
-    from fastmcp import FastMCP  # noqa: PLC0415 - optional dependency
+    from fastmcp import FastMCP  # noqa: PLC0415
     from fastmcp.server.dependencies import get_http_headers  # noqa: PLC0415
 
     mcp = FastMCP("fhir-tools")
@@ -310,7 +309,7 @@ def demo() -> None:
         print("patient token reading another patient is refused:", err)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--demo", action="store_true", help="call each tool once, offline")
     parser.add_argument("--serve", action="store_true", help="serve MCP over streamable HTTP")
@@ -322,10 +321,9 @@ def main(argv: list[str] | None = None) -> int:
         host = os.environ.get("HOST", "127.0.0.1")
         port = int(os.environ.get("PORT", "8080"))
         build_server(FhirTools(backend_from_env())).run(transport="http", host=host, port=port)
-        return 0
-    demo()
-    return 0
+    else:
+        demo()
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

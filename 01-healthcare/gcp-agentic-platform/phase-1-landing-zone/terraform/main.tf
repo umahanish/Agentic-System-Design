@@ -180,6 +180,7 @@ resource "google_compute_subnetwork" "edge" {
   }
 }
 
+# Proxy-only subnets carry no VM traffic and do not support flow logs; the load balancer logs instead.
 resource "google_compute_subnetwork" "proxy_only" {
   project       = google_project.this["network"].project_id
   name          = "${local.prefix}-proxy-only"
@@ -397,7 +398,8 @@ resource "google_compute_global_forwarding_rule" "psc_apis" {
   load_balancing_scheme = ""
 }
 
-# Private DNS so *.googleapis.com resolves to the PSC endpoint inside the VPC.
+# Private DNS so *.googleapis.com resolves to the PSC endpoint inside the VPC. DNSSEC applies to
+# public zones only; this zone is visible only inside the VPC and answers with a private address.
 resource "google_dns_managed_zone" "googleapis" {
   project     = google_project.this["network"].project_id
   name        = "${local.prefix}-googleapis"
@@ -743,6 +745,18 @@ resource "google_sql_database_instance" "primary" {
       name  = "log_min_error_statement"
       value = "error"
     }
+    database_flags {
+      name  = "log_checkpoints"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_lock_waits"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_temp_files"
+      value = "0"
+    }
 
     insights_config {
       query_insights_enabled  = true
@@ -801,6 +815,22 @@ resource "google_sql_database_instance" "read_replica" {
 
     database_flags {
       name  = "cloudsql.iam_authentication"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_connections"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_disconnections"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_checkpoints"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_lock_waits"
       value = "on"
     }
   }
@@ -880,6 +910,8 @@ resource "google_secret_manager_regional_secret_version" "redis_auth" {
 # PHASE 2, STEP 4: Cloud Storage (DICOM imaging and clinical documents)
 # ==================================================================================================
 
+# The access-log bucket is the end of the logging chain: it does not log its own reads (that would loop).
+# Its contents are protected by the perimeter, CMEK and Data Access audit logs instead.
 resource "google_storage_bucket" "access_logs" {
   project                     = google_project.this["data"].project_id
   name                        = "${local.prefix}-access-logs"
@@ -1282,6 +1314,14 @@ resource "google_sql_database_instance" "dr_replica" {
       private_network = google_compute_network.shared.id
       ssl_mode        = "TRUSTED_CLIENT_CERTIFICATE_REQUIRED"
     }
+
+    dynamic "database_flags" {
+      for_each = { "cloudsql.iam_authentication" = "on", "log_connections" = "on", "log_disconnections" = "on", "log_checkpoints" = "on", "log_lock_waits" = "on" }
+      content {
+        name  = database_flags.key
+        value = database_flags.value
+      }
+    }
   }
 }
 
@@ -1294,6 +1334,11 @@ resource "google_storage_bucket" "kb_embeddings" {
   location                    = upper(var.region)
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
+
+  logging {
+    log_bucket        = google_storage_bucket.access_logs.name
+    log_object_prefix = "kb-embeddings"
+  }
 
   versioning {
     enabled = true

@@ -9,6 +9,8 @@ resource "google_kms_key_ring" "binauthz" {
   location = var.region
 }
 
+# Asymmetric signing keys cannot rotate automatically. Rotate by adding a new key version, adding its
+# public key to the attestor, and disabling the old version once nothing signed with it is running.
 resource "google_kms_crypto_key" "attestor" {
   name     = "attestor"
   key_ring = google_kms_key_ring.binauthz.id

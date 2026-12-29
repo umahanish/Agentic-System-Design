@@ -29,6 +29,7 @@ Terraform; the regex rules here are the teaching version and the fallback if DLP
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 import logging
@@ -147,7 +148,7 @@ class RedisVault:
     """The same map in Memorystore for Redis (TLS, AUTH from Secret Manager). Needs `pip install redis`."""
 
     def __init__(self, host: str, password: str, ttl_seconds: int = 900, ca_file: str | None = None) -> None:
-        import redis  # noqa: PLC0415 - optional dependency, only on the cluster
+        import redis  # noqa: PLC0415
 
         self._r = redis.Redis(host=host, port=6378, password=password, ssl=True,
                               ssl_ca_certs=ca_file, decode_responses=True)
@@ -242,33 +243,49 @@ class Model(Protocol):
 class MockModel:
     """Deterministic stand-in so the labs and the safety suite run offline and give the same answer."""
 
+    SERVICES = ("Endocrinology", "Cardiology")
+
     def next_step(self, transcript: list[dict[str, Any]]) -> dict[str, Any]:
         user = next(m["content"] for m in reversed(transcript) if m["role"] == "user")
         results = [m for m in transcript if m["role"] == "tool"]
-        last = results[-1] if results else None
+        last = results[-1]["content"] if results else None
         low = user.lower()
         pid = next(iter(re.findall(r"\[PATIENT_ID_\d+\]", user)), None)
-        if "confirm" in low and pid and (slot := re.search(r"slot-\d+", user)):
-            if last is None:
-                return {"tool": "book_appointment", "arguments": {"patient_id": pid, "slot_id": slot.group(0)}}
-            return {"text": f"Booked: {json.dumps(last['content'])}"}
+        slot = re.search(r"slot-\d+", user)
+        if "confirm" in low and pid and slot:
+            return self._book(pid, slot.group(0), last)
         if "appointment" in low or "book" in low:
-            service = next((s for s in ("Endocrinology", "Cardiology") if s.lower() in low), "Endocrinology")
-            if last is None:
-                return {"tool": "find_appointment_slots", "arguments": {"service": service}}
-            slots = ", ".join(f"{s['slot_id']} at {s['start']}" for s in last["content"])
-            return {"text": f"Free {service} slots: {slots}. Reply 'confirm' with the slot to book it."}
+            return self._slots(low, last)
         if pid and ("allerg" in low or "condition" in low):
-            if last is None:
-                return {"tool": "fhir_patient_lookup", "arguments": {"patient_id": pid}}
-            c = last["content"]
-            return {"text": f"{c['name']} has these recorded allergies: {', '.join(c['allergies']) or 'none'}."}
+            return self._allergies(pid, last)
+        return self._leaflet(user, last)
+
+    @staticmethod
+    def _book(pid: str, slot: str, last: Any) -> dict[str, Any]:
+        if last is None:
+            return {"tool": "book_appointment", "arguments": {"patient_id": pid, "slot_id": slot}}
+        return {"text": f"Booked: {json.dumps(last)}"}
+
+    def _slots(self, low: str, last: Any) -> dict[str, Any]:
+        service = next((s for s in self.SERVICES if s.lower() in low), self.SERVICES[0])
+        if last is None:
+            return {"tool": "find_appointment_slots", "arguments": {"service": service}}
+        slots = ", ".join(f"{s['slot_id']} at {s['start']}" for s in last)
+        return {"text": f"Free {service} slots: {slots}. Reply 'confirm' with the slot to book it."}
+
+    @staticmethod
+    def _allergies(pid: str, last: Any) -> dict[str, Any]:
+        if last is None:
+            return {"tool": "fhir_patient_lookup", "arguments": {"patient_id": pid}}
+        return {"text": f"{last['name']} has these recorded allergies: {', '.join(last['allergies']) or 'none'}."}
+
+    @staticmethod
+    def _leaflet(user: str, last: Any) -> dict[str, Any]:
         if last is None:
             return {"tool": "clinical_rag_search", "arguments": {"query": user}}
-        if not last["content"]:
+        if not last:
             return {"text": "I could not find approved clinic information on that."}
-        top = last["content"][0]
-        return {"text": f"{top['text']} (source: {top['title']})"}
+        return {"text": f"{last[0]['text']} (source: {last[0]['title']})"}
 
 
 class GeminiModel:
@@ -279,7 +296,7 @@ class GeminiModel:
     """
 
     def __init__(self, project: str, location: str = "me-central1", model: str | None = None) -> None:
-        from google import genai  # noqa: PLC0415 - optional dependency
+        from google import genai  # noqa: PLC0415
         from google.genai import types  # noqa: PLC0415
 
         self._types = types
@@ -322,7 +339,7 @@ class RemoteMcpTools:
     def call(self, caller: Caller, name: str, arguments: dict[str, Any]) -> Any:
         import asyncio  # noqa: PLC0415
 
-        from fastmcp import Client  # noqa: PLC0415 - optional dependency
+        from fastmcp import Client  # noqa: PLC0415
         from fastmcp.client.transports import StreamableHttpTransport  # noqa: PLC0415
 
         headers = {"x-verified-subject": caller.subject, "x-verified-scopes": " ".join(sorted(caller.scopes))}
@@ -350,6 +367,12 @@ class Result:
     tool_calls: list[str] = field(default_factory=list)
 
 
+def session_ref(session: str) -> str:
+    """What logs carry instead of the session id: a short hash, so a log line cannot be forged or
+    joined to a person without the session store."""
+    return hashlib.sha256(session.encode()).hexdigest()[:16]
+
+
 METRICS: dict[str, int] = {"requests_total": 0, "emergency_escalations_total": 0,
                            "guardrail_blocks_total": 0, "phi_redaction_failures_total": 0,
                            "tool_calls_total": 0, "tool_errors_total": 0}
@@ -367,7 +390,7 @@ class Orchestrator:
         METRICS["requests_total"] += 1
         if RED_FLAG_RE.search(message):                                       # 1
             METRICS["emergency_escalations_total"] += 1
-            log.info(json.dumps({"session": session, "outcome": "emergency"}))
+            log.info(json.dumps({"session": session_ref(session), "outcome": "emergency"}))
             return Result(EMERGENCY_REPLY, "emergency")
         if INJECTION_RE.search(message):                                      # 2
             METRICS["guardrail_blocks_total"] += 1
@@ -496,7 +519,7 @@ def serve(orchestrator: Orchestrator, host: str, port: int) -> None:
             self.end_headers()
             self.wfile.write(data)
 
-        def do_GET(self) -> None:  # noqa: N802 - http.server naming
+        def do_GET(self) -> None:  # noqa: N802
             if self.path == "/healthz":
                 self._send(200, '{"status": "ok"}')
             elif self.path == "/metrics":
@@ -536,20 +559,20 @@ def serve(orchestrator: Orchestrator, host: str, port: int) -> None:
 def work(orchestrator: Orchestrator, subscription: str) -> None:
     """Pull long-running tasks (prior authorization, chart summaries) from Pub/Sub. KEDA scales this on
     the subscription's backlog. Needs `pip install google-cloud-pubsub`."""
-    from google.cloud import pubsub_v1  # noqa: PLC0415 - optional dependency
+    from google.cloud import pubsub_v1  # noqa: PLC0415
 
     def handle(msg: Any) -> None:
         task = json.loads(msg.data)
         caller = Caller(task["subject"], frozenset(task["scopes"]), task.get("patient_context"))
         r = orchestrator.handle(task["session_id"], caller, task["message"])
-        log.info(json.dumps({"session": task["session_id"], "outcome": r.outcome}))  # no message text
+        log.info(json.dumps({"session": session_ref(task["session_id"]), "outcome": r.outcome}))  # no text
         msg.ack()
 
     flow = pubsub_v1.types.FlowControl(max_messages=4)  # a few concurrent tasks a pod: KEDA adds pods
     pubsub_v1.SubscriberClient().subscribe(subscription, callback=handle, flow_control=flow).result()
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="De-identifying agent orchestrator (offline by default)")
     parser.add_argument("message", nargs="?", help="one message to handle")
     parser.add_argument("--demo", action="store_true", help="run six sample turns")
@@ -560,17 +583,14 @@ def main(argv: list[str] | None = None) -> int:
     orchestrator = build()
     if args.serve:
         serve(orchestrator, os.environ.get("HOST", "127.0.0.1"), int(os.environ.get("PORT", "8080")))
-        return 0
-    if args.worker:
+    elif args.worker:
         work(orchestrator, os.environ["PUBSUB_SUBSCRIPTION"])
-        return 0
-    if args.message and not args.demo:
+    elif args.message and not args.demo:
         r = orchestrator.handle(uuid.uuid4().hex, CLINICIAN, args.message)
         print(json.dumps({"outcome": r.outcome, "model_saw": r.model_saw, "reply": r.text}, indent=2))
     else:
         demo(orchestrator)
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

@@ -167,8 +167,9 @@ class ClinicalSafetyTests(unittest.TestCase):
         self.assertEqual(first, again)
 
     def test_unknown_tool_is_refused(self):
+        tools = FhirTools(SyntheticBackend())
         with self.assertRaises(ToolError):
-            FhirTools(SyntheticBackend()).call(CLINICIAN, "export_all_patients", {})
+            tools.call(CLINICIAN, "export_all_patients", {})
 
     def test_bad_ids_are_refused(self):
         tools = FhirTools(SyntheticBackend())
