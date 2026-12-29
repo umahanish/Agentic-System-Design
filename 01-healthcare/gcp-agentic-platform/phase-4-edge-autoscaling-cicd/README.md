@@ -107,7 +107,15 @@ live answers with the Gen AI evaluation service (`GENERAL_QUALITY`, `SAFETY` rub
 
 **Binary Authorization** ([`terraform/binauthz.tf`](terraform/binauthz.tf)) closes the loop: the cluster
 runs only images the `clinical-safety-gate` attestor signed, and the attestor signs only in step 6.
-Skipping the pipeline does not skip the gate. **Cloud Deploy** ([`clouddeploy.yaml`](clouddeploy.yaml),
+Skipping the pipeline does not skip the gate. The signing key is created once, by the security team, outside Terraform:
+
+```bash
+gcloud kms keyrings create binauthz --location me-central1 --project PROJECT_APP
+gcloud kms keys create attestor --keyring binauthz --location me-central1 --project PROJECT_APP \
+  --purpose asymmetric-signing --default-algorithm ec-sign-p256-sha256 --protection-level hsm
+```
+
+Then pass `attestor_crypto_key` to the Phase 4 Terraform. **Cloud Deploy** ([`clouddeploy.yaml`](clouddeploy.yaml),
 [`skaffold.yaml`](skaffold.yaml)) promotes staging to production after a named approver, and runs a
 smoke test inside the cluster after each rollout.
 

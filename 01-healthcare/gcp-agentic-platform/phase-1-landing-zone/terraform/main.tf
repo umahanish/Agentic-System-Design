@@ -398,38 +398,34 @@ resource "google_compute_global_forwarding_rule" "psc_apis" {
   load_balancing_scheme = ""
 }
 
-# Private DNS so *.googleapis.com resolves to the PSC endpoint inside the VPC. DNSSEC applies to
-# public zones only; this zone is visible only inside the VPC and answers with a private address.
-resource "google_dns_managed_zone" "googleapis" {
-  project     = google_project.this["network"].project_id
-  name        = "${local.prefix}-googleapis"
-  dns_name    = "googleapis.com."
-  visibility  = "private"
-  description = "Google APIs through Private Service Connect"
+# Inside the VPC, *.googleapis.com resolves to the PSC endpoint. A DNS response policy (not a private
+# zone) answers these names locally, so no zone exists that could be read or spoofed from outside.
+resource "google_dns_response_policy" "googleapis" {
+  project              = google_project.this["network"].project_id
+  response_policy_name = "${local.prefix}-googleapis"
+  description          = "Google APIs through Private Service Connect"
 
-  private_visibility_config {
-    networks {
-      network_url = google_compute_network.shared.id
-    }
+  networks {
+    network_url = google_compute_network.shared.id
   }
 }
 
-resource "google_dns_record_set" "googleapis_a" {
-  project      = google_project.this["network"].project_id
-  managed_zone = google_dns_managed_zone.googleapis.name
-  name         = "restricted.googleapis.com."
-  type         = "A"
-  ttl          = 300
-  rrdatas      = [local.cidr.psc]
-}
+resource "google_dns_response_policy_rule" "googleapis" {
+  for_each = { restricted = "restricted.googleapis.com.", wildcard = "*.googleapis.com." }
 
-resource "google_dns_record_set" "googleapis_cname" {
-  project      = google_project.this["network"].project_id
-  managed_zone = google_dns_managed_zone.googleapis.name
-  name         = "*.googleapis.com."
-  type         = "CNAME"
-  ttl          = 300
-  rrdatas      = ["restricted.googleapis.com."]
+  project         = google_project.this["network"].project_id
+  response_policy = google_dns_response_policy.googleapis.response_policy_name
+  rule_name       = "googleapis-${each.key}"
+  dns_name        = each.value
+
+  local_data {
+    local_datas {
+      name    = each.value
+      type    = "A"
+      ttl     = 300
+      rrdatas = [local.cidr.psc]
+    }
+  }
 }
 
 # Hospital EHR and labs (Epic, Cerner or a local system) over HA VPN. Prefer Dedicated or Partner
@@ -1315,12 +1311,25 @@ resource "google_sql_database_instance" "dr_replica" {
       ssl_mode        = "TRUSTED_CLIENT_CERTIFICATE_REQUIRED"
     }
 
-    dynamic "database_flags" {
-      for_each = { "cloudsql.iam_authentication" = "on", "log_connections" = "on", "log_disconnections" = "on", "log_checkpoints" = "on", "log_lock_waits" = "on" }
-      content {
-        name  = database_flags.key
-        value = database_flags.value
-      }
+    database_flags {
+      name  = "cloudsql.iam_authentication"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_connections"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_disconnections"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_checkpoints"
+      value = "on"
+    }
+    database_flags {
+      name  = "log_lock_waits"
+      value = "on"
     }
   }
 }

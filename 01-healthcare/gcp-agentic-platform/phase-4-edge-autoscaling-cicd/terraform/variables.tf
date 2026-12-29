@@ -21,10 +21,15 @@ variable "max_body_bytes" {
   default     = 16384
 }
 
-variable "region" {
-  description = "Region of the attestor signing key."
+variable "attestor_crypto_key" {
+  description = "The attestor's asymmetric signing key: projects/P/locations/me-central1/keyRings/binauthz/cryptoKeys/attestor."
   type        = string
-  default     = "me-central1"
+}
+
+variable "attestor_key_version" {
+  description = "The key version whose public key the attestor trusts."
+  type        = number
+  default     = 1
 }
 
 variable "trusted_third_party_images" {

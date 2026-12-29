@@ -117,18 +117,21 @@ def tf_blocks(text: str) -> list[tuple[str, str, str]]:
     return blocks
 
 
+CMEK = "a CMEK key"
+
+
 def missing(body: str, rules: list[tuple[str, str]]) -> list[str]:
     """The description of every (pattern, description) rule whose pattern is not in body."""
     return [what for pattern, what in rules if not re.search(pattern, body)]
 
 
 SQL_RULES = [(r"ipv4_enabled\s*=\s*false", "ipv4_enabled = false (no public IP)"),
-             (r"encryption_key_name", "a CMEK key"), (r"ssl_mode", "required TLS")]
+             (r"encryption_key_name", CMEK), (r"ssl_mode", "required TLS")]
 BUCKET_RULES = [(r"uniform_bucket_level_access\s*=\s*true", "uniform access"),
                 (r'public_access_prevention\s*=\s*"enforced"', "public access prevention"),
-                (r"default_kms_key_name", "a CMEK key"), (r"versioning \{\s*enabled\s*=\s*true", "versioning")]
+                (r"default_kms_key_name", CMEK), (r"versioning \{\s*enabled\s*=\s*true", "versioning")]
 REDIS_RULES = [(r"auth_enabled\s*=\s*true", "AUTH"), (r"SERVER_AUTHENTICATION", "TLS"),
-               (r"customer_managed_key", "a CMEK key")]
+               (r"customer_managed_key", CMEK)]
 GKE_RULES = [(r"enable_private_nodes\s*=\s*true", "private nodes"),
              (r"enable_private_endpoint\s*=\s*true", "a private endpoint"), (r"workload_pool", "Workload Identity"),
              (r"ADVANCED_DATAPATH", "Dataplane V2"), (r"database_encryption", "CMEK secrets"),

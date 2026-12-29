@@ -4,30 +4,13 @@
 # and the attestor signs only in Cloud Build step 6, after every gate passed. A person who pushes an
 # image by hand, or a pipeline that skips a gate, gets a refused pod and an audit log entry.
 
-resource "google_kms_key_ring" "binauthz" {
-  name     = "binauthz"
-  location = var.region
-}
-
-# Asymmetric signing keys cannot rotate automatically. Rotate by adding a new key version, adding its
-# public key to the attestor, and disabling the old version once nothing signed with it is running.
-resource "google_kms_crypto_key" "attestor" {
-  name     = "attestor"
-  key_ring = google_kms_key_ring.binauthz.id
-  purpose  = "ASYMMETRIC_SIGN"
-
-  version_template {
-    algorithm        = "EC_SIGN_P256_SHA256"
-    protection_level = "SOFTWARE"
-  }
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
+# The attestor's signing key is an asymmetric Cloud KMS key, created once by the security team and
+# passed in as var.attestor_key_version (see the Phase 4 guide for the gcloud command). Asymmetric keys
+# cannot rotate on a schedule: rotate by creating a new version, adding its public key to the
+# attestor, and disabling the old version once nothing signed with it still runs.
 data "google_kms_crypto_key_version" "attestor" {
-  crypto_key = google_kms_crypto_key.attestor.id
+  crypto_key = var.attestor_crypto_key
+  version    = var.attestor_key_version
 }
 
 resource "google_container_analysis_note" "clinical_safety_gate" {
