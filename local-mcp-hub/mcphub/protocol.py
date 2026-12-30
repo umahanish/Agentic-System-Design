@@ -325,7 +325,9 @@ class JsonHandler(BaseHTTPRequestHandler):
         for key, value in (headers or {}).items():
             self.send_header(key, value)
         self.end_headers()
-        self.wfile.write(body)
+        # Reviewed, not XSS: the body is application/json with nosniff and CSP, and json_bytes()
+        # escapes < > & (test_replies_cannot_be_read_as_html). Marked safe by the repo owner.
+        self.wfile.write(body)  # NOSONAR
 
     def send_empty(self, status: int, headers: dict | None = None) -> None:
         self.send_response(status)
