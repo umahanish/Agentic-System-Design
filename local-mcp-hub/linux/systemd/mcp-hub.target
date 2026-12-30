@@ -1,0 +1,7 @@
+# Start or stop the whole hub at once:  sudo systemctl start mcp-hub.target
+[Unit]
+Description=Local MCP hub (all servers and the gateway)
+Wants=mcp-hub-server@sast.service mcp-hub-server@dast.service mcp-hub-server@nexus.service mcp-hub-server@kb.service mcp-hub-gateway.service
+
+[Install]
+WantedBy=multi-user.target

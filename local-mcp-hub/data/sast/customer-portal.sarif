@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Bandit",
+          "version": "1.8.6",
+          "rules": [
+            {
+              "id": "B105",
+              "shortDescription": {
+                "text": "Possible hard-coded password string"
+              },
+              "help": {
+                "text": "Read passwords from configuration or a secret store."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-259"
+                ]
+              }
+            },
+            {
+              "id": "B311",
+              "shortDescription": {
+                "text": "Standard pseudo-random generator used"
+              },
+              "help": {
+                "text": "Use the secrets module for tokens."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-330"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-12-29T21:40:00Z"
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "B105",
+          "level": "note",
+          "message": {
+            "text": "Possible hardcoded password: 'changeme' (default in a local settings template)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "portal/settings_template.py"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "B311",
+          "level": "warning",
+          "message": {
+            "text": "random.choice used to build a display colour, not a secret."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "portal/theme.py"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "note": "Sample data for the local MCP hub. Fictional projects and code."
+      }
+    }
+  ]
+}

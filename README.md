@@ -72,6 +72,8 @@ Ready to build it on a real cloud? The **[Production LLM Blueprint](production-l
 
 ![The production LLM blueprint, step by step](production-llm-blueprint/assets/blueprint-journey.svg)
 
+Want the shared MCP servers your company runs, on your own laptop? The **[Local MCP hub](local-mcp-hub/README.md)** runs four MCP servers that stand in for the DevOps tools teams share (SAST findings from SARIF, DAST alerts from OWASP ZAP, a Nexus-style artifact repository with a release policy check, and a DevOps knowledge base) as plain processes on Windows, with no Docker. A gateway in front gives apps one front door: OAuth 2.0 client credentials and API keys, a registry of servers, scopes per tool, rate limits, an audit log, and servers that only trust the gateway. A sample release gate app, an AI assistant, Node.js and PowerShell clients, and Claude Code all consume the same endpoints. It includes Task Scheduler, Windows service (WinSW) and systemd set-ups, nine labs, and 36 end-to-end tests that run on Windows and Linux, all with the Python standard library and no API key.
+
 | | |
 |---|---|
 | ![The five stages](beyond-prompt-engineering/assets/roadmap.svg) | ![The helpdesk agent loop](beyond-prompt-engineering/assets/agent-loop-approval.svg) |

@@ -1,0 +1,67 @@
+# Checks the local MCP hub on Linux and on Windows, the laptop it is built for.
+# No API key and no cost: every server reads sample files.
+name: local-mcp-hub-checks
+on:
+  pull_request:
+    paths: ["local-mcp-hub/**", ".github/workflows/local-mcp-hub-checks.yml"]
+  push:
+    branches: [main]
+    paths: ["local-mcp-hub/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.11" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.12" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: local-mcp-hub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the official MCP Python SDK (only to prove the hub speaks the same protocol)
+        run: python -m pip install --only-binary ":all:" "mcp==2.3.0"
+      - name: All offline checks (tests start the real hub on free ports)
+        run: python run_all_checks.py
+
+      # ---- Windows only: the commands a person types on the laptop
+      - name: "Windows: init, start, release gate, PowerShell examples, stop"
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python hub.py init
+          python hub.py start
+          if ($LASTEXITCODE -ne 0) { python hub.py logs supervisor; exit 1 }
+          python apps/release_gate.py customer-portal 1.8.0
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python apps/release_gate.py orders-api 2.4.1
+          if ($LASTEXITCODE -ne 1) { Write-Error "orders-api 2.4.1 should be blocked"; exit 1 }
+          powershell -NoProfile -ExecutionPolicy Bypass -File apps\powershell_examples.ps1
+          if (-not $?) { exit 1 }
+          pwsh -NoProfile -File apps\powershell_examples.ps1
+          if (-not $?) { exit 1 }
+          python hub.py stop
+          python hub.py status
+          if ($LASTEXITCODE -eq 0) { Write-Error "status should report the hub as down after stop"; exit 1 }
+          exit 0
+      - name: "Windows: the Task Scheduler start-up task registers and unregisters"
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File windows\install-startup-task.ps1
+          if (-not $?) { exit 1 }
+          $task = Get-ScheduledTask -TaskName "Local MCP Hub"
+          $task.Actions | Format-List Execute, Arguments, WorkingDirectory
+          powershell -NoProfile -ExecutionPolicy Bypass -File windows\uninstall-startup-task.ps1
+          if (Get-ScheduledTask -TaskName "Local MCP Hub" -ErrorAction SilentlyContinue) { Write-Error "task still there"; exit 1 }
+          exit 0

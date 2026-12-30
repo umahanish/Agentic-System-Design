@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "local-hub": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://127.0.0.1:8800/mcp",
+        "--allow-http",
+        "--header",
+        "Authorization:${LOCAL_HUB_AUTH}"
+      ],
+      "env": {
+        "LOCAL_HUB_AUTH": "Bearer PASTE_THE_KEY_FROM_.hub/credentials/claude-code.txt"
+      }
+    }
+  }
+}

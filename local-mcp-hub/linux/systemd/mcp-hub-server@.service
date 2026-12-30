@@ -1,0 +1,30 @@
+# One MCP server per unit, the way it runs on a shared Linux server:
+#   sudo systemctl enable --now mcp-hub-server@sast mcp-hub-server@dast mcp-hub-server@nexus mcp-hub-server@kb
+# %i is the server name from hub.toml. See linux/README.md.
+[Unit]
+Description=Local MCP hub server %i
+After=network.target
+PartOf=mcp-hub.target
+
+[Service]
+Type=simple
+User=mcphub
+Group=mcphub
+WorkingDirectory=/opt/local-mcp-hub
+Environment=PYTHONUNBUFFERED=1
+Environment=HUB_CONFIG=/opt/local-mcp-hub/hub.toml
+ExecStart=/usr/bin/python3 /opt/local-mcp-hub/hub.py serve %i
+Restart=on-failure
+RestartSec=2
+# Hardening: read-only system, no new privileges, loopback only.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/local-mcp-hub/.hub
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=mcp-hub.target

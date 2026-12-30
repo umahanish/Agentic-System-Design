@@ -1,0 +1,17 @@
+# A Linux laptop: run the whole hub as your own user, with the built-in supervisor.
+#   mkdir -p ~/.config/systemd/user && cp linux/systemd/user/local-mcp-hub.service ~/.config/systemd/user/
+#   Change %h/local-mcp-hub below if the folder is elsewhere (%h is your home folder).
+#   systemctl --user daemon-reload && systemctl --user enable --now local-mcp-hub
+[Unit]
+Description=Local MCP hub (supervisor, all servers and the gateway)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/local-mcp-hub
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 %h/local-mcp-hub/hub.py run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

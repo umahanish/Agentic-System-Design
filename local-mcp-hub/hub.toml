@@ -1,0 +1,83 @@
+# Local MCP hub: which MCP servers run, on which ports, and who may call them.
+# Change it, then: python hub.py stop  and  python hub.py start
+# Set HUB_CONFIG to use another copy of this file.
+
+[hub]
+host = "127.0.0.1"        # loopback only: nothing on your network can reach the hub
+gateway_port = 8800       # the one port your apps and AI clients use
+home = ".hub"             # keys, secrets, logs and drafts; created by 'hub.py init'; never commit it
+token_ttl_seconds = 900   # app tokens last 15 minutes, then the client gets a new one
+
+[gateway]
+rate_limit_per_minute = 120     # per client, unless the client sets its own
+catalog_refresh_seconds = 30    # how often the gateway re-reads each server's tools and health
+backend_timeout_seconds = 30
+# Optional TLS for the gateway (see docs/security.md). Leave empty for plain HTTP on loopback.
+tls_cert = ""
+tls_key = ""
+
+# ---------------------------------------------------------------- MCP servers
+# Each one is a separate process on its own port, like a separate service on a server.
+# Apps never call these ports: they go through the gateway at /mcp/<name>.
+
+[servers.sast]
+module = "mcphub.servers.sast_server"
+port = 8811
+title = "SAST findings"
+description = "Static code scan findings from SARIF files (Semgrep, Bandit, CodeQL and others)."
+owner = "AppSec team"
+tags = ["devsecops", "security", "sast"]
+data = "data/sast"
+
+[servers.dast]
+module = "mcphub.servers.dast_server"
+port = 8812
+title = "DAST alerts"
+description = "Dynamic web scan alerts from OWASP ZAP JSON reports."
+owner = "AppSec team"
+tags = ["devsecops", "security", "dast"]
+data = "data/dast"
+
+[servers.nexus]
+module = "mcphub.servers.nexus_server"
+port = 8813
+title = "Artifact repository"
+description = "Nexus-style lookup of build artifacts, versions, licences and release policy."
+owner = "Build and release team"
+tags = ["devops", "artifacts"]
+data = "data/nexus"
+
+[servers.kb]
+module = "mcphub.servers.kb_server"
+port = 8814
+title = "DevOps knowledge base"
+description = "Runbooks and how-to articles for the DevOps tools, with keyword search."
+owner = "Platform team"
+tags = ["devops", "knowledge"]
+data = "data/kb"
+
+# ---------------------------------------------------------------- clients
+# type = "client_credentials": an app. It swaps its id and secret for a 15-minute token.
+# type = "api_key": an AI client that can only send a fixed header (Claude Code, Claude Desktop).
+# Scopes are <server>:read or <server>:write. Give each client only what it needs.
+
+[clients.release-gate]
+type = "client_credentials"
+description = "Sample app: go or no-go for a release (apps/release_gate.py)"
+scopes = ["sast:read", "dast:read", "nexus:read", "kb:read"]
+
+[clients.ai-assistant]
+type = "client_credentials"
+description = "Sample AI app that picks tools itself (apps/ai_assistant.py)"
+scopes = ["sast:read", "dast:read", "nexus:read", "kb:read"]
+
+[clients.kb-editor]
+type = "client_credentials"
+description = "May propose knowledge base articles (kb:write)"
+scopes = ["kb:read", "kb:write"]
+
+[clients.claude-code]
+type = "api_key"
+description = "Claude Code or Claude Desktop on this laptop"
+scopes = ["sast:read", "dast:read", "nexus:read", "kb:read"]
+rate_limit_per_minute = 60

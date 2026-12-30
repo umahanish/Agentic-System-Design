@@ -1,0 +1,64 @@
+{
+  "@programName": "ZAP",
+  "@version": "2.16.1",
+  "@generated": "2026-12-29T23:20:00",
+  "note": "Sample data for the local MCP hub. Fictional projects and code.",
+  "site": [
+    {
+      "@name": "https://customer-portal.test.local",
+      "@host": "customer-portal.test.local",
+      "@port": "443",
+      "@ssl": "true",
+      "alerts": [
+        {
+          "pluginid": "10021",
+          "alertRef": "10021",
+          "alert": "X-Content-Type-Options Header Missing",
+          "name": "X-Content-Type-Options Header Missing",
+          "riskcode": "1",
+          "confidence": "2",
+          "riskdesc": "Low",
+          "desc": "<p>The Anti-MIME-Sniffing header is not set.</p>",
+          "instances": [
+            {
+              "uri": "https://customer-portal.test.local/static/app.js",
+              "method": "GET",
+              "param": "x-content-type-options",
+              "attack": "",
+              "evidence": ""
+            }
+          ],
+          "count": "1",
+          "solution": "<p>Set X-Content-Type-Options: nosniff.</p>",
+          "reference": "",
+          "cweid": "693",
+          "wascid": "0"
+        },
+        {
+          "pluginid": "10027",
+          "alertRef": "10027",
+          "alert": "Information Disclosure - Suspicious Comments",
+          "name": "Information Disclosure - Suspicious Comments",
+          "riskcode": "0",
+          "confidence": "1",
+          "riskdesc": "Informational",
+          "desc": "<p>A comment in the page may help an attacker.</p>",
+          "instances": [
+            {
+              "uri": "https://customer-portal.test.local/",
+              "method": "GET",
+              "param": "",
+              "attack": "",
+              "evidence": "TODO: remove admin link"
+            }
+          ],
+          "count": "1",
+          "solution": "<p>Remove comments that describe internal systems.</p>",
+          "reference": "",
+          "cweid": "615",
+          "wascid": "0"
+        }
+      ]
+    }
+  ]
+}
