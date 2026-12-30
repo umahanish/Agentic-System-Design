@@ -36,8 +36,8 @@ sys.path.insert(0, str(HUB_DIR))
 
 from mcphub import config as hubconfig            # noqa: E402  (needs the path above)
 from mcphub.auth import KeyStore, read_credential, write_credential   # noqa: E402
+from mcphub.process import IS_WINDOWS, SUPERVISOR_PID_ENV, kill_pid, pid_alive   # noqa: E402
 
-IS_WINDOWS = os.name == "nt"
 NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 GATEWAY = "gateway"
 
@@ -71,7 +71,7 @@ def healthy(cfg, name: str, timeout: float = 2.0) -> bool:
             for extra in filter(None, (os.environ.get("HUB_CA_FILE"), cfg.tls_cert)):
                 try:
                     context.load_verify_locations(extra)   # a self-signed cert trusts itself
-                except (OSError, ssl.SSLError):
+                except OSError:   # ssl.SSLError is an OSError
                     pass
         opener = NO_PROXY if context is None else urllib.request.build_opener(
             urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context))
@@ -88,40 +88,6 @@ def port_free(host: str, port: int) -> bool:
             return True
         except OSError:
             return False
-
-
-def pid_alive(pid: int) -> bool:
-    if pid <= 0:
-        return False
-    if IS_WINDOWS:
-        import ctypes
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
-        if not handle:
-            return False
-        code = ctypes.c_ulong()
-        kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
-        kernel32.CloseHandle(handle)
-        return code.value == 259   # STILL_ACTIVE
-    try:
-        os.kill(pid, 0)
-        return True
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-
-
-def kill_pid(pid: int) -> None:
-    if not pid_alive(pid):
-        return
-    if IS_WINDOWS:
-        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
-    else:
-        try:
-            os.kill(pid, signal.SIGTERM)
-        except OSError:
-            pass
 
 
 def run_dir(cfg) -> Path:
@@ -180,8 +146,9 @@ class Supervisor:
         flags = 0
         if IS_WINDOWS:   # no console window per server, and its own process group
             flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+        env = dict(child_env(self.cfg), **{SUPERVISOR_PID_ENV: str(os.getpid())})   # children stop if we die
         child.proc = subprocess.Popen([sys.executable, str(HUB_DIR / "hub.py"), "serve", child.name],
-                                      cwd=HUB_DIR, env=child_env(self.cfg), stdout=log, stderr=subprocess.STDOUT,
+                                      cwd=HUB_DIR, env=env, stdout=log, stderr=subprocess.STDOUT,
                                       stdin=subprocess.DEVNULL, creationflags=flags)
         log.close()
         child.started, child.health_failures, child.last_health = time.monotonic(), 0, time.monotonic()
@@ -359,7 +326,7 @@ def cmd_start(args) -> int:
             return cmd_status(args)
         print(".", end="", flush=True)
         time.sleep(0.5)
-    print(f"\nThe gateway did not answer in time. Look at: python hub.py logs supervisor")
+    print("\nThe gateway did not answer in time. Look at: python hub.py logs supervisor")
     return 1
 
 

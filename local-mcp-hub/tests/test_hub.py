@@ -231,6 +231,16 @@ class HubTests(unittest.TestCase):
         self.assertEqual(self.post(f"http://127.0.0.1:{self.ports[2]}/mcp", self.rpc("ping"),
                                    {"Origin": "https://evil.example"})[0], 403)
 
+    def test_replies_cannot_be_read_as_html(self):
+        body = json.dumps(self.rpc("tools/call", {"name": "<script>alert(1)</script>", "arguments": {}})).encode()
+        req = urllib.request.Request(f"{self.url}/mcp/sast", data=body, method="POST",
+                                     headers={"Content-Type": "application/json", **self.bearer("release-gate")})
+        with OPENER.open(req, timeout=10) as r:
+            raw, headers = r.read(), r.headers
+        self.assertNotIn(b"<", raw)
+        self.assertIn("<script>", json.loads(raw)["error"]["message"], "the data itself is unchanged")
+        self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+
     # ------------------------------------------------------------ protocol details
     def test_streamable_http_rules(self):
         h = self.bearer("release-gate")
@@ -508,6 +518,31 @@ class StartStopTests(unittest.TestCase):
             self.assertNotEqual(status.returncode, 0)
             self.assertIn("not running", status.stdout)
 
+    def test_servers_stop_when_the_supervisor_is_killed(self):
+        """Task Manager or taskkill /F ends only the supervisor on Windows; its servers must not linger."""
+        from mcphub.process import pid_alive
+        with tempfile.TemporaryDirectory() as tmp:
+            config, ports = write_config(Path(tmp))
+            env = hub_env(config)
+            hub = [PY, str(HUB_DIR / "hub.py")]
+            subprocess.run(hub + ["init"], env=env, check=True, capture_output=True)
+            started = subprocess.run(hub + ["start"], env=env, capture_output=True, text=True, timeout=90)
+            self.assertEqual(started.returncode, 0, started.stdout + started.stderr)
+            state = json.loads((Path(tmp) / "home" / "run" / "supervisor.json").read_text())
+            children = [c["pid"] for c in state["children"].values()]
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/PID", str(state["pid"]), "/F"], capture_output=True)   # no /T
+            else:
+                os.kill(state["pid"], 9)
+            deadline = time.time() + 20
+            while time.time() < deadline and any(pid_alive(pid) for pid in children):
+                time.sleep(0.3)
+            alive = [pid for pid in children if pid_alive(pid)]
+            for pid in alive:
+                subprocess.run(["taskkill", "/PID", str(pid), "/F"] if os.name == "nt" else ["kill", "-9", str(pid)],
+                               capture_output=True)
+            self.assertEqual(alive, [], "servers kept running after their supervisor died")
+
     def test_ports_in_use_give_a_clear_message(self):
         with tempfile.TemporaryDirectory() as tmp:
             config, ports = write_config(Path(tmp))
@@ -555,9 +590,9 @@ class TlsTests(unittest.TestCase):
                 with self.assertRaises(Exception):   # plain HTTP to a TLS port fails
                     OPENER.open(f"http://127.0.0.1:{ports[0]}/healthz", timeout=3)
             finally:
-                proc.terminate()
+                (Path(tmp) / "home" / "run" / "stop").write_text("stop")   # the same as 'hub.py stop'
                 try:
-                    proc.wait(15)
+                    proc.wait(20)
                 except subprocess.TimeoutExpired:
                     proc.kill()
 

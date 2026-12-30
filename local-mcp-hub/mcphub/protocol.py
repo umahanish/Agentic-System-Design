@@ -32,6 +32,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
 from urllib.parse import urlsplit
 
+from .process import supervisor_gone
+
 SUPPORTED_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 LATEST_VERSION = SUPPORTED_VERSIONS[0]
 MAX_BODY_BYTES = 1_000_000
@@ -299,6 +301,12 @@ def read_json_body(handler: BaseHTTPRequestHandler):
         raise RpcError(PARSE_ERROR, f"invalid JSON: {exc.msg}") from exc
 
 
+def json_bytes(payload) -> bytes:
+    """JSON with <, > and & written as \\u escapes: the same data, but never readable as HTML."""
+    text = json.dumps(payload, ensure_ascii=False)
+    return text.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e").encode("utf-8")
+
+
 class JsonHandler(BaseHTTPRequestHandler):
     """Shared helpers for the servers and the gateway."""
     server_version = "local-mcp-hub/1.0"
@@ -306,11 +314,14 @@ class JsonHandler(BaseHTTPRequestHandler):
     quiet = True
 
     def send_json(self, status: int, payload, headers: dict | None = None) -> None:
-        body = json.dumps(payload).encode("utf-8")
+        body = json_bytes(payload)
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        # A browser must never treat a reply as a web page, even one that echoes input.
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
         for key, value in (headers or {}).items():
             self.send_header(key, value)
         self.end_headers()
@@ -397,10 +408,13 @@ def run_http(httpd: ThreadingHTTPServer, label: str) -> None:
     host, port = httpd.server_address[:2]
     print(f"{label} listening on {host}:{port}", flush=True)
     try:
-        while not stop.wait(0.5):
-            pass
+        while not stop.is_set():
+            if supervisor_gone():
+                print(f"{label}: the supervisor has gone, stopping", flush=True)
+                break
+            stop.wait(0.5)
     except KeyboardInterrupt:
-        pass
+        stop.set()
     httpd.shutdown()
     httpd.server_close()
     print(f"{label} stopped", flush=True)

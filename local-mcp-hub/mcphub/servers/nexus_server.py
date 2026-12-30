@@ -26,7 +26,7 @@ def version_key(version: str):
     return parts
 
 
-def build(data_dir: Path, cfg=None) -> MCPServer:
+def build(data_dir: Path, _cfg=None) -> MCPServer:
     server = MCPServer("nexus", "1.0.0", "Artifact repository (Nexus-like)",
                        instructions="Look up build artifacts. check_policy tells you whether a component "
                                     "version may be released.")
@@ -103,7 +103,12 @@ def build(data_dir: Path, cfg=None) -> MCPServer:
                     item = (f"{adv['id']} ({adv['severity']}) in {dep['name']} {dep['version']}: "
                             f"{adv['title']}. Fixed in {adv['fixed_in']}.")
                     (violations if adv["severity"] in ("critical", "high") else warnings).append(item)
-        verdict = "fail" if violations else "warn" if warnings else "pass"
+        if violations:
+            verdict = "fail"
+        elif warnings:
+            verdict = "warn"
+        else:
+            verdict = "pass"
         return {"component": f"{c['group']}:{name}:{version}", "verdict": verdict,
                 "violations": violations, "warnings": warnings}
 

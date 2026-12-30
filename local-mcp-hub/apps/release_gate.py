@@ -95,19 +95,28 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("component")
     parser.add_argument("version")
-    parser.add_argument("--out", help="also write the report to this markdown file")
+    parser.add_argument("--out", help="also write the report to this .md file (inside the current folder)")
     args = parser.parse_args(argv)
     try:
         hub = HubClient.from_env("release-gate")
         code, lines = gate(hub, args.component, args.version)
-    except (HubError, ToolCallError) as exc:
+    except HubError as exc:   # ToolCallError is a HubError
         print(f"Could not check the release: {exc}", file=sys.stderr)
         return 2
     report = "\n".join(lines)
     print(report)
     if args.out:
-        Path(args.out).write_text(report + "\n", encoding="utf-8")
+        write_report(args.out, report)
     return code
+
+
+def write_report(name: str, report: str) -> None:
+    """Write the report inside the current folder only, so a bad --out cannot overwrite other files."""
+    base = Path.cwd().resolve()
+    target = (base / name).resolve()
+    if not target.is_relative_to(base) or target.suffix.lower() not in (".md", ".txt"):
+        raise SystemExit(f"--out must be a .md or .txt file inside {base}")
+    target.write_text(report + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -116,7 +116,7 @@ More, with the design decisions and their trade-offs: **[architecture](docs/arch
 python run_all_checks.py
 ```
 
-It compiles every file, runs 34 end-to-end tests (they start the real hub on free ports, call it as each kind of client, crash a server to watch the supervisor bring it back, and try every way in that should be refused), and checks the sample settings files. The tests use the official MCP Python SDK and Node.js as extra clients when they are installed, and skip those two otherwise. A GitHub Actions job runs the same checks on Windows and Linux.
+It compiles every file, runs 36 end-to-end tests (they start the real hub on free ports, call it as each kind of client, crash a server to watch the supervisor bring it back, and try every way in that should be refused), and checks the sample settings files. The tests use the official MCP Python SDK and Node.js as extra clients when they are installed, and skip those two otherwise. A GitHub Actions job runs the same checks on Windows and Linux.
 
 ## What this is not
 

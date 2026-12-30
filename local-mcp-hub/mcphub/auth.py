@@ -64,7 +64,7 @@ def jwt_decode(token: str, key: bytes, *, audience: str, issuer: str = ISSUER,
         header = json.loads(_b64url_decode(header_b64))
         claims = json.loads(_b64url_decode(claims_b64))
         signature = _b64url_decode(signature_b64)
-    except (ValueError, json.JSONDecodeError) as exc:
+    except ValueError as exc:   # json.JSONDecodeError is a ValueError
         raise AuthError("malformed token") from exc
     if not isinstance(header, dict) or header.get("alg") not in ALLOWED_ALGORITHMS:
         raise AuthError("token algorithm not allowed")

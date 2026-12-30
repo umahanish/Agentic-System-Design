@@ -34,12 +34,14 @@ from pathlib import Path
 from .auth import (API_KEY_PREFIX, GATEWAY_AUDIENCE, AuthError, Identity, KeyStore, issue_access_token,
                    issue_assertion, jwt_decode, scope_list)
 from .config import HubConfig
-from .protocol import (INVALID_REQUEST, LATEST_VERSION, METHOD_NOT_FOUND, PARSE_ERROR, SCOPE_META_KEY,
+from .protocol import (INVALID_REQUEST, LATEST_VERSION, MAX_BODY_BYTES, METHOD_NOT_FOUND, PARSE_ERROR, SCOPE_META_KEY,
                        SUPPORTED_VERSIONS, JsonHandler, RpcError, origin_allowed, rpc_error, rpc_result,
                        run_http, tool_error)
 from . import __version__
 
 SEPARATOR = "__"            # combined endpoint tool names: <server>__<tool>
+TOOLS_LIST, TOOLS_CALL = "tools/list", "tools/call"
+MCP_PATH, MCP_PREFIX = "/mcp", "/mcp/"
 NO_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # never send localhost calls via a proxy
 
 
@@ -106,7 +108,7 @@ class Catalog:
             try:
                 init = self.backend_rpc(name, "initialize", {"protocolVersion": LATEST_VERSION, "capabilities": {},
                                                              "clientInfo": {"name": "hub-gateway", "version": __version__}})
-                tools = self.backend_rpc(name, "tools/list")["tools"]
+                tools = self.backend_rpc(name, TOOLS_LIST)["tools"]
                 with self.lock:
                     self.info[name] = init
                     self.tools[name] = {t["name"]: t for t in tools}
@@ -152,13 +154,13 @@ def forward(cfg: HubConfig, store: KeyStore, server: str, body: bytes, identity:
     for name in ("MCP-Protocol-Version", "Mcp-Session-Id"):
         if headers and headers.get(name):
             out[name] = headers[name]
-    req = urllib.request.Request(cfg.server_url(server) + "/mcp", data=body, method="POST", headers=out)
+    req = urllib.request.Request(cfg.server_url(server) + MCP_PATH, data=body, method="POST", headers=out)
     try:
         with NO_PROXY.open(req, timeout=cfg.backend_timeout_seconds) as resp:
             return resp.status, dict(resp.headers), resp.read()
     except urllib.error.HTTPError as exc:
         return exc.code, dict(exc.headers), exc.read()
-    except (urllib.error.URLError, OSError) as exc:
+    except OSError as exc:   # urllib.error.URLError is an OSError
         return 502, {}, json.dumps({"error": f"server '{server}' is not reachable: {exc}"}).encode()
 
 
@@ -209,7 +211,7 @@ class Gateway:
                 cid, _, secret = base64.b64decode(basic[6:]).decode("utf-8").partition(":")
                 form.setdefault("client_id", urllib.parse.unquote(cid))
                 form.setdefault("client_secret", urllib.parse.unquote(secret))
-            except (ValueError, UnicodeDecodeError):
+            except ValueError:   # UnicodeDecodeError and bad base64 are ValueErrors
                 pass
         if form.get("grant_type") != "client_credentials":
             return 400, {"error": "unsupported_grant_type", "error_description": "use grant_type=client_credentials"}
@@ -251,21 +253,21 @@ class Gateway:
     def route_one(self, server: str, message: dict, raw: bytes, identity: Identity, rid: str, headers):
         """POST /mcp/<server>: pass the message through, with scope checks and a filtered tools/list."""
         method = message.get("method")
-        if method == "tools/call":
+        if method == TOOLS_CALL:
             name = (message.get("params") or {}).get("name", "")
             tool = self.catalog.tool(server, name)
             if tool is not None and not visible(tool, server, identity):
                 return 200, rpc_result(message.get("id"), tool_error(
                     f"access denied: {name} needs scope {required_scope(tool, server)}")), "deny", name
-        status, out_headers, body = forward(self.cfg, self.store, server, raw, identity, rid, headers)
-        tool_name = (message.get("params") or {}).get("name") if method == "tools/call" else None
+        status, _, body = forward(self.cfg, self.store, server, raw, identity, rid, headers)
+        tool_name = (message.get("params") or {}).get("name") if method == TOOLS_CALL else None
         if status == 202:
             return 202, None, "allow", tool_name
         try:
             reply = json.loads(body) if body else None
         except json.JSONDecodeError:
             return 502, {"error": f"server '{server}' sent a reply that is not JSON"}, "error", tool_name
-        if method == "tools/list" and isinstance(reply, dict) and "result" in reply:
+        if method == TOOLS_LIST and isinstance(reply, dict) and "result" in reply:
             reply["result"]["tools"] = [t for t in reply["result"].get("tools", []) if visible(t, server, identity)]
         decision = "allow" if status == 200 else "error"
         if isinstance(reply, dict) and (reply.get("error") or (reply.get("result") or {}).get("isError")):
@@ -274,65 +276,83 @@ class Gateway:
 
     def route_combined(self, message: dict, identity: Identity, rid: str, headers):
         """POST /mcp: one MCP server made of every server this caller may use."""
-        msg_id, method, params = message.get("id"), message.get("method"), message.get("params") or {}
-        allowed = [s for s in self.cfg.servers if identity.can_use_server(s)]
-        if msg_id is None:
+        if message.get("id") is None:
             return 202, None, "allow", None
-        if method == "initialize":
-            asked = params.get("protocolVersion")
-            lines = [f"- {s}: {self.cfg.servers[s].description}" for s in allowed]
-            return 200, rpc_result(msg_id, {
-                "protocolVersion": asked if asked in SUPPORTED_VERSIONS else LATEST_VERSION,
-                "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False, "subscribe": False}},
-                "serverInfo": {"name": "local-mcp-hub", "title": "Local MCP hub", "version": __version__},
-                "instructions": "Shared DevOps tools on this laptop. Tool names are <server>__<tool>.\n" + "\n".join(lines),
-            }), "allow", None
-        if method == "ping":
-            return 200, rpc_result(msg_id, {}), "allow", None
-        if method == "tools/list":
-            tools = []
-            for server in allowed:
-                for t in self.catalog.tools.get(server, {}).values():
-                    if visible(t, server, identity):
-                        entry = dict(t, name=f"{server}{SEPARATOR}{t['name']}",
-                                     description=f"[{self.cfg.servers[server].title}] {t.get('description', '')}")
-                        entry["_meta"] = dict(t.get("_meta") or {}, **{"localhub/server": server})
-                        tools.append(entry)
-            return 200, rpc_result(msg_id, {"tools": tools}), "allow", None
-        if method == "tools/call":
-            full = params.get("name", "")
-            server, _, name = full.partition(SEPARATOR)
-            if server not in self.cfg.servers or not name:
-                return 200, rpc_error(msg_id, -32602, f"unknown tool: {full}"), "error", full
-            if not identity.can_use_server(server):
-                return 200, rpc_result(msg_id, tool_error(f"access denied: no scope for server {server}")), "deny", full
-            inner = dict(message, params=dict(params, name=name))
-            status, reply, decision, _ = self.route_one(server, inner, json.dumps(inner).encode(), identity, rid, headers)
-            return status, reply, decision, full
-        if method in ("resources/list", "resources/read"):
-            merged, last_error = [], None
-            for server in allowed:
-                if not identity.has(f"{server}:read") or not self.catalog.has_resources(server):
+        handler = {
+            "initialize": self._combined_initialize,
+            "ping": lambda m, i, r, h: (200, rpc_result(m["id"], {}), "allow", None),
+            TOOLS_LIST: self._combined_tools_list,
+            TOOLS_CALL: self._combined_tools_call,
+            "resources/list": self._combined_resources,
+            "resources/read": self._combined_resources,
+            "resources/templates/list": lambda m, i, r, h: (200, rpc_result(m["id"], {"resourceTemplates": []}),
+                                                            "allow", None),
+        }.get(message.get("method"))
+        if handler is None:
+            return 200, rpc_error(message["id"], METHOD_NOT_FOUND, f"method not found: {message.get('method')}"), \
+                "error", None
+        return handler(message, identity, rid, headers)
+
+    def _allowed(self, identity: Identity) -> list[str]:
+        return [s for s in self.cfg.servers if identity.can_use_server(s)]
+
+    def _combined_initialize(self, message, identity, _rid, _headers):
+        asked = (message.get("params") or {}).get("protocolVersion")
+        lines = [f"- {s}: {self.cfg.servers[s].description}" for s in self._allowed(identity)]
+        return 200, rpc_result(message["id"], {
+            "protocolVersion": asked if asked in SUPPORTED_VERSIONS else LATEST_VERSION,
+            "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False, "subscribe": False}},
+            "serverInfo": {"name": "local-mcp-hub", "title": "Local MCP hub", "version": __version__},
+            "instructions": "Shared DevOps tools on this laptop. Tool names are <server>__<tool>.\n" + "\n".join(lines),
+        }), "allow", None
+
+    def _combined_tools_list(self, message, identity, _rid, _headers):
+        tools = []
+        for server in self._allowed(identity):
+            for t in self.catalog.tools.get(server, {}).values():
+                if not visible(t, server, identity):
                     continue
-                inner = json.dumps(message).encode()
-                status, _, body = forward(self.cfg, self.store, server, inner, identity, rid, headers)
-                try:
-                    reply = json.loads(body)
-                except json.JSONDecodeError:
-                    continue
-                if "result" in reply:
-                    if method == "resources/read":
-                        return 200, reply, "allow", None
-                    merged.extend(reply["result"].get("resources", []))
-                else:
-                    last_error = reply.get("error")
-            if method == "resources/list":
-                return 200, rpc_result(msg_id, {"resources": merged}), "allow", None
-            return 200, {"jsonrpc": "2.0", "id": msg_id,
-                         "error": last_error or {"code": -32002, "message": "resource not found"}}, "error", None
-        if method == "resources/templates/list":
-            return 200, rpc_result(msg_id, {"resourceTemplates": []}), "allow", None
-        return 200, rpc_error(msg_id, METHOD_NOT_FOUND, f"method not found: {method}"), "error", None
+                entry = dict(t, name=f"{server}{SEPARATOR}{t['name']}",
+                             description=f"[{self.cfg.servers[server].title}] {t.get('description', '')}")
+                entry["_meta"] = dict(t.get("_meta") or {}, **{"localhub/server": server})
+                tools.append(entry)
+        return 200, rpc_result(message["id"], {"tools": tools}), "allow", None
+
+    def _combined_tools_call(self, message, identity, rid, headers):
+        params = message.get("params") or {}
+        full = params.get("name", "")
+        server, _, name = full.partition(SEPARATOR)
+        if server not in self.cfg.servers or not name:
+            return 200, rpc_error(message["id"], -32602, f"unknown tool: {full}"), "error", full
+        if not identity.can_use_server(server):
+            return 200, rpc_result(message["id"], tool_error(f"access denied: no scope for server {server}")), \
+                "deny", full
+        inner = dict(message, params=dict(params, name=name))
+        status, reply, decision, _ = self.route_one(server, inner, json.dumps(inner).encode(), identity, rid, headers)
+        return status, reply, decision, full
+
+    def _combined_resources(self, message, identity, rid, headers):
+        """resources/list merges every server's list; resources/read asks each server until one has the URI."""
+        reading = message.get("method") == "resources/read"
+        merged, last_error = [], None
+        for server in self._allowed(identity):
+            if not identity.has(f"{server}:read") or not self.catalog.has_resources(server):
+                continue
+            _, _, body = forward(self.cfg, self.store, server, json.dumps(message).encode(), identity, rid, headers)
+            try:
+                reply = json.loads(body)
+            except json.JSONDecodeError:
+                continue
+            if "result" not in reply:
+                last_error = reply.get("error")
+            elif reading:
+                return 200, reply, "allow", None
+            else:
+                merged.extend(reply["result"].get("resources", []))
+        if not reading:
+            return 200, rpc_result(message["id"], {"resources": merged}), "allow", None
+        error = last_error or {"code": -32002, "message": "resource not found"}
+        return 200, {"jsonrpc": "2.0", "id": message["id"], "error": error}, "error", None
 
 
 def make_gateway_handler(gw: Gateway):
@@ -373,7 +393,7 @@ def make_gateway_handler(gw: Gateway):
                     gw.audit.write(event="registry", client=identity.client, request_id=rid)
                     self.send_json(200, gw.registry(identity), {"X-Request-Id": rid})
                 return None
-            if path == "/mcp" or path.startswith("/mcp/"):
+            if path == MCP_PATH or path.startswith(MCP_PREFIX):
                 return self.send_empty(405, {"Allow": "POST"})
             self.send_json(404, {"error": "not found", "try": ["/healthz", "/registry", "/oauth/token", "/mcp"]})
 
@@ -384,42 +404,58 @@ def make_gateway_handler(gw: Gateway):
             rid = uuid.uuid4().hex[:16]
             path = self.path.split("?")[0]
             if not origin_allowed(self.headers.get("Origin")):
-                self.drain_body()
-                return self.send_json(403, {"error": "origin not allowed"})
+                return self.refuse(403, {"error": "origin not allowed"})
             if path == "/oauth/token":
                 return self.token(rid)
-            if path != "/mcp" and not path.startswith("/mcp/"):
-                self.drain_body()
-                return self.send_json(404, {"error": "not found"})
-            server = path[len("/mcp/"):] if path.startswith("/mcp/") else None
+            if path != MCP_PATH and not path.startswith(MCP_PREFIX):
+                return self.refuse(404, {"error": "not found"})
+            server = path[len(MCP_PREFIX):] if path.startswith(MCP_PREFIX) else None
             if server is not None and server not in cfg.servers:
-                self.drain_body()
-                return self.send_json(404, {"error": f"no server '{server}'", "servers": list(cfg.servers)})
+                return self.refuse(404, {"error": f"no server '{server}'", "servers": list(cfg.servers)})
             identity = self.signed_in(rid)
-            if identity is None:
+            if identity is None or not self.may_call(identity, server, rid):
                 return None
+            raw, message = self.read_message()
+            if message is not None:
+                self.answer(identity, server, raw, message, rid)
+            return None
+
+        def refuse(self, status: int, payload: dict, headers: dict | None = None):
+            self.drain_body()
+            self.send_json(status, payload, headers)
+
+        def may_call(self, identity: Identity, server: str | None, rid: str) -> bool:
             if server and not identity.can_use_server(server):
-                self.drain_body()
                 gw.audit.write(event="mcp", client=identity.client, server=server, decision="deny",
                                reason="no scope for server", request_id=rid)
-                return self.send_json(403, {"error": "insufficient_scope",
-                                            "error_description": f"{identity.client} has no scope for {server}"},
-                                      {"X-Request-Id": rid})
+                self.refuse(403, {"error": "insufficient_scope",
+                                  "error_description": f"{identity.client} has no scope for {server}"},
+                            {"X-Request-Id": rid})
+                return False
             if not self.protocol_header_ok():
-                self.drain_body()
-                return self.send_json(400, rpc_error(None, INVALID_REQUEST, "unsupported MCP-Protocol-Version"))
+                self.refuse(400, rpc_error(None, INVALID_REQUEST, "unsupported MCP-Protocol-Version"))
+                return False
+            return True
+
+        def read_message(self):
+            """Read one JSON-RPC message, or answer with the error and return (b"", None)."""
             length = int(self.headers.get("Content-Length") or 0)
-            if length > 1_000_000:
-                self.drain_body()
-                return self.send_json(413, {"error": "request body too large"})
+            if length > MAX_BODY_BYTES:
+                self.refuse(413, {"error": "request body too large"})
+                return b"", None
             raw = self.rfile.read(length) if length else b""
             try:
                 message = json.loads(raw or b"null")
             except json.JSONDecodeError as exc:
-                return self.send_json(400, rpc_error(None, PARSE_ERROR, f"invalid JSON: {exc.msg}"))
+                self.send_json(400, rpc_error(None, PARSE_ERROR, f"invalid JSON: {exc.msg}"))
+                return b"", None
             if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
-                return self.send_json(400, rpc_error(None, INVALID_REQUEST,
-                                                     "send one JSON-RPC 2.0 message (batches are not supported)"))
+                self.send_json(400, rpc_error(None, INVALID_REQUEST,
+                                              "send one JSON-RPC 2.0 message (batches are not supported)"))
+                return b"", None
+            return raw, message
+
+        def answer(self, identity: Identity, server: str | None, raw: bytes, message: dict, rid: str):
             started = time.monotonic()
             if server:
                 status, reply, decision, tool = gw.route_one(server, message, raw, identity, rid, self.headers)
@@ -431,8 +467,9 @@ def make_gateway_handler(gw: Gateway):
                            ms=round((time.monotonic() - started) * 1000, 1),
                            arg_names=sorted(args) if isinstance(args, dict) else None, request_id=rid)
             if reply is None:
-                return self.send_empty(202, {"X-Request-Id": rid})
-            self.send_json(status, reply, {"X-Request-Id": rid})
+                self.send_empty(202, {"X-Request-Id": rid})
+            else:
+                self.send_json(status, reply, {"X-Request-Id": rid})
 
         def token(self, rid: str):
             length = int(self.headers.get("Content-Length") or 0)

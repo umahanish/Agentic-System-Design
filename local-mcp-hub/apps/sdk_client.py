@@ -30,16 +30,16 @@ KEY_FILE = Path(__file__).resolve().parent.parent / ".hub" / "credentials" / "cl
 async def main() -> int:
     key = os.environ.get("HUB_API_KEY") or KEY_FILE.read_text(encoding="utf-8").strip()
     # trust_env=False: never send localhost traffic through a corporate proxy.
-    async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {key}"}, trust_env=False) as http:
-        async with Client(streamable_http_client(f"{HUB}/mcp", http_client=http)) as client:
-            tools = (await client.list_tools()).tools
-            print(f"Protocol {client.protocol_version}: {len(tools)} tools")
-            for tool in tools:
-                print(f"  {tool.name}")
-            result = await client.call_tool("sast__quality_gate", {"project": "orders-api"})
-            print("orders-api SAST gate:", result.structured_content)
-            denied = await client.call_tool("kb__propose_article", {"title": "x", "body": "y"})
-            print("claude-code trying a kb:write tool:", denied.content[0].text)
+    http = httpx2.AsyncClient(headers={"Authorization": f"Bearer {key}"}, trust_env=False)
+    async with http, Client(streamable_http_client(f"{HUB}/mcp", http_client=http)) as client:
+        tools = (await client.list_tools()).tools
+        print(f"Protocol {client.protocol_version}: {len(tools)} tools")
+        for tool in tools:
+            print(f"  {tool.name}")
+        result = await client.call_tool("sast__quality_gate", {"project": "orders-api"})
+        print("orders-api SAST gate:", result.structured_content)
+        denied = await client.call_tool("kb__propose_article", {"title": "x", "body": "y"})
+        print("claude-code trying a kb:write tool:", denied.content[0].text)
     return 0
 
 
