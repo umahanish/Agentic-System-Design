@@ -1,0 +1,23 @@
+<!--
+  One MCP server as its own Windows service, the way a platform team often runs them:
+  each server can be stopped, upgraded and restarted alone. Copy this file once per server
+  (mcp-server-dast.xml, ...), change the id and the name after "serve", and add one for the
+  gateway with: <arguments>hub.py serve gateway</arguments>
+  Do not also run 'hub.py run' or local-mcp-hub.xml: they would want the same ports.
+  WinSW executable: copy WinSW-x64.exe next to this file as mcp-server-sast.exe.
+-->
+<service>
+  <id>mcp-server-sast</id>
+  <name>MCP server: SAST findings</name>
+  <description>SAST MCP server on 127.0.0.1:8811, called only through the hub gateway.</description>
+  <executable>C:\Program Files\Python313\python.exe</executable>
+  <arguments>hub.py serve sast</arguments>
+  <workingdirectory>C:\mcp-hub\local-mcp-hub</workingdirectory>
+  <env name="PYTHONUNBUFFERED" value="1"/>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="5 sec"/>
+  <serviceaccount>
+    <username>NT AUTHORITY\LocalService</username>
+  </serviceaccount>
+  <log mode="roll-by-size"/>
+</service>

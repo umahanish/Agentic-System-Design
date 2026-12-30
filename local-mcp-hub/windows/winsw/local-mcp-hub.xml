@@ -1,0 +1,40 @@
+<!--
+  Run the whole hub as one Windows service with WinSW (https://github.com/winsw/winsw).
+  This is the closest match to how a platform team runs MCP servers on Windows Server.
+
+  1. Download WinSW-x64.exe from the WinSW releases page (check the file's signature and checksum),
+     put it in this folder and rename it local-mcp-hub.exe (same name as this .xml file).
+  2. Change the two paths marked CHANGE below.
+  3. In PowerShell "Run as administrator", from this folder:
+        .\local-mcp-hub.exe install
+        .\local-mcp-hub.exe start
+        .\local-mcp-hub.exe status
+     Remove it with: .\local-mcp-hub.exe stop  then  .\local-mcp-hub.exe uninstall
+
+  The service runs as LocalService, which cannot read your user profile. Keep the hub folder
+  somewhere it can read (for example C:\mcp-hub), or set <serviceaccount> to your own account.
+-->
+<service>
+  <id>local-mcp-hub</id>
+  <name>Local MCP Hub</name>
+  <description>MCP servers and the hub gateway on 127.0.0.1 (local-mcp-hub).</description>
+  <!-- CHANGE: the full path to python.exe (run: where.exe python) -->
+  <executable>C:\Program Files\Python313\python.exe</executable>
+  <arguments>hub.py run</arguments>
+  <!-- CHANGE: the local-mcp-hub folder -->
+  <workingdirectory>C:\mcp-hub\local-mcp-hub</workingdirectory>
+  <env name="PYTHONUNBUFFERED" value="1"/>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <serviceaccount>
+    <username>NT AUTHORITY\LocalService</username>
+  </serviceaccount>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

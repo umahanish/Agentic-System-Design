@@ -1,0 +1,30 @@
+# The gateway: the only port apps call.
+#   sudo systemctl enable --now mcp-hub-gateway
+# Starts after the servers so its first catalog read finds them.
+[Unit]
+Description=Local MCP hub gateway
+After=network.target mcp-hub-server@sast.service mcp-hub-server@dast.service mcp-hub-server@nexus.service mcp-hub-server@kb.service
+PartOf=mcp-hub.target
+
+[Service]
+Type=simple
+User=mcphub
+Group=mcphub
+WorkingDirectory=/opt/local-mcp-hub
+Environment=PYTHONUNBUFFERED=1
+Environment=HUB_CONFIG=/opt/local-mcp-hub/hub.toml
+ExecStart=/usr/bin/python3 /opt/local-mcp-hub/hub.py serve gateway
+Restart=on-failure
+RestartSec=2
+# Hardening: read-only system, no new privileges, loopback only.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/local-mcp-hub/.hub
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=mcp-hub.target

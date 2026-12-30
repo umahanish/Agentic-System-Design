@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "hub-sast": {
+      "type": "http",
+      "url": "http://127.0.0.1:8800/mcp/sast",
+      "headers": { "Authorization": "Bearer ${LOCAL_HUB_API_KEY}" }
+    },
+    "hub-nexus": {
+      "type": "http",
+      "url": "http://127.0.0.1:8800/mcp/nexus",
+      "headers": { "Authorization": "Bearer ${LOCAL_HUB_API_KEY}" }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "note": "Sample data for the local MCP hub. Fictional projects and code. Shape follows the Nexus REST search API.",
+  "items": [
+    {
+      "id": "maven-releases:orders-api:2.3.0",
+      "repository": "maven-releases",
+      "format": "maven2",
+      "group": "com.example.shop",
+      "name": "orders-api",
+      "version": "2.3.0",
+      "license": "Apache-2.0",
+      "assets": [
+        {
+          "path": "com/example/shop/orders-api/2.3.0/orders-api-2.3.0.jar",
+          "downloadUrl": "http://nexus.test.local/repository/maven-releases/com/example/shop/orders-api/2.3.0/orders-api-2.3.0.jar",
+          "contentType": "application/java-archive",
+          "lastModified": "2026-12-20T10:00:00Z",
+          "checksum": {
+            "sha256": "b65f82fa884142789cbacd46548a45e1cc17b6f9e2258e0f1bca4550c0d8ce3e"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "example-json",
+          "version": "1.9.0",
+          "license": "MIT"
+        }
+      ]
+    },
+    {
+      "id": "maven-releases:orders-api:2.4.1",
+      "repository": "maven-releases",
+      "format": "maven2",
+      "group": "com.example.shop",
+      "name": "orders-api",
+      "version": "2.4.1",
+      "license": "Apache-2.0",
+      "assets": [
+        {
+          "path": "com/example/shop/orders-api/2.4.1/orders-api-2.4.1.jar",
+          "downloadUrl": "http://nexus.test.local/repository/maven-releases/com/example/shop/orders-api/2.4.1/orders-api-2.4.1.jar",
+          "contentType": "application/java-archive",
+          "lastModified": "2026-12-20T10:00:00Z",
+          "checksum": {
+            "sha256": "f69bf149b3dd54c7e3a443a7cea550bb3c2ccb86c718dab6399fd4a40e0dc3fb"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "example-json",
+          "version": "1.9.0",
+          "license": "MIT"
+        },
+        {
+          "name": "example-xml-parser",
+          "version": "3.1.2",
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "id": "maven-snapshots:orders-api:2.5.0-SNAPSHOT",
+      "repository": "maven-snapshots",
+      "format": "maven2",
+      "group": "com.example.shop",
+      "name": "orders-api",
+      "version": "2.5.0-SNAPSHOT",
+      "license": "Apache-2.0",
+      "assets": [
+        {
+          "path": "com/example/shop/orders-api/2.5.0-SNAPSHOT/orders-api-2.5.0-SNAPSHOT.jar",
+          "downloadUrl": "http://nexus.test.local/repository/maven-snapshots/com/example/shop/orders-api/2.5.0-SNAPSHOT/orders-api-2.5.0-SNAPSHOT.jar",
+          "contentType": "application/java-archive",
+          "lastModified": "2026-12-20T10:00:00Z",
+          "checksum": {
+            "sha256": "99d988f3acca582fe5a0bf0b3f1a08658021a96b6dbedb51c6458bb57289384e"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "example-xml-parser",
+          "version": "3.2.0",
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "id": "npm-hosted:customer-portal:1.8.0",
+      "repository": "npm-hosted",
+      "format": "npm",
+      "group": "com.example.shop",
+      "name": "customer-portal",
+      "version": "1.8.0",
+      "license": "MIT",
+      "assets": [
+        {
+          "path": "customer-portal/-/customer-portal-1.8.0.tgz",
+          "downloadUrl": "http://nexus.test.local/repository/npm-hosted/customer-portal/-/customer-portal-1.8.0.tgz",
+          "contentType": "application/x-tgz",
+          "lastModified": "2026-12-20T10:00:00Z",
+          "checksum": {
+            "sha256": "576a5383aa7ae004d0520dd1ab36310561bbd5d150a17feac9569d07637ce462"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "example-date-utils",
+          "version": "4.0.1",
+          "license": "MIT"
+        },
+        {
+          "name": "example-charts",
+          "version": "2.2.0",
+          "license": "LGPL-3.0"
+        }
+      ]
+    },
+    {
+      "id": "maven-releases:inventory-worker:0.9.4",
+      "repository": "maven-releases",
+      "format": "maven2",
+      "group": "com.example.shop",
+      "name": "inventory-worker",
+      "version": "0.9.4",
+      "license": "Apache-2.0",
+      "assets": [
+        {
+          "path": "com/example/shop/inventory-worker/0.9.4/inventory-worker-0.9.4.jar",
+          "downloadUrl": "http://nexus.test.local/repository/maven-releases/com/example/shop/inventory-worker/0.9.4/inventory-worker-0.9.4.jar",
+          "contentType": "application/java-archive",
+          "lastModified": "2026-12-20T10:00:00Z",
+          "checksum": {
+            "sha256": "73848df9d8b357277b69ff4b7725faac39dde08707f8ceb3f22f9e2e5d92001d"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "example-http-client",
+          "version": "5.0.0",
+          "license": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "id": "maven-releases:legacy-reports:1.0.0",
+      "repository": "maven-releases",
+      "format": "maven2",
+      "group": "com.example.shop",
+      "name": "legacy-reports",
+      "version": "1.0.0",
+      "license": "Proprietary-Unknown",
+      "assets": [
+        {
+          "path": "com/example/shop/legacy-reports/1.0.0/legacy-reports-1.0.0.jar",
+          "downloadUrl": "http://nexus.test.local/repository/maven-releases/com/example/shop/legacy-reports/1.0.0/legacy-reports-1.0.0.jar",
+          "contentType": "application/java-archive",
+          "lastModified": "2026-12-20T10:00:00Z",
+          "checksum": {
+            "sha256": "25c7f576f15805ee62a23f308bea4b32a0163951e94ed8e338e3dbdd7b92719d"
+          }
+        }
+      ],
+      "dependencies": []
+    }
+  ]
+}

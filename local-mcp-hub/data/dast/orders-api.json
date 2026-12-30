@@ -1,0 +1,88 @@
+{
+  "@programName": "ZAP",
+  "@version": "2.16.1",
+  "@generated": "2026-12-29T23:00:00",
+  "note": "Sample data for the local MCP hub. Fictional projects and code.",
+  "site": [
+    {
+      "@name": "https://orders-api.test.local",
+      "@host": "orders-api.test.local",
+      "@port": "443",
+      "@ssl": "true",
+      "alerts": [
+        {
+          "pluginid": "40018",
+          "alertRef": "40018",
+          "alert": "SQL Injection",
+          "name": "SQL Injection",
+          "riskcode": "3",
+          "confidence": "2",
+          "riskdesc": "High",
+          "desc": "<p>SQL injection may be possible: the response changed when the parameter was altered.</p>",
+          "instances": [
+            {
+              "uri": "https://orders-api.test.local/orders?order_id=7",
+              "method": "GET",
+              "param": "order_id",
+              "attack": "",
+              "evidence": ""
+            }
+          ],
+          "count": "1",
+          "solution": "<p>Use parameterised queries. Validate input on the server.</p>",
+          "reference": "",
+          "cweid": "89",
+          "wascid": "0"
+        },
+        {
+          "pluginid": "10038",
+          "alertRef": "10038",
+          "alert": "Content Security Policy (CSP) Header Not Set",
+          "name": "Content Security Policy (CSP) Header Not Set",
+          "riskcode": "2",
+          "confidence": "3",
+          "riskdesc": "Medium",
+          "desc": "<p>No Content-Security-Policy header was found.</p>",
+          "instances": [
+            {
+              "uri": "https://orders-api.test.local/",
+              "method": "GET",
+              "param": "",
+              "attack": "",
+              "evidence": ""
+            }
+          ],
+          "count": "1",
+          "solution": "<p>Set a Content-Security-Policy header. See KB article missing-security-headers.</p>",
+          "reference": "",
+          "cweid": "693",
+          "wascid": "0"
+        },
+        {
+          "pluginid": "10035",
+          "alertRef": "10035",
+          "alert": "Strict-Transport-Security Header Not Set",
+          "name": "Strict-Transport-Security Header Not Set",
+          "riskcode": "1",
+          "confidence": "3",
+          "riskdesc": "Low",
+          "desc": "<p>HSTS header is missing.</p>",
+          "instances": [
+            {
+              "uri": "https://orders-api.test.local/",
+              "method": "GET",
+              "param": "",
+              "attack": "",
+              "evidence": ""
+            }
+          ],
+          "count": "1",
+          "solution": "<p>Set Strict-Transport-Security with a long max-age.</p>",
+          "reference": "",
+          "cweid": "319",
+          "wascid": "0"
+        }
+      ]
+    }
+  ]
+}
