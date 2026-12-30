@@ -14,9 +14,9 @@ The starter agent picks its client from `LLM_PROVIDER`; each overlay sets it:
 | `LLM_PROVIDER` | `bedrock` | `foundry` | `vertex` |
 | Python client | `anthropic.AnthropicBedrockMantle(aws_region=...)` | `anthropic.AnthropicFoundry()` (or `azure_ad_token_provider=...` for Entra ID) | `anthropic.AnthropicVertex(project_id=..., region="global")` |
 | Model id | `anthropic.claude-sonnet-5-5` | Your deployment name, by default `claude-sonnet-5-5` | `claude-sonnet-5-5` |
-| Endpoint | `https://bedrock-mantle.<region>.api.aws/anthropic` | `https://<resource>.services.ai.azure.com/anthropic/` | Vertex AI, `global` region |
+| Endpoint | `https://bedrock-mantle.<region>.api.aws/anthropic` | `https://<resource>.services.ai.azure.com/anthropic/` | Gemini platform (formerly Vertex AI), `global` region |
 | Credentials | Pod Identity role with `bedrock-mantle:CreateInference` | Foundry key from Key Vault (starter), or Entra ID with the Cognitive Services User role | Workload identity with `roles/aiplatform.user` |
-| Set up first | Model access for Claude in the Bedrock console | Deploy Claude in your Foundry resource; set `foundry_account_id` in Terraform | Enable Claude in Vertex AI Model Garden |
+| Set up first | Model access for Claude in the Bedrock console | Deploy Claude in your Foundry resource; set `foundry_account_id` in Terraform | Enable Claude in the Gemini platform's Model garden |
 
 Two things differ from the Claude API: the server-side refusal fallback is a Claude API feature, so the
 overlays set `AGENT_USE_FALLBACKS=false`; and quotas are the cloud's. On the Bedrock `bedrock-mantle`

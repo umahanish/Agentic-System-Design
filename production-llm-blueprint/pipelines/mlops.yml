@@ -5,7 +5,7 @@
 # evals and the eval gate (lab 6) -> register (lab 7) -> pull request that promotes the new digest.
 # A person reviews and merges that pull request; Argo CD then rolls it out as a canary (step 13).
 # The "train" job builds the course's tiny test model so the pipeline runs end to end at no cost.
-# Replace it with your managed training job (SageMaker, Azure Machine Learning or Vertex AI): every
+# Replace it with your managed training job (SageMaker, Azure Machine Learning or Gemini platform managed training): every
 # other job stays the same. Pin every third-party action to a full commit SHA before you use it.
 name: mlops
 on:

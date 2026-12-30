@@ -9,7 +9,7 @@ resource "google_compute_subnetwork" "nodes" {
   network                  = google_compute_network.main.id
   region                   = var.region
   ip_cidr_range            = var.subnet_cidr
-  private_ip_google_access = true # reach Google APIs (Vertex AI, Artifact Registry) without public IPs
+  private_ip_google_access = true # reach Google APIs (Gemini platform, Artifact Registry) without public IPs
 
   secondary_ip_range {
     range_name    = "pods"

@@ -74,7 +74,7 @@
 30. GPU use is high long before users wait; the queue is what they feel. A long cold start forces more warm replicas (or a faster start: weights in the image, pre-pulled), trading money for latency.
 31. Managed: someone else runs it and you call it. Cloud-native: open-source parts you run on managed Kubernetes. The same words mean opposite designs, so a review can approve the wrong one.
 32. Residency the managed service cannot meet; your own weights at steady volume with a GPU team; cost between options that pass the same evals; a regulator's portability rule; control the service lacks. "No lock-in" alone is not enough: two stacks double the work.
-33. Where a request is processed depends on the deployment type or endpoint (Bedrock inference profile, Foundry deployment type, Agent Platform endpoint). A global one can process the request outside the country.
+33. Where a request is processed depends on the deployment type or endpoint (Bedrock inference profile, Foundry deployment type, Gemini platform endpoint). A global one can process the request outside the country.
 34. The open-weight model fails the full golden suite (ADR-001, option B): a cheaper wrong answer is not an option. It changes if a cheaper option passes the same golden, safety and PII suites, or a provider processes Claude in-country.
 35. Prompt caching, routing simple turns to a small model, batch for work nobody waits for, shorter prompts and answers (better retrieval); then provisioned capacity for a steady base load.
 36. Its weights are not released, so a self-hosted model is a different model. The exit plan is an open interface (an OpenAI-compatible API through one gateway) and an eval gate ready to test the replacement.

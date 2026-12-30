@@ -11,7 +11,7 @@ Each entry records the lineage you need in an audit or an incident: the image di
 the dataset version, the git commit, the eval decision and pass rates, and every stage it reached.
 `promote` refuses a step that lab 7's can_promote refuses, and pins the digest in the overlays.
 In a company, use your cloud's registry (SageMaker Model Registry, Azure Machine Learning registries,
-Vertex AI Model Registry) or MLflow; the fields and the rules stay the same.
+the Gemini platform's Model registry) or MLflow; the fields and the rules stay the same.
 """
 
 from __future__ import annotations

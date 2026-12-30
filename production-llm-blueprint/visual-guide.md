@@ -25,7 +25,7 @@ flowchart LR
     G --> A[Agent pod<br/>token again, scopes, policy]
     A --> GR[Managed guardrail<br/>prompt check]
     GR --> M{Card data?}
-    M -- no --> C[Claude on Bedrock,<br/>Foundry or Vertex AI]
+    M -- no --> C[Claude on Bedrock,<br/>Foundry or Gemini platform]
     M -- yes --> V[vLLM in-country<br/>mTLS, agent only]
     C --> O[Output check<br/>PII mask, grounding]
     V --> O
@@ -84,8 +84,8 @@ warm pool is 6 replicas.
 |---|---|---|
 | 1. SaaS assistant | Settings and data connections | Microsoft 365 Copilot, Gemini Enterprise, Amazon Quick Suite |
 | 2. Prebuilt AI APIs | The calls | Textract, Document Intelligence, Document AI |
-| 3. Models and agents as a service | Prompts, tools, agent code | Bedrock, Microsoft Foundry, Agent Platform |
-| 4. Managed ML platform | Your weights and training code | SageMaker AI, Azure Machine Learning, Agent Platform training |
+| 3. Models and agents as a service | Prompts, tools, agent code | Bedrock, Microsoft Foundry, Gemini platform |
+| 4. Managed ML platform | Your weights and training code | SageMaker AI, Azure Machine Learning, Gemini platform managed training |
 | 5. Cloud-native | Open-source parts on managed Kubernetes | vLLM, KServe, Qdrant on EKS, AKS, GKE |
 | 6. Your own VMs | Everything | GPU VMs or a data centre |
 

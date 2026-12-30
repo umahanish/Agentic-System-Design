@@ -42,8 +42,8 @@ flowchart LR
 
    | AWS | Azure | Google Cloud |
    |---|---|---|
-   | SageMaker training job | Azure Machine Learning command job | Vertex AI custom training job |
-   | SageMaker Model Registry | Azure Machine Learning registry | Vertex AI Model Registry |
+   | SageMaker training job | Azure Machine Learning command job | Gemini platform managed training job |
+   | SageMaker Model Registry | Azure Machine Learning registry | Gemini platform Model registry |
 
    The MLOps pipeline's `train` job builds the course's tiny test model so the pipeline runs end to end
    for free; replace that one job with your managed training job.

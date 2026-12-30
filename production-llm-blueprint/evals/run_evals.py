@@ -11,7 +11,7 @@ Suites (datasets/*.jsonl): golden (the answer contains what it must and nothing 
 ever comes back). Exit code 0 when the gate says promote, 1 when it blocks. Standard library only.
 
 It talks to any OpenAI-compatible /v1/chat/completions endpoint, which is what vLLM, the course's mock
-model server and most LLM gateways speak. For Claude itself on Bedrock, Vertex AI or Foundry, run the
+model server and most LLM gateways speak. For Claude itself on Bedrock, the Gemini platform or Foundry, run the
 agent's own evals with the real model instead (implementations/run.py --evals with LLM_PROVIDER set).
 """
 

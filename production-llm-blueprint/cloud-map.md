@@ -20,7 +20,7 @@ search, documents, speech) and when to use a cloud-native part instead, read the
 | **Workload identity** | EKS Pod Identity | Entra Workload ID | Workload Identity Federation for GKE |
 | **Pipeline sign-in (OIDC)** | IAM OIDC provider + role | Managed identity + federated credential | Workload Identity pool + provider |
 | **Terraform state** | S3 with lock file | Blob container (Entra ID auth) | GCS bucket |
-| **Managed Claude** | Amazon Bedrock (bedrock-mantle) | Microsoft Foundry | Vertex AI |
+| **Managed Claude** | Amazon Bedrock (bedrock-mantle) | Microsoft Foundry | Gemini platform |
 | **Managed guardrail** | Bedrock Guardrails (ApplyGuardrail) | Content Safety (Prompt Shields) | Model Armor |
 | **Container registry** | ECR | Azure Container Registry | Artifact Registry |
 | **Keys and secrets** | KMS, Secrets Manager | Key Vault | Cloud KMS, Secret Manager |
@@ -28,7 +28,7 @@ search, documents, speech) and when to use a cloud-native part instead, read the
 | **Network policy** | VPC CNI network policy | Cilium (Azure CNI overlay) | Dataplane V2 |
 | **Image admission** | Kyverno (verify images) | Kyverno; Azure Policy audits | Binary Authorization; Kyverno |
 | **Budget alerts** | AWS Budgets | Cost Management budget | Cloud Billing budget |
-| **ML registry (managed)** | SageMaker Model Registry | Azure Machine Learning registries | Vertex AI Model Registry |
+| **ML registry (managed)** | SageMaker Model Registry | Azure Machine Learning registries | Gemini platform Model registry |
 <!-- cloud-map:end -->
 
 Checked on **21 December 2026** against each vendor's documentation ([sources](sources.md)). Services,
