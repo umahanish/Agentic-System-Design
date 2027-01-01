@@ -569,7 +569,10 @@ class TlsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cert, key = Path(tmp) / "cert.pem", Path(tmp) / "key.pem"
             made = subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
-                                   "-keyout", str(key), "-out", str(cert), "-subj", "/CN=localhost",
+                                   "-keyout", str(key), "-out", str(cert),
+                                   # A unique name: a dev cert called CN=localhost in the system store
+                                   # (ASP.NET, IIS Express) would otherwise be picked as the issuer.
+                                   "-subj", "/CN=local-mcp-hub test",
                                    "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"], capture_output=True)
             if made.returncode != 0:
                 self.skipTest("this openssl cannot make a test certificate")
